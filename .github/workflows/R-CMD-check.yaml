@@ -1,40 +1,16 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
 # Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
 on:
-  push:
-    branches: [main, master]
-    paths:
-      - 'R/**'
-      - 'tests/**'
-      - 'man/**'
-      - 'inst/**'
-      - 'src/**'
-      - 'vignettes/**'
-      - 'DESCRIPTION'
-      - 'NAMESPACE'
-      - '.Rbuildignore'
-      - '.aspell/**'
-      - '.github/workflows/R-CMD-check.yaml'
-  pull_request:
-    paths:
-      - 'R/**'
-      - 'tests/**'
-      - 'man/**'
-      - 'inst/**'
-      - 'src/**'
-      - 'vignettes/**'
-      - 'DESCRIPTION'
-      - 'NAMESPACE'
-      - '.Rbuildignore'
-      - '.aspell/**'
-      - '.github/workflows/R-CMD-check.yaml'
+  # Run by ci.yaml on pull requests and pushes to main, when needed
+  workflow_call:
   schedule:
     - cron: "0 6 * * 1"  # weekly: catch breakage from dependency updates
   workflow_dispatch:
 
 name: R-CMD-check.yaml
 
-permissions: read-all
+permissions:
+  contents: read
 
 jobs:
   R-CMD-check:
