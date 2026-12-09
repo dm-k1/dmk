@@ -1,27 +1,13 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
 # Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
 on:
-  push:
-    branches: [main, master]
-    paths:
-      - 'R/**'
-      - 'tests/**'
-      - 'src/**'
-      - 'DESCRIPTION'
-      - 'NAMESPACE'
-      - '.github/workflows/test-coverage.yaml'
-  pull_request:
-    paths:
-      - 'R/**'
-      - 'tests/**'
-      - 'src/**'
-      - 'DESCRIPTION'
-      - 'NAMESPACE'
-      - '.github/workflows/test-coverage.yaml'
+  # Run by ci.yaml on pull requests and pushes to main, when needed
+  workflow_call:
 
 name: test-coverage.yaml
 
-permissions: read-all
+permissions:
+  contents: read
 
 jobs:
   test-coverage:
