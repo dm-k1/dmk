@@ -1,25 +1,13 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
 # Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
 on:
-  push:
-    branches: [main, master]
-    paths:
-      - '**.R'
-      - '**.Rmd'
-      - '.lintr'
-      - 'DESCRIPTION'
-      - '.github/workflows/lint.yaml'
-  pull_request:
-    paths:
-      - '**.R'
-      - '**.Rmd'
-      - '.lintr'
-      - 'DESCRIPTION'
-      - '.github/workflows/lint.yaml'
+  # Run by ci.yaml on pull requests and pushes to main, when needed
+  workflow_call:
 
 name: lint.yaml
 
-permissions: read-all
+permissions:
+  contents: read
 
 jobs:
   lint:
