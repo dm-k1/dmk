@@ -8,7 +8,10 @@ test_that("parallel_analysis() matches psych::fa.parallel() on one core", {
   utils::capture.output(
     theirs <- psych::fa.parallel(
       x,
-      fa = "pc", sim = FALSE, cor = "cor", plot = FALSE
+      fa = "pc",
+      sim = FALSE,
+      cor = "cor",
+      plot = FALSE
     )
   )
   expect_equal(ours$pc.values, theirs$pc.values)
@@ -20,8 +23,10 @@ test_that("parallel_analysis() matches psych::fa.parallel() on one core", {
 test_that("parallel_analysis() finds two clear components", {
   withr::local_seed(2)
   f <- matrix(rnorm(400), ncol = 2)
-  x <- cbind(f[, 1] + matrix(rnorm(800, sd = 0.5), ncol = 4),
-             f[, 2] + matrix(rnorm(800, sd = 0.5), ncol = 4))
+  x <- cbind(
+    f[, 1] + matrix(rnorm(800, sd = 0.5), ncol = 4),
+    f[, 2] + matrix(rnorm(800, sd = 0.5), ncol = 4)
+  )
   expect_equal(parallel_analysis(x, n_iter = 20)$ncomp, 2)
 })
 
@@ -47,14 +52,18 @@ test_that("parallel_analysis() redraws resamples with missing correlations", {
   flaky <- function(d) {
     tries <<- tries + 1
     r <- stats::cor(d)
-    if (tries == 2) r[1, 2] <- NA # the first resample
+    if (tries == 2) {
+      r[1, 2] <- NA
+    } # the first resample
     r
   }
   pa <- parallel_analysis(mtcars, flaky, n_iter = 3)
   expect_equal(tries, 1 + 3 + 1)
   always_na <- function(d) {
     r <- stats::cor(d)
-    if (!identical(d, mtcars)) r[1, 2] <- NA
+    if (!identical(d, mtcars)) {
+      r[1, 2] <- NA
+    }
     r
   }
   expect_error(
