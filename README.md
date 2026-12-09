@@ -6,6 +6,8 @@
 <!-- badges: start -->
 
 [![R-CMD-check](https://github.com/dm-k1/dmk/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dm-k1/dmk/actions/workflows/R-CMD-check.yaml)
+[![Codecov test
+coverage](https://codecov.io/gh/dm-k1/dmk/graph/badge.svg)](https://app.codecov.io/gh/dm-k1/dmk)
 <!-- badges: end -->
 
 dmk is my personal toolbox of small, reusable R functions, grouped by
