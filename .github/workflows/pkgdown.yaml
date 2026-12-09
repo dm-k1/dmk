@@ -3,7 +3,31 @@
 on:
   push:
     branches: [main, master]
+    paths:
+      - 'R/**'
+      - 'man/**'
+      - 'vignettes/**'
+      - 'pkgdown/**'
+      - '_pkgdown.yml'
+      - 'DESCRIPTION'
+      - 'README.Rmd'
+      - 'README.md'
+      - 'NEWS.md'
+      - 'LICENSE.md'
+      - '.github/workflows/pkgdown.yaml'
   pull_request:
+    paths:
+      - 'R/**'
+      - 'man/**'
+      - 'vignettes/**'
+      - 'pkgdown/**'
+      - '_pkgdown.yml'
+      - 'DESCRIPTION'
+      - 'README.Rmd'
+      - 'README.md'
+      - 'NEWS.md'
+      - 'LICENSE.md'
+      - '.github/workflows/pkgdown.yaml'
   release:
     types: [published]
   workflow_dispatch:

@@ -3,7 +3,19 @@
 on:
   push:
     branches: [main, master]
+    paths:
+      - '**.R'
+      - '**.Rmd'
+      - '.lintr'
+      - 'DESCRIPTION'
+      - '.github/workflows/lint.yaml'
   pull_request:
+    paths:
+      - '**.R'
+      - '**.Rmd'
+      - '.lintr'
+      - 'DESCRIPTION'
+      - '.github/workflows/lint.yaml'
 
 name: lint.yaml
 
