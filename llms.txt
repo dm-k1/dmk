@@ -44,6 +44,27 @@ a function.
 
 # Package index
 
+## Caching
+
+- [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md) : Cache
+  the result of a slow step
+
+## Permutation tests
+
+- [`perm_p()`](https://dm-k1.github.io/dmk/reference/perm_p.md) :
+  Permutation p-values
+- [`permute_groups()`](https://dm-k1.github.io/dmk/reference/permute_groups.md)
+  : Shuffle group labels and compute a statistic on each split
+
+## Plotting
+
+- [`okabe_ito`](https://dm-k1.github.io/dmk/reference/okabe_ito.md) :
+  Okabe-Ito colour palette
+- [`set_theme_dmk()`](https://dm-k1.github.io/dmk/reference/set_theme_dmk.md)
+  : Use theme_dmk() and the Okabe-Ito colours for every plot
+- [`theme_dmk()`](https://dm-k1.github.io/dmk/reference/theme_dmk.md) :
+  A clean ggplot2 theme for papers
+
 ## dplyr extensions
 
 - [`count_share()`](https://dm-k1.github.io/dmk/reference/count_share.md)
