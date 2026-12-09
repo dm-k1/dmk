@@ -13,6 +13,8 @@ reference:
     contents: has_concept("caching")
   - title: Permutation tests
     contents: has_concept("permutation tests")
+  - title: Factor analysis
+    contents: has_concept("factor analysis")
   - title: Plotting
     contents: has_concept("plotting")
   - title: dplyr extensions

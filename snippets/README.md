@@ -8,6 +8,7 @@ Small bits of code that are not (yet) worth a function.
 - [r-oneliners.md](r-oneliners.md): R one-liners.
 - [git.md](git.md): git commands.
 - [shell.md](shell.md): shell commands.
+- [parallel.md](parallel.md): running R code in parallel.
 
 ## Entry format
 
