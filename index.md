@@ -39,15 +39,17 @@ count_share(mtcars, cyl)
 ## Copying code into a project
 
 [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md), the
-permutation tests and the plot theme also come as standalone files, for
-projects that should not depend on dmk. Each copy keeps a header naming
-this repository and the date, so it can be updated later:
+permutation tests, parallel analysis and the plot theme also come as
+standalone files, for projects that should not depend on dmk. Each copy
+keeps a header naming this repository and the date, so it can be updated
+later:
 
 ``` r
 
 usethis::use_standalone("dm-k1/dmk", "cache")       # cached()
 usethis::use_standalone("dm-k1/dmk", "permutation") # permute_groups(), perm_p()
 usethis::use_standalone("dm-k1/dmk", "theme")       # theme_dmk(), okabe_ito
+usethis::use_standalone("dm-k1/dmk", "parallel-analysis") # parallel_analysis()
 ```
 
 The files land in `R/`, and the packages they need go into
@@ -60,6 +62,15 @@ Package: myproject
 Title: My analysis
 Version: 0.0.1
 ```
+
+## Licence
+
+dmk as a whole is GPL (\>= 2), because
+[`parallel_analysis()`](https://dm-k1.github.io/dmk/reference/parallel_analysis.md)
+is adapted from [psych](https://CRAN.R-project.org/package=psych), which
+is GPL. The other standalone files are MIT, as their headers say, so a
+project can copy those under MIT; a copy of
+`standalone-parallel-analysis.R` stays GPL.
 
 ## Snippets
 

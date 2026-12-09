@@ -1,6 +1,5 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://dm-k1.github.io/dmk/404.html</loc></url>
-<url><loc>https://dm-k1.github.io/dmk/LICENSE-text.html</loc></url>
 <url><loc>https://dm-k1.github.io/dmk/LICENSE.html</loc></url>
 <url><loc>https://dm-k1.github.io/dmk/authors.html</loc></url>
 <url><loc>https://dm-k1.github.io/dmk/index.html</loc></url>
@@ -13,6 +12,7 @@
 <url><loc>https://dm-k1.github.io/dmk/reference/install_snippets.html</loc></url>
 <url><loc>https://dm-k1.github.io/dmk/reference/my_packages.html</loc></url>
 <url><loc>https://dm-k1.github.io/dmk/reference/okabe_ito.html</loc></url>
+<url><loc>https://dm-k1.github.io/dmk/reference/parallel_analysis.html</loc></url>
 <url><loc>https://dm-k1.github.io/dmk/reference/perm_p.html</loc></url>
 <url><loc>https://dm-k1.github.io/dmk/reference/permute_groups.html</loc></url>
 <url><loc>https://dm-k1.github.io/dmk/reference/set_theme_dmk.html</loc></url>
