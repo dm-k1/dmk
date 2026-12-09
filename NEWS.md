@@ -1,3 +1,13 @@
+# dmk 0.4.0
+
+* New `parallel_analysis()`: Horn's parallel analysis for the number of
+  principal components, as `psych::fa.parallel(fa = "pc", sim = FALSE)` does
+  it, with the correlations computed by any function you pass in. It also
+  returns the cut-off line that `fa.parallel()` drops. Also a standalone file,
+  `standalone-parallel-analysis.R`.
+* dmk is now licensed GPL (>= 2) instead of MIT, because `parallel_analysis()`
+  is adapted from psych (GPL). The other standalone files stay MIT.
+
 # dmk 0.3.0
 
 * The code of `cached()`, `permute_groups()`, `perm_p()`, `theme_dmk()`,
