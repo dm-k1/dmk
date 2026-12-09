@@ -38,15 +38,22 @@ parallel_analysis <- function(
   }
   cor <- rlang::as_function(cor)
   check_count(n_iter, "n_iter")
-  if (!is.numeric(quant) || length(quant) != 1 || is.na(quant) ||
-    quant <= 0 || quant >= 1) {
+  if (
+    !is.numeric(quant) ||
+      length(quant) != 1 ||
+      is.na(quant) ||
+      quant <= 0 ||
+      quant >= 1
+  ) {
     cli::cli_abort("{.arg quant} must be a number between 0 and 1.")
   }
   check_count(max_tries, "max_tries")
 
   eigenvalues <- function(data) {
     r <- cor(data)
-    if (!is.matrix(r) || !is.numeric(r) || !identical(dim(r), rep(ncol(x), 2))) {
+    if (
+      !is.matrix(r) || !is.numeric(r) || !identical(dim(r), rep(ncol(x), 2))
+    ) {
       cli::cli_abort(
         "{.arg cor} must return a {ncol(x)} by {ncol(x)} numeric matrix."
       )
