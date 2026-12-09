@@ -9,6 +9,12 @@ navbar:
       text: My packages
       href: https://dm-k1.r-universe.dev
 reference:
+  - title: Caching
+    contents: has_concept("caching")
+  - title: Permutation tests
+    contents: has_concept("permutation tests")
+  - title: Plotting
+    contents: has_concept("plotting")
   - title: dplyr extensions
     contents: has_concept("dplyr extensions")
   - title: Editor helpers

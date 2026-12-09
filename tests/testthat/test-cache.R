@@ -1,0 +1,156 @@
+test_that("cached() computes once, then loads", {
+  dir <- withr::local_tempdir()
+  # count runs outside the variables the code uses, which would change
+  # the fingerprint
+  withr::local_options(dmk.test_runs = 0)
+  count_run <- function() {
+    options(dmk.test_runs = getOption("dmk.test_runs") + 1)
+    42
+  }
+  expect_message(value <- cached("a", count_run(), dir = dir), "computed")
+  expect_equal(value, 42)
+  expect_true(file.exists(file.path(dir, "a.rds")))
+  expect_message(value <- cached("a", count_run(), dir = dir), "loaded")
+  expect_equal(value, 42)
+  expect_equal(getOption("dmk.test_runs"), 1)
+})
+
+test_that("cached() reruns when a variable it uses changes", {
+  dir <- withr::local_tempdir()
+  x <- 1:3
+  suppressMessages(cached("s", sum(x), dir = dir))
+  x <- 1:4
+  expect_message(value <- cached("s", sum(x), dir = dir), "changed: x")
+  expect_equal(value, 10)
+})
+
+test_that("cached() follows the functions the code calls", {
+  dir <- withr::local_tempdir()
+  inner <- function() 1
+  outer <- function() inner()
+  suppressMessages(cached("f", outer(), dir = dir))
+  inner <- function() 2
+  expect_message(value <- cached("f", outer(), dir = dir), "changed: inner")
+  expect_equal(value, 2)
+})
+
+test_that("cached() reruns when the code, extra or rerun change", {
+  dir <- withr::local_tempdir()
+  suppressMessages(cached("c", 1 + 1, dir = dir))
+  expect_message(cached("c", 1 + 2, dir = dir), "the code")
+  suppressMessages(cached("c", 1 + 2, extra = "v1", dir = dir))
+  expect_message(cached("c", 1 + 2, extra = "v2", dir = dir), "extra")
+  expect_message(
+    cached("c", 1 + 2, extra = "v2", rerun = TRUE, dir = dir),
+    "computed"
+  )
+})
+
+test_that("cached() ignores comments and layout", {
+  dir <- withr::local_tempdir()
+  suppressMessages(cached(
+    "l",
+    {
+      1 + 1
+    },
+    dir = dir
+  ))
+  expect_message(
+    cached(
+      "l",
+      {
+        # a comment
+        1 +
+          1
+      },
+      dir = dir
+    ),
+    "loaded"
+  )
+})
+
+test_that("skip leaves names out of the dependencies", {
+  dir <- withr::local_tempdir()
+  d <- data.frame(mpg = 1:3)
+  mpg <- "a variable that is also a column name"
+  suppressMessages(cached("k", subset(d, mpg > 1), skip = "mpg", dir = dir))
+  mpg <- "changed"
+  expect_message(
+    cached("k", subset(d, mpg > 1), skip = "mpg", dir = dir),
+    "loaded"
+  )
+})
+
+test_that("cached() replays output, messages and warnings", {
+  dir <- withr::local_tempdir()
+  noisy <- function() {
+    cat("some output\n")
+    message("a message")
+    warning("a warning")
+    1
+  }
+  expect_warning(
+    expect_message(
+      expect_output(cached("n", noisy(), dir = dir), "some output"),
+      "a message"
+    ),
+    "a warning"
+  )
+  expect_warning(
+    expect_message(
+      expect_output(cached("n", noisy(), dir = dir), "some output"),
+      "a message"
+    ),
+    "a warning"
+  )
+})
+
+test_that("cached() restores the random number state", {
+  dir <- withr::local_tempdir()
+  withr::local_seed(1)
+  suppressMessages(cached(
+    "r",
+    {
+      set.seed(10)
+      stats::runif(1)
+    },
+    dir = dir
+  ))
+  after_compute <- stats::runif(1)
+  suppressMessages(cached(
+    "r",
+    {
+      set.seed(10)
+      stats::runif(1)
+    },
+    dir = dir
+  ))
+  expect_equal(stats::runif(1), after_compute)
+})
+
+test_that("cached() reruns without set.seed() when the state changed", {
+  dir <- withr::local_tempdir()
+  withr::local_seed(1)
+  suppressMessages(cached("u", stats::runif(1), dir = dir))
+  set.seed(2)
+  expect_message(cached("u", stats::runif(1), dir = dir), "random number state")
+})
+
+test_that("an unreadable cache file counts as no file", {
+  dir <- withr::local_tempdir()
+  writeLines("not an rds file", file.path(dir, "b.rds"))
+  expect_message(value <- cached("b", 3, dir = dir), "computed")
+  expect_equal(value, 3)
+})
+
+test_that("cached() uses the dmk.cache_dir option", {
+  dir <- withr::local_tempdir()
+  withr::local_options(dmk.cache_dir = dir)
+  suppressMessages(cached("o", 1))
+  expect_true(file.exists(file.path(dir, "o.rds")))
+})
+
+test_that("cached() checks its arguments", {
+  expect_error(cached(c("a", "b"), 1), "single non-empty string")
+  expect_error(cached("", 1), "single non-empty string")
+})
