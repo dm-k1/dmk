@@ -36,6 +36,31 @@ count_share(mtcars, cyl)
 #> 3   8 14 0.43750
 ```
 
+## Copying code into a project
+
+[`cached()`](https://dm-k1.github.io/dmk/reference/cached.md), the
+permutation tests and the plot theme also come as standalone files, for
+projects that should not depend on dmk. Each copy keeps a header naming
+this repository and the date, so it can be updated later:
+
+``` r
+
+usethis::use_standalone("dm-k1/dmk", "cache")       # cached()
+usethis::use_standalone("dm-k1/dmk", "permutation") # permute_groups(), perm_p()
+usethis::use_standalone("dm-k1/dmk", "theme")       # theme_dmk(), okabe_ito
+```
+
+The files land in `R/`, and the packages they need go into
+`DESCRIPTION`. A project that is not a package needs a short
+`DESCRIPTION` first:
+
+``` R
+Type: project
+Package: myproject
+Title: My analysis
+Version: 0.0.1
+```
+
 ## Snippets
 
 Code that is not (yet) worth a function lives in the `snippets/` folder

@@ -120,7 +120,7 @@ cached("mean_x", slow_mean(x), dir = dir)
 #> [1] 5.5
 # loaded from the file
 cached("mean_x", slow_mean(x), dir = dir)
-#> mean_x: loaded from cache (computed 2026-12-09 10:50, took 1 secs).
+#> mean_x: loaded from cache (computed 2026-12-09 11:32, took 1 secs).
 #> [1] 5.5
 # x changed: computed again
 x <- 1:20
