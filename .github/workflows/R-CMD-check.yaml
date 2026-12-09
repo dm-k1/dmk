@@ -3,7 +3,31 @@
 on:
   push:
     branches: [main, master]
+    paths:
+      - 'R/**'
+      - 'tests/**'
+      - 'man/**'
+      - 'inst/**'
+      - 'src/**'
+      - 'vignettes/**'
+      - 'DESCRIPTION'
+      - 'NAMESPACE'
+      - '.Rbuildignore'
+      - '.aspell/**'
+      - '.github/workflows/R-CMD-check.yaml'
   pull_request:
+    paths:
+      - 'R/**'
+      - 'tests/**'
+      - 'man/**'
+      - 'inst/**'
+      - 'src/**'
+      - 'vignettes/**'
+      - 'DESCRIPTION'
+      - 'NAMESPACE'
+      - '.Rbuildignore'
+      - '.aspell/**'
+      - '.github/workflows/R-CMD-check.yaml'
   schedule:
     - cron: "0 6 * * 1"  # weekly: catch breakage from dependency updates
   workflow_dispatch:
