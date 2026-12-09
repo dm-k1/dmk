@@ -1,0 +1,14 @@
+^dmk\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^README\.Rmd$
+^snippets$
+^scratch$
+^_pkgdown\.yml$
+^air\.toml$
+^\.lintr$
+^docs$
+^pkgdown$
+^\.github$
+^[.]?air[.]toml$
+^\.vscode$

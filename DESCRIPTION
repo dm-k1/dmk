@@ -1,0 +1,28 @@
+Package: dmk
+Title: Personal Toolbox of Reusable R Functions
+Version: 0.1.0
+Authors@R: 
+    person("Diemithry", "Kloppenburg", , "192165061+dm-k1@users.noreply.github.com", role = c("aut", "cre"))
+Description: A personal collection of small, reusable helper functions,
+    grouped by topic, with optional dependencies checked at call time.
+License: MIT + file LICENSE
+URL: https://github.com/dm-k1/dmk, https://dm-k1.github.io/dmk/
+BugReports: https://github.com/dm-k1/dmk/issues
+Config/roxygen2/version: 8.1.0
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Suggests: 
+    dplyr,
+    jsonlite,
+    spelling,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Imports: 
+    cli,
+    lifecycle,
+    rlang,
+    utils
+Depends: 
+    R (>= 4.1.0)
+Language: en-US

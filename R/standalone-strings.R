@@ -1,0 +1,24 @@
+# ---
+# repo: dm-k1/dmk
+# file: standalone-strings.R
+# last-updated: 2026-12-09
+# license: https://unlicense.org
+# imports: rlang
+# ---
+#
+# ## Changelog
+#
+# 2026-12-09:
+# * First release: str_squish_base().
+#
+# nocov start
+
+#' Trim and collapse whitespace
+#'
+#' @param x A character vector.
+#' @noRd
+str_squish_base <- function(x) {
+  gsub("\\s+", " ", trimws(x))
+}
+
+# nocov end

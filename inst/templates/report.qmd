@@ -1,0 +1,21 @@
+---
+title: "Report title"
+author: "Diemithry Kloppenburg"
+date: today
+format:
+  html:
+    toc: true
+    code-fold: true
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Introduction
+
+## Analysis
+
+## Conclusion
