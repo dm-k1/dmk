@@ -50,15 +50,37 @@ count_share(mtcars, cyl)
 
 ## Copying code into a project
 
-`cached()`, the permutation tests, parallel analysis and the plot theme also come as standalone
-files, for projects that should not depend on dmk. Each copy keeps a header
-naming this repository and the date, so it can be updated later:
+Some functions also come as standalone files, for projects that should not
+depend on dmk. Each copy keeps a header naming this repository and the date, so
+it can be updated later. This table is built from those headers:
 
-``` r
-usethis::use_standalone("dm-k1/dmk", "cache")       # cached()
-usethis::use_standalone("dm-k1/dmk", "permutation") # permute_groups(), perm_p()
-usethis::use_standalone("dm-k1/dmk", "theme")       # theme_dmk(), okabe_ito
-usethis::use_standalone("dm-k1/dmk", "parallel-analysis") # parallel_analysis()
+```{r standalone, echo = FALSE, results = "asis"}
+# Exported names defined in each R/standalone-*.R file, and the licence its
+# header declares. Files without exports (helpers) come along as dependencies.
+ns <- readLines("NAMESPACE")
+exports <- sub("^export\\((.*)\\)$", "\\1", grep("^export\\(", ns, value = TRUE))
+rows <- character()
+for (path in sort(Sys.glob("R/standalone-*.R"))) {
+  is_def <- function(e) {
+    is.call(e) && identical(e[[1]], as.name("<-")) && is.name(e[[2]])
+  }
+  defs <- Filter(is_def, as.list(parse(path, keep.source = FALSE)))
+  defs <- defs[vapply(defs, function(e) as.character(e[[2]]) %in% exports, NA)]
+  if (length(defs) == 0) next
+  shown <- vapply(defs, function(e) {
+    rhs <- e[[3]]
+    is_fun <- is.call(rhs) && identical(rhs[[1]], as.name("function"))
+    paste0("`", e[[2]], if (is_fun) "()", "`")
+  }, "")
+  header <- grep("^# license: ", readLines(path), value = TRUE)
+  licence <- if (grepl("gpl", header, ignore.case = TRUE)) "GPL (>= 2)" else "MIT"
+  name <- sub("^standalone-(.*)\\.R$", "\\1", basename(path))
+  rows <- c(rows, sprintf(
+    "| `usethis::use_standalone(\"dm-k1/dmk\", \"%s\")` | %s | %s |",
+    name, paste(shown, collapse = ", "), licence
+  ))
+}
+cat("| Copy with | Gives you | Licence |", "|---|---|---|", rows, sep = "\n")
 ```
 
 The files land in `R/`, and the packages they need go into `DESCRIPTION`.
@@ -75,10 +97,12 @@ Version: 0.0.1
 
 dmk as a whole is GPL (>= 2), because `parallel_analysis()` is adapted from
 [psych](https://CRAN.R-project.org/package=psych), which is GPL. The other
-standalone files are MIT, as their headers say, so a project can copy those
+standalone files are MIT, as the table above and their headers say, so a project can copy those
 under MIT; a copy of `standalone-parallel-analysis.R` stays GPL.
 
 ## Snippets
 
-Code that is not (yet) worth a function lives in the `snippets/` folder as
-plain markdown. Anything I copy into three projects gets promoted to a function.
+Code that is not (yet) worth a function lives in the
+[`snippets/`](https://github.com/dm-k1/dmk/tree/main/snippets) folder as plain
+markdown; its README lists the files and the rule for promoting a snippet to a
+function.
