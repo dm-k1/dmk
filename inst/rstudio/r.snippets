@@ -1,0 +1,48 @@
+# dmk RStudio snippets
+snippet hdr
+	# ${1:Title}
+	# Author: ${2:Name}
+	# Date: `r Sys.Date()`
+	#
+	# ${3:Purpose}
+
+	${0}
+
+snippet lib
+	library(${1:package})
+
+snippet fun
+	#' ${1:Title}
+	#'
+	#' @param ${2:x} ${3:Description}
+	#' @return ${4:Description}
+	#' @export
+	${5:name} <- function(${2:x}) {
+	  ${0}
+	}
+
+snippet rox
+	#' ${1:Title}
+	#'
+	#' ${2:Description}
+	#'
+	#' @param ${3:x} ${4:Description}
+	#' @return ${5:Description}
+	#' @export
+	#' @examples
+	#' ${0}
+
+snippet pipe
+	${1:data} |>
+	  dplyr::count(${2:var}, sort = TRUE) |>
+	  dplyr::mutate(share = n / sum(n))
+
+snippet ggp
+	ggplot2::ggplot(${1:data}, ggplot2::aes(x = ${2:x}, y = ${3:y})) +
+	  ggplot2::geom_${4:point}() +
+	  ggplot2::labs(title = "${5:Title}")
+
+snippet tt
+	test_that("${1:description}", {
+	  ${0}
+	})
