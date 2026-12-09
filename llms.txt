@@ -1,0 +1,69 @@
+# dmk
+
+dmk is my personal toolbox of small, reusable R functions, grouped by
+topic. See the [package site](https://dm-k1.github.io/dmk/) for the full
+reference.
+
+## Installation
+
+From [R-universe](https://dm-k1.r-universe.dev):
+
+``` r
+
+install.packages(
+  "dmk",
+  repos = c("https://dm-k1.r-universe.dev", "https://cloud.r-project.org")
+)
+```
+
+Or from GitHub:
+
+``` r
+
+# install.packages("pak")
+pak::pak("dm-k1/dmk")
+```
+
+## Example
+
+``` r
+
+library(dmk)
+count_share(mtcars, cyl)
+#>   cyl  n   share
+#> 1   4 11 0.34375
+#> 2   6  7 0.21875
+#> 3   8 14 0.43750
+```
+
+## Snippets
+
+Code that is not (yet) worth a function lives in the `snippets/` folder
+as plain markdown. Anything I copy into three projects gets promoted to
+a function.
+
+# Package index
+
+## dplyr extensions
+
+- [`count_share()`](https://dm-k1.github.io/dmk/reference/count_share.md)
+  : Count rows per group and add each group's share
+
+## Editor helpers
+
+- [`install_snippets()`](https://dm-k1.github.io/dmk/reference/install_snippets.md)
+  : Install the dmk RStudio snippets
+
+## My packages (the shelf)
+
+- [`install_my_packages()`](https://dm-k1.github.io/dmk/reference/install_my_packages.md)
+  : Install my packages from R-universe
+- [`my_packages()`](https://dm-k1.github.io/dmk/reference/my_packages.md)
+  : List my packages on R-universe
+
+## Package
+
+- [`dmk`](https://dm-k1.github.io/dmk/reference/dmk-package.md)
+  [`dmk-package`](https://dm-k1.github.io/dmk/reference/dmk-package.md)
+  : dmk: Personal Toolbox of Reusable R Functions
+
