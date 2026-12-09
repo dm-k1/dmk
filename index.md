@@ -38,19 +38,17 @@ count_share(mtcars, cyl)
 
 ## Copying code into a project
 
-[`cached()`](https://dm-k1.github.io/dmk/reference/cached.md), the
-permutation tests, parallel analysis and the plot theme also come as
-standalone files, for projects that should not depend on dmk. Each copy
-keeps a header naming this repository and the date, so it can be updated
-later:
+Some functions also come as standalone files, for projects that should
+not depend on dmk. Each copy keeps a header naming this repository and
+the date, so it can be updated later. This table is built from those
+headers:
 
-``` r
-
-usethis::use_standalone("dm-k1/dmk", "cache")       # cached()
-usethis::use_standalone("dm-k1/dmk", "permutation") # permute_groups(), perm_p()
-usethis::use_standalone("dm-k1/dmk", "theme")       # theme_dmk(), okabe_ito
-usethis::use_standalone("dm-k1/dmk", "parallel-analysis") # parallel_analysis()
-```
+| Copy with | Gives you | Licence |
+|----|----|----|
+| `usethis::use_standalone("dm-k1/dmk", "cache")` | [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md) | MIT |
+| `usethis::use_standalone("dm-k1/dmk", "parallel-analysis")` | [`parallel_analysis()`](https://dm-k1.github.io/dmk/reference/parallel_analysis.md) | GPL (\>= 2) |
+| `usethis::use_standalone("dm-k1/dmk", "permutation")` | [`permute_groups()`](https://dm-k1.github.io/dmk/reference/permute_groups.md), [`perm_p()`](https://dm-k1.github.io/dmk/reference/perm_p.md) | MIT |
+| `usethis::use_standalone("dm-k1/dmk", "theme")` | `okabe_ito`, [`theme_dmk()`](https://dm-k1.github.io/dmk/reference/theme_dmk.md), [`set_theme_dmk()`](https://dm-k1.github.io/dmk/reference/set_theme_dmk.md) | MIT |
 
 The files land in `R/`, and the packages they need go into
 `DESCRIPTION`. A project that is not a package needs a short
@@ -68,12 +66,13 @@ Version: 0.0.1
 dmk as a whole is GPL (\>= 2), because
 [`parallel_analysis()`](https://dm-k1.github.io/dmk/reference/parallel_analysis.md)
 is adapted from [psych](https://CRAN.R-project.org/package=psych), which
-is GPL. The other standalone files are MIT, as their headers say, so a
-project can copy those under MIT; a copy of
+is GPL. The other standalone files are MIT, as the table above and their
+headers say, so a project can copy those under MIT; a copy of
 `standalone-parallel-analysis.R` stays GPL.
 
 ## Snippets
 
-Code that is not (yet) worth a function lives in the `snippets/` folder
-as plain markdown. Anything I copy into three projects gets promoted to
-a function.
+Code that is not (yet) worth a function lives in the
+[`snippets/`](https://github.com/dm-k1/dmk/tree/main/snippets) folder as
+plain markdown; its README lists the files and the rule for promoting a
+snippet to a function.

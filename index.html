@@ -80,27 +80,60 @@
 <div class="section level2">
 <h2 id="copying-code-into-a-project">Copying code into a project<a class="anchor" aria-label="anchor" href="#copying-code-into-a-project"></a>
 </h2>
-<p><code><a href="reference/cached.html">cached()</a></code>, the permutation tests, parallel analysis and the plot theme also come as standalone files, for projects that should not depend on dmk. Each copy keeps a header naming this repository and the date, so it can be updated later:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">usethis</span><span class="fu">::</span><span class="fu">use_standalone</span><span class="op">(</span><span class="st">"dm-k1/dmk"</span>, <span class="st">"cache"</span><span class="op">)</span>       <span class="co"># cached()</span></span>
-<span><span class="fu">usethis</span><span class="fu">::</span><span class="fu">use_standalone</span><span class="op">(</span><span class="st">"dm-k1/dmk"</span>, <span class="st">"permutation"</span><span class="op">)</span> <span class="co"># permute_groups(), perm_p()</span></span>
-<span><span class="fu">usethis</span><span class="fu">::</span><span class="fu">use_standalone</span><span class="op">(</span><span class="st">"dm-k1/dmk"</span>, <span class="st">"theme"</span><span class="op">)</span>       <span class="co"># theme_dmk(), okabe_ito</span></span>
-<span><span class="fu">usethis</span><span class="fu">::</span><span class="fu">use_standalone</span><span class="op">(</span><span class="st">"dm-k1/dmk"</span>, <span class="st">"parallel-analysis"</span><span class="op">)</span> <span class="co"># parallel_analysis()</span></span></code></pre></div>
+<p>Some functions also come as standalone files, for projects that should not depend on dmk. Each copy keeps a header naming this repository and the date, so it can be updated later. This table is built from those headers:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Copy with</th>
+<th>Gives you</th>
+<th>Licence</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>usethis::use_standalone("dm-k1/dmk", "cache")</code></td>
+<td><code><a href="reference/cached.html">cached()</a></code></td>
+<td>MIT</td>
+</tr>
+<tr>
+<td><code>usethis::use_standalone("dm-k1/dmk", "parallel-analysis")</code></td>
+<td><code><a href="reference/parallel_analysis.html">parallel_analysis()</a></code></td>
+<td>GPL (&gt;= 2)</td>
+</tr>
+<tr>
+<td><code>usethis::use_standalone("dm-k1/dmk", "permutation")</code></td>
+<td>
+<code><a href="reference/permute_groups.html">permute_groups()</a></code>, <code><a href="reference/perm_p.html">perm_p()</a></code>
+</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td><code>usethis::use_standalone("dm-k1/dmk", "theme")</code></td>
+<td>
+<code>okabe_ito</code>, <code><a href="reference/theme_dmk.html">theme_dmk()</a></code>, <code><a href="reference/set_theme_dmk.html">set_theme_dmk()</a></code>
+</td>
+<td>MIT</td>
+</tr>
+</tbody>
+</table>
 <p>The files land in <code>R/</code>, and the packages they need go into <code>DESCRIPTION</code>. A project that is not a package needs a short <code>DESCRIPTION</code> first:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>Type<span class="sc">:</span> project</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>Package<span class="sc">:</span> myproject</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>Title<span class="sc">:</span> My analysis</span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>Version<span class="sc">:</span> <span class="dv">0</span>.<span class="fl">0.1</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>Type<span class="sc">:</span> project</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>Package<span class="sc">:</span> myproject</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>Title<span class="sc">:</span> My analysis</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>Version<span class="sc">:</span> <span class="dv">0</span>.<span class="fl">0.1</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
 </h2>
-<p>dmk as a whole is GPL (&gt;= 2), because <code><a href="reference/parallel_analysis.html">parallel_analysis()</a></code> is adapted from <a href="https://CRAN.R-project.org/package=psych" class="external-link">psych</a>, which is GPL. The other standalone files are MIT, as their headers say, so a project can copy those under MIT; a copy of <code>standalone-parallel-analysis.R</code> stays GPL.</p>
+<p>dmk as a whole is GPL (&gt;= 2), because <code><a href="reference/parallel_analysis.html">parallel_analysis()</a></code> is adapted from <a href="https://CRAN.R-project.org/package=psych" class="external-link">psych</a>, which is GPL. The other standalone files are MIT, as the table above and their headers say, so a project can copy those under MIT; a copy of <code>standalone-parallel-analysis.R</code> stays GPL.</p>
 </div>
 <div class="section level2">
 <h2 id="snippets">Snippets<a class="anchor" aria-label="anchor" href="#snippets"></a>
 </h2>
-<p>Code that is not (yet) worth a function lives in the <code>snippets/</code> folder as plain markdown. Anything I copy into three projects gets promoted to a function.</p>
+<p>Code that is not (yet) worth a function lives in the <a href="https://github.com/dm-k1/dmk/tree/main/snippets" class="external-link"><code>snippets/</code></a> folder as plain markdown; its README lists the files and the rule for promoting a snippet to a function.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
