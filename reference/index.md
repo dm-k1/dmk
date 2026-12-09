@@ -12,6 +12,11 @@
 - [`permute_groups()`](https://dm-k1.github.io/dmk/reference/permute_groups.md)
   : Shuffle group labels and compute a statistic on each split
 
+## Factor analysis
+
+- [`parallel_analysis()`](https://dm-k1.github.io/dmk/reference/parallel_analysis.md)
+  : Parallel analysis with any correlation function
+
 ## Plotting
 
 - [`okabe_ito`](https://dm-k1.github.io/dmk/reference/okabe_ito.md) :

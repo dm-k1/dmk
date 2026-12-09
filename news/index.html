@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dmk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,11 @@
       <small>Source: <a href="https://github.com/dm-k1/dmk/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="dmk-040">dmk 0.4.0<a class="anchor" aria-label="anchor" href="#dmk-040"></a></h2>
+<ul><li>New <code><a href="../reference/parallel_analysis.html">parallel_analysis()</a></code>: Horn’s parallel analysis for the number of principal components, as <code>psych::fa.parallel(fa = "pc", sim = FALSE)</code> does it, with the correlations computed by any function you pass in. It also returns the cut-off line that <code>fa.parallel()</code> drops. Also a standalone file, <code>standalone-parallel-analysis.R</code>.</li>
+<li>dmk is now licensed GPL (&gt;= 2) instead of MIT, because <code><a href="../reference/parallel_analysis.html">parallel_analysis()</a></code> is adapted from psych (GPL). The other standalone files stay MIT.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="dmk-030">dmk 0.3.0<a class="anchor" aria-label="anchor" href="#dmk-030"></a></h2>
 <ul><li>The code of <code><a href="../reference/cached.html">cached()</a></code>, <code><a href="../reference/permute_groups.html">permute_groups()</a></code>, <code><a href="../reference/perm_p.html">perm_p()</a></code>, <code><a href="../reference/theme_dmk.html">theme_dmk()</a></code>, <code><a href="../reference/set_theme_dmk.html">set_theme_dmk()</a></code> and <code>okabe_ito</code> now lives in standalone files (<code>standalone-cache.R</code>, <code>standalone-permutation.R</code>, <code>standalone-theme.R</code>, and <code>standalone-checks.R</code> that the first two need). A project can copy them with <code>usethis::use_standalone("dm-k1/dmk", "cache")</code> instead of depending on dmk. The exported functions are unchanged.</li>
