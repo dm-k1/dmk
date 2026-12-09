@@ -1,3 +1,12 @@
+# dmk 0.3.0
+
+* The code of `cached()`, `permute_groups()`, `perm_p()`, `theme_dmk()`,
+  `set_theme_dmk()` and `okabe_ito` now lives in standalone files
+  (`standalone-cache.R`, `standalone-permutation.R`, `standalone-theme.R`, and
+  `standalone-checks.R` that the first two need). A project can copy them with
+  `usethis::use_standalone("dm-k1/dmk", "cache")` instead of depending on dmk.
+  The exported functions are unchanged.
+
 # dmk 0.2.0
 
 * New `cached()` stores the result of a slow computation on disk and reruns it

@@ -1,3 +1,6 @@
+# Code: R/standalone-theme.R (also copied into projects as a
+# standalone file). Documentation only here.
+
 #' Okabe-Ito colour palette
 #'
 #' Eight colours that stay distinguishable with the common forms of colour
@@ -11,20 +14,13 @@
 #'   How to make figures and presentations that are friendly to colorblind
 #'   people.* <https://jfly.uni-koeln.de/color/>
 #' @family plotting
+#' @name okabe_ito
+#' @usage okabe_ito
 #' @export
 #' @examples
 #' okabe_ito
 #' okabe_ito[c("blue", "vermillion")]
-okabe_ito <- c(
-  blue = "#0072B2",
-  vermillion = "#D55E00",
-  bluish_green = "#009E73",
-  orange = "#E69F00",
-  sky_blue = "#56B4E9",
-  reddish_purple = "#CC79A7",
-  yellow = "#F0E442",
-  grey = "#999999"
-)
+NULL
 
 #' A clean ggplot2 theme for papers
 #'
@@ -36,6 +32,8 @@ okabe_ito <- c(
 #' @param ... Further arguments passed to [ggplot2::theme_classic()].
 #' @return A ggplot2 theme.
 #' @family plotting
+#' @name theme_dmk
+#' @usage theme_dmk(base_size = 14, base_family = "", ...)
 #' @export
 #' @examplesIf rlang::is_installed("ggplot2")
 #' library(ggplot2)
@@ -44,23 +42,7 @@ okabe_ito <- c(
 #'   labs(title = "Heavier cars use more fuel", subtitle = "mtcars") +
 #'   scale_colour_manual(values = unname(okabe_ito)) +
 #'   theme_dmk()
-theme_dmk <- function(base_size = 14, base_family = "", ...) {
-  rlang::check_installed("ggplot2", "to use `theme_dmk()`.")
-  ggplot2::theme_classic(
-    base_size = base_size,
-    base_family = base_family,
-    ...
-  ) +
-    ggplot2::theme(
-      plot.title = ggplot2::element_text(face = "bold"),
-      plot.subtitle = ggplot2::element_text(colour = "grey30"),
-      strip.background = ggplot2::element_blank(),
-      strip.text = ggplot2::element_text(
-        face = "bold",
-        size = ggplot2::rel(1.1)
-      )
-    )
-}
+NULL
 
 #' Use theme_dmk() and the Okabe-Ito colours for every plot
 #'
@@ -69,11 +51,15 @@ theme_dmk <- function(base_size = 14, base_family = "", ...) {
 #' Call it once at the top of a script or notebook. Loading dmk does not do
 #' this by itself.
 #'
-#' @inheritParams theme_dmk
+#' @param base_size Base font size, in points.
+#' @param base_family Base font family.
+#' @param ... Further arguments passed to [ggplot2::theme_classic()].
 #' @return The previous theme and options, invisibly, as a list with
 #'   `theme` and `options`. Pass them to [ggplot2::theme_set()] and
 #'   [options()] to undo the change.
 #' @family plotting
+#' @name set_theme_dmk
+#' @usage set_theme_dmk(base_size = 14, base_family = "", ...)
 #' @export
 #' @examplesIf rlang::is_installed("ggplot2")
 #' old <- set_theme_dmk()
@@ -84,13 +70,4 @@ theme_dmk <- function(base_size = 14, base_family = "", ...) {
 #' # undo
 #' ggplot2::theme_set(old$theme)
 #' options(old$options)
-set_theme_dmk <- function(base_size = 14, base_family = "", ...) {
-  rlang::check_installed("ggplot2", "to use `set_theme_dmk()`.")
-  colours <- unname(okabe_ito)
-  old_options <- options(
-    ggplot2.discrete.colour = colours,
-    ggplot2.discrete.fill = colours
-  )
-  old_theme <- ggplot2::theme_set(theme_dmk(base_size, base_family, ...))
-  invisible(list(theme = old_theme, options = old_options))
-}
+NULL
