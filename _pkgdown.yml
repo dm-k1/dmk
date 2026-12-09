@@ -1,0 +1,19 @@
+url: https://dm-k1.github.io/dmk/
+template:
+  bootstrap: 5
+navbar:
+  structure:
+    right: [search, shelf, github]
+  components:
+    shelf:
+      text: My packages
+      href: https://dm-k1.r-universe.dev
+reference:
+  - title: dplyr extensions
+    contents: has_concept("dplyr extensions")
+  - title: Editor helpers
+    contents: has_concept("editor helpers")
+  - title: My packages (the shelf)
+    contents: has_concept("shelf")
+  - title: Package
+    contents: dmk-package

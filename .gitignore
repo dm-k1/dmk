@@ -1,0 +1,12 @@
+# R
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+
+# Build output (site is built on the gh-pages branch)
+docs/
+
+# Experiments
+scratch/

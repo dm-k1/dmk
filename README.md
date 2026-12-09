@@ -1,0 +1,48 @@
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
+# dmk
+
+<!-- badges: start -->
+
+[![R-CMD-check](https://github.com/dm-k1/dmk/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dm-k1/dmk/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
+
+dmk is my personal toolbox of small, reusable R functions, grouped by
+topic. See the [package site](https://dm-k1.github.io/dmk/) for the full
+reference.
+
+## Installation
+
+From [R-universe](https://dm-k1.r-universe.dev):
+
+``` r
+install.packages(
+  "dmk",
+  repos = c("https://dm-k1.r-universe.dev", "https://cloud.r-project.org")
+)
+```
+
+Or from GitHub:
+
+``` r
+# install.packages("pak")
+pak::pak("dm-k1/dmk")
+```
+
+## Example
+
+``` r
+library(dmk)
+count_share(mtcars, cyl)
+#>   cyl  n   share
+#> 1   4 11 0.34375
+#> 2   6  7 0.21875
+#> 3   8 14 0.43750
+```
+
+## Snippets
+
+Code that is not (yet) worth a function lives in the `snippets/` folder
+as plain markdown. Anything I copy into three projects gets promoted to
+a function.
