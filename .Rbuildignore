@@ -3,6 +3,7 @@
 ^LICENSE\.md$
 ^README\.Rmd$
 ^howto$
+^snippets$
 ^scratch$
 ^_pkgdown\.yml$
 ^air\.toml$
