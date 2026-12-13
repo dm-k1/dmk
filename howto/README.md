@@ -1,0 +1,44 @@
+# How-tos
+
+Short notes on how I like to do things: what to install, how to set it up,
+the code to copy, and what not to use. Read the matching file before starting
+on one of these topics, so nothing has to be looked up or explained again.
+
+## Files
+
+| File | Covers |
+|---|---|
+| [packages.md](packages.md) | Making an R package: setup, formatting, linting, tests, CI, docs, git, release |
+| [parallel.md](parallel.md) | Running R code over several cores, reproducibly |
+| [simulation.md](simulation.md) | Simulation studies: seeds, Monte Carlo error, power |
+| [plotting.md](plotting.md) | ggplot2 setup, theme, colours, saving figures |
+| [git.md](git.md) | Git commands |
+| [shell.md](shell.md) | Shell commands |
+| [r-oneliners.md](r-oneliners.md) | Small R one-liners |
+| [inbox.md](inbox.md) | Dump first, sort later |
+
+## Layout of a topic file
+
+Each topic file has up to four parts:
+
+1. **Install**: the exact line to install what is needed.
+2. **Set up**: options and once-per-project steps.
+3. **Use**: the code to copy, or the dmk function that does it.
+4. **Not this**: what to avoid, and what an existing package already does
+   better than writing it myself.
+
+Single snippets use this format:
+
+    ### Short title
+
+    ```r
+    code here
+    ```
+
+    One line on what it does. Source: <link>
+
+## Promotion rule
+
+When a snippet has been copied into 3 projects, it becomes a function in the
+package. Before that, check the "Not this" part: if a maintained package
+already does it, point to that package instead.
