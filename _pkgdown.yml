@@ -19,6 +19,8 @@ reference:
     contents: has_concept("factor analysis")
   - title: Plotting
     contents: has_concept("plotting")
+  - title: APA reporting
+    contents: has_concept("reporting")
   - title: dplyr extensions
     contents: has_concept("dplyr extensions")
   - title: Templates
