@@ -17,6 +17,11 @@ RNGkind("L'Ecuyer-CMRG")
 set.seed(1)
 ```
 
+- Why L'Ecuyer-CMRG: the default generator (Mersenne-Twister) cannot be split
+  into independent streams, so workers may draw overlapping numbers. L'Ecuyer
+  can (`parallel::nextRNGStream()`). On its own it gives one stream per
+  *worker*; for the same results on any core count, give each *task* its own
+  stream (see Use).
 - Forking (`mclapply`) does not work on Windows: fall back to 1 core there.
 - Inside a worker, set `options(mc.cores = 1L)`, or functions that fork
   themselves (such as `psych::polychoric`) start cores x cores processes.
