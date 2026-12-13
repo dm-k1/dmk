@@ -15,7 +15,9 @@ on one of these topics, so nothing has to be looked up or explained again.
 | [git.md](git.md) | Git commands |
 | [shell.md](shell.md) | Shell commands |
 | [r-oneliners.md](r-oneliners.md) | Small R one-liners |
-| [inbox.md](inbox.md) | Dump first, sort later |
+
+Unsorted code and notes go in [`../snippets/`](../snippets/) first; this
+folder only holds sorted guides.
 
 ## Layout of a topic file
 
