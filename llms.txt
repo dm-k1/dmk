@@ -70,12 +70,15 @@ is GPL. The other standalone files are MIT, as the table above and their
 headers say, so a project can copy those under MIT; a copy of
 `standalone-parallel-analysis.R` stays GPL.
 
-## Snippets
+## How-tos
 
-Code that is not (yet) worth a function lives in the
-[`snippets/`](https://github.com/dm-k1/dmk/tree/main/snippets) folder as
-plain markdown; its README lists the files and the rule for promoting a
-snippet to a function.
+The [`howto/`](https://github.com/dm-k1/dmk/tree/main/howto) folder
+holds short markdown guides per topic (making a package, parallel
+running, simulation, plotting): what to install, how to set it up, how
+to use it, and which tools not to use instead; its README lists the
+files and the rule for promoting a snippet to a function. Unsorted code
+and notes go in
+[`snippets/`](https://github.com/dm-k1/dmk/tree/main/snippets) first.
 
 # Package index
 
