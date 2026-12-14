@@ -1,5 +1,10 @@
 # dmk (development version)
 
+* `cached()` hashes environments, R6 and reference class objects by their
+  content instead of their address: a changed field now reruns the step, and
+  a new R session no longer reruns it. The key holds the R version as
+  major.minor, so a patch update of R keeps the cache. Both change the key
+  once, so existing caches rerun one time.
 * New plot layers in the style of `theme_dmk()`, also as a standalone file,
   `standalone-plot-layers.R`: elements (`ref_line()`, `highlight_line()`,
   `group_dividers()`, `right_labels()`, `scale_fill_cor()`, ...), plot types
