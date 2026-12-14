@@ -10,7 +10,8 @@ on one of these topics, so nothing has to be looked up or explained again.
 |---|---|
 | [packages.md](packages.md) | Making an R package: setup, formatting, linting, tests, CI, docs, git, release |
 | [parallel.md](parallel.md) | Running R code over several cores, reproducibly |
-| [simulation.md](simulation.md) | Simulation studies: seeds, Monte Carlo error, power |
+| [simulation.md](simulation.md) | Simulation studies: seeds, Monte Carlo error |
+| [power.md](power.md) | Power analysis: analytic, simulated, mediation, finding n |
 | [plotting.md](plotting.md) | ggplot2 setup, theme, colours, saving figures |
 | [git.md](git.md) | Git commands |
 | [shell.md](shell.md) | Shell commands |

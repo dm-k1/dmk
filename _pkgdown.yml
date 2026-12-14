@@ -13,6 +13,8 @@ reference:
     contents: has_concept("caching")
   - title: Permutation tests
     contents: has_concept("permutation tests")
+  - title: Power analysis
+    contents: has_concept("power analysis")
   - title: Factor analysis
     contents: has_concept("factor analysis")
   - title: Plotting

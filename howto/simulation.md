@@ -67,7 +67,8 @@ saving and resuming. Use it for anything bigger than one script.
 ## Not this
 
 - `posterior::mcse_mean()`: that is for MCMC chains, not independent reps.
-- A home-made power loop when a package fits:
+- A home-made power loop: use `dmk::power_sim()` and `dmk::power_find_n()`
+  ([power.md](power.md)), or a package when one fits:
   - `simr` for (g)lmer models
   - `Superpower` for ANOVA designs
   - `pwr` for analytic power (no simulation)
