@@ -9,7 +9,7 @@ on one of these topics, so nothing has to be looked up or explained again.
 | File | Covers |
 |---|---|
 | [setup.md](setup.md) | Setting up R on a new computer: base tools, packages by area, CmdStan, my own packages |
-| [packages.md](packages.md) | Making an R package: setup, formatting, linting, tests, CI, docs, git, release |
+| [packages.md](packages.md) | Making an R package: checklist of best practices, setup, badges, citation, AI statement, pkgdown, release |
 | [parallel.md](parallel.md) | Running R code over several cores, reproducibly |
 | [simulation.md](simulation.md) | Simulation studies: seeds, Monte Carlo error |
 | [power.md](power.md) | Power analysis: analytic, simulated, mediation, finding n |
@@ -18,7 +18,7 @@ on one of these topics, so nothing has to be looked up or explained again.
 | [quarto.md](quarto.md) | APA papers with Quarto and apaquarto; `dmk::use_apa_paper()` |
 | [tables.md](tables.md) | APA tables (apa7, flextable) and numbers in text |
 | [ci.md](ci.md) | GitHub Actions: only the checks a change needs, the `ci-ok` job, protecting `main`, testing only the parts of a pipeline that changed |
-| [git.md](git.md) | Git commands |
+| [git.md](git.md) | Git workflow (branches, pull requests, identity, no AI files) and commands |
 | [shell.md](shell.md) | Shell commands |
 | [r-oneliners.md](r-oneliners.md) | Small R one-liners |
 

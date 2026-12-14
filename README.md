@@ -8,6 +8,10 @@
 [![CI](https://github.com/dm-k1/dmk/actions/workflows/ci.yaml/badge.svg)](https://github.com/dm-k1/dmk/actions/workflows/ci.yaml)
 [![Codecov test
 coverage](https://codecov.io/gh/dm-k1/dmk/graph/badge.svg)](https://app.codecov.io/gh/dm-k1/dmk)
+[![R-universe
+version](https://dm-k1.r-universe.dev/dmk/badges/version)](https://dm-k1.r-universe.dev/dmk)
+[![Lifecycle:
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
 
 dmk is my personal toolbox of small, reusable R functions, grouped by
@@ -53,7 +57,7 @@ headers:
 | Copy with | Gives you | Licence |
 |----|----|----|
 | `usethis::use_standalone("dm-k1/dmk", "apa")` | `apa_number()`, `apa_p()`, `apa_ci()`, `apa_df()`, `apa_test()` | MIT |
-| `usethis::use_standalone("dm-k1/dmk", "cache")` | `cached()` | MIT |
+| `usethis::use_standalone("dm-k1/dmk", "cache")` | `cached()`, `cached_info()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "parallel-analysis")` | `parallel_analysis()`, `scree_data()` | GPL (\>= 2) |
 | `usethis::use_standalone("dm-k1/dmk", "permutation")` | `permute_groups()`, `perm_p()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "plot-layers")` | `ref_line()`, `highlight_line()`, `y_from_zero()`, `group_dividers()`, `divider_lines()`, `right_labels()`, `label_room()`, `scale_fill_cor()`, `scale_likert()`, `hist_layers()`, `density_layers()`, `heatmap_layers()`, `line_point_layers()`, `dumbbell_layers()`, `dodged_point_layers()`, `dodged_estimate_layers()`, `estimate_layers()`, `share_bar_layers()`, `cor_layers()`, `scree_layers()`, `scree_plot()`, `perm_layers()`, `posterior_difference_layers()`, `bayes_factor_layers()`, `wrap_panels()` | MIT |
@@ -86,3 +90,29 @@ to use it, and which tools not to use instead; its README lists the
 files and the rule for promoting a snippet to a function. Unsorted code
 and notes go in
 [`snippets/`](https://github.com/dm-k1/dmk/tree/main/snippets) first.
+
+## Citation
+
+``` r
+citation("dmk")
+To cite package 'dmk' in publications use:
+
+  Kloppenburg D (2026). _dmk: Personal Toolbox of Reusable R
+  Functions_. R package version 0.4.0, <https://github.com/dm-k1/dmk>.
+
+A BibTeX entry for LaTeX users is
+
+  @Manual{,
+    title = {dmk: Personal Toolbox of Reusable R Functions},
+    author = {Diemithry Kloppenburg},
+    year = {2026},
+    note = {R package version 0.4.0},
+    url = {https://github.com/dm-k1/dmk},
+  }
+```
+
+## AI statement
+
+I used Claude (Claude Code) to help write, test and review the code, the
+documentation and the how-tos. I checked and tested every change before
+it was merged.
