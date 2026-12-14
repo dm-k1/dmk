@@ -9,6 +9,8 @@
 * New `scree_data()`: a `parallel_analysis()` result as a data frame.
 * `set_theme_dmk(geoms = TRUE)` also sets geom defaults.
 * New "Notebook style" section in `howto/plotting.md`.
+* New how-to `howto/jupyter.md`: analyses as Jupyter notebooks with R, with
+  `cached()`, linting notebooks, and outputs that hold participant data.
 * New power analysis by simulation: `power_sim()` estimates power and joint
   power with Monte Carlo standard errors, the same on any number of cores;
   `power_find_n()` searches for the smallest sample size by bisection and can

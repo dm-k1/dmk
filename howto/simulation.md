@@ -13,7 +13,8 @@ For running in parallel, see [parallel.md](parallel.md).
 - Put every setting (design grid, `n_reps`, seed, cores) in one visible block at
   the top of the script, never inside a helper.
 - Wrap slow steps in `dmk::cached("name", expr)` so a rerun skips them; pass
-  the settings that change the result in `extra =`.
+  the settings that change the result in `extra =`. In notebooks see
+  [jupyter.md](jupyter.md).
 - Start small (few reps), check the output, then scale up.
 
 ## Use
