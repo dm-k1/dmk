@@ -16,8 +16,13 @@
 #'
 #' * the code itself (comments and layout are ignored);
 #' * the values of the variables it uses;
-#' * the code of the functions it calls, and of the functions those call;
-#' * the versions of the packages whose functions it uses;
+#' * the code of the functions it calls, and of the functions those call,
+#'   also functions named by a string (as in `do.call("f")`);
+#' * the S3 methods of those functions (functions named `generic.class`,
+#'   such as `summary.myclass`) and their S4 methods (from
+#'   [methods::setMethod()]);
+#' * the versions of the packages whose functions it uses, and for a
+#'   package installed from GitHub its commit;
 #' * the random number generator kind, the `mc.cores` option and the R
 #'   version (major and minor: a patch update such as 4.6.1 to 4.6.2 keeps
 #'   the saved values);
@@ -43,6 +48,13 @@
 #'   with `skip`.
 #' * Environments, such as R6 and reference class objects, count by their
 #'   content: changing a field reruns the step.
+#' * Options other than `mc.cores` (such as `digits` or `contrasts`) are
+#'   not followed. Pass the ones the result depends on in `extra`, as in
+#'   `extra = options("contrasts")`. The same goes for files the code
+#'   reads, environment variables and the working folder.
+#' * S3 methods only registered with [registerS3method()], and not
+#'   defined as `generic.class` in the calling environment or the global
+#'   environment, are not followed.
 #' * The cache folder can hold row-level data: keep it out of version
 #'   control and shared folders.
 #'

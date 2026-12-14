@@ -25,6 +25,7 @@ Imports:
     cli,
     codetools,
     lifecycle,
+    methods,
     parallel,
     rlang,
     stats,
