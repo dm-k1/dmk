@@ -22,6 +22,16 @@
   copies a template for an APA 7 paper with Quarto and apaquarto
   (project file, setup chunk with table and figure defaults, example
   chapter) and adds the apaquarto extension.
+- New APA formatting functions for text and tables:
+  [`apa_number()`](https://dm-k1.github.io/dmk/reference/apa_number.md),
+  [`apa_p()`](https://dm-k1.github.io/dmk/reference/apa_p.md),
+  [`apa_ci()`](https://dm-k1.github.io/dmk/reference/apa_ci.md),
+  [`apa_df()`](https://dm-k1.github.io/dmk/reference/apa_df.md) and
+  [`apa_test()`](https://dm-k1.github.io/dmk/reference/apa_test.md) (for
+  example `*t*(58) = 2.31, *p* = .025`). They drop the leading zero
+  where APA asks, use a true minus sign and print `"< .001"` and
+  `"> .999"`. Also a standalone file, `standalone-apa.R`, copied with
+  `usethis::use_standalone("dm-k1/dmk", "apa")`.
 
 ## dmk 0.4.0
 
