@@ -36,7 +36,7 @@ Then copy from dmk:
   ones, because Air does the layout.
 - `.github/workflows/`: `ci.yaml` runs only the checks a change needs and ends
   in one `ci-ok` job that always reports; that job is the one branch protection
-  requires. It calls `R-CMD-check.yaml`, `test-coverage.yaml`, `lint.yaml`,
+  requires (see [ci.md](ci.md)). It calls `R-CMD-check.yaml`, `test-coverage.yaml`, `lint.yaml`,
   `format-check.yaml` and `pkgdown.yaml`.
 - `.Rbuildignore` entries for `air.toml`, `.lintr`, `_pkgdown.yml`, `howto`, `.vscode`.
 
@@ -88,6 +88,9 @@ Run it locally only before a release or when CI fails in a way I cannot read.
 - Ask before every push.
 - Files that only I use, such as personal settings, stay out of the repo. Ignore them in
   `.git/info/exclude`, which Git does not share.
+
+Protect `main` with the ruleset in [ci.md](ci.md#protect-main) once the repo is
+on GitHub.
 
 ## Share code between projects
 
