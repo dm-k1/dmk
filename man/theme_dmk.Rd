@@ -33,6 +33,10 @@ ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
 \seealso{
 Other plotting:
 \code{\link{okabe_ito}},
-\code{\link[=set_theme_dmk]{set_theme_dmk()}}
+\code{\link{plot_elements}},
+\code{\link{plot_types}},
+\code{\link[=set_theme_dmk]{set_theme_dmk()}},
+\code{\link{statistic_plots}},
+\code{\link[=wrap_panels]{wrap_panels()}}
 }
 \concept{plotting}

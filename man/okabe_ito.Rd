@@ -27,7 +27,11 @@ people.} \url{https://jfly.uni-koeln.de/color/}
 }
 \seealso{
 Other plotting:
+\code{\link{plot_elements}},
+\code{\link{plot_types}},
 \code{\link[=set_theme_dmk]{set_theme_dmk()}},
-\code{\link[=theme_dmk]{theme_dmk()}}
+\code{\link{statistic_plots}},
+\code{\link[=theme_dmk]{theme_dmk()}},
+\code{\link[=wrap_panels]{wrap_panels()}}
 }
 \concept{plotting}
