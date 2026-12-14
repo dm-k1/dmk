@@ -82,4 +82,8 @@ Revelle, W. (2026). \emph{psych: Procedures for psychological, psychometric,
 and personality research} (Version 2.6.5). Northwestern University.
 \url{https://CRAN.R-project.org/package=psych}
 }
+\seealso{
+Other factor analysis:
+\code{\link[=scree_data]{scree_data()}}
+}
 \concept{factor analysis}
