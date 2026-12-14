@@ -1,0 +1,25 @@
+# ------------------------------------------------
+# CITATION.cff file created with {cffr} R package
+# See also: https://docs.ropensci.org/cffr/
+# ------------------------------------------------
+ 
+cff-version: 1.2.0
+message: 'To cite package "dmk" in publications use:'
+type: software
+license: GPL-2.0-or-later
+title: 'dmk: Personal Toolbox of Reusable R Functions'
+version: 0.4.0
+abstract: A personal collection of small, reusable helper functions, grouped by topic,
+  with optional dependencies checked at call time.
+authors:
+- family-names: Kloppenburg
+  given-names: Diemithry
+  email: 192165061+dm-k1@users.noreply.github.com
+repository-code: https://github.com/dm-k1/dmk
+url: https://dm-k1.github.io/dmk/
+date-released: '2026-12-14'
+contact:
+- family-names: Kloppenburg
+  given-names: Diemithry
+  email: 192165061+dm-k1@users.noreply.github.com
+
