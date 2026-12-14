@@ -19,6 +19,16 @@ Copy `.github/workflows/` from dmk:
   `pkgdown.yaml`: reusable workflows (`on: workflow_call`) that `ci.yaml`
   calls. They do not run on their own.
 
+Coverage works with or without a Codecov token:
+
+- **Without a token:** the tests still run and must pass, but Codecov refuses
+  the upload ("Token required - not valid tokenless upload"), so there is no
+  coverage report. The upload error does not fail the check.
+- **With a token:** get one at codecov.io (log in with GitHub, add the repo)
+  and add it as the repo secret `CODECOV_TOKEN` (Settings → Secrets and
+  variables → Actions, or `gh secret set CODECOV_TOKEN`). Then reports appear
+  and an upload error fails the check. Private repos always need the token.
+
 ## Use
 
 ### Run only the checks a change needs
