@@ -5,7 +5,7 @@ For papers made with Quarto; see [quarto.md](quarto.md).
 ## Install
 
 ```r
-pak::pak(c("apa7", "flextable", "dm-k1/dmk"))
+pak::pak(c("wjschne/apa7", "flextable", "dm-k1/dmk"))
 ```
 
 ## Set up
