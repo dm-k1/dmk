@@ -47,10 +47,16 @@ these are unchanged:
 \itemize{
 \item the code itself (comments and layout are ignored);
 \item the values of the variables it uses;
-\item the code of the functions it calls, and of the functions those call;
-\item the versions of the packages whose functions it uses;
+\item the code of the functions it calls, and of the functions those call,
+also functions named by a string (as in \code{do.call("f")});
+\item the S3 methods of those functions (functions named \code{generic.class},
+such as \code{summary.myclass}) and their S4 methods (from
+\code{\link[methods:setMethod]{methods::setMethod()}});
+\item the versions of the packages whose functions it uses, and for a
+package installed from GitHub its commit;
 \item the random number generator kind, the \code{mc.cores} option and the R
-version;
+version (major and minor: a patch update such as 4.6.1 to 4.6.2 keeps
+the saved values);
 \item the random number state, if the code does not call \code{\link[=set.seed]{set.seed()}};
 \item \code{extra}: anything else, such as \code{\link[tools:md5sum]{tools::md5sum()}} of an input file.
 }
@@ -73,6 +79,15 @@ each other's file.
 \item Names used as column names (non-standard evaluation, as in \code{\link[=subset]{subset()}})
 count as variables if a variable with that name exists. Leave them out
 with \code{skip}.
+\item Environments, such as R6 and reference class objects, count by their
+content: changing a field reruns the step.
+\item Options other than \code{mc.cores} (such as \code{digits} or \code{contrasts}) are
+not followed. Pass the ones the result depends on in \code{extra}, as in
+\code{extra = options("contrasts")}. The same goes for files the code
+reads, environment variables and the working folder.
+\item S3 methods only registered with \code{\link[=registerS3method]{registerS3method()}}, and not
+defined as \code{generic.class} in the calling environment or the global
+environment, are not followed.
 \item The cache folder can hold row-level data: keep it out of version
 control and shared folders.
 }
@@ -97,5 +112,12 @@ x <- 1:20
 cached("mean_x", slow_mean(x), dir = dir)
 
 unlink(dir, recursive = TRUE)
+}
+\seealso{
+\code{\link[=cached_info]{cached_info()}} to see when and with which R and packages a
+saved value was computed.
+
+Other caching:
+\code{\link[=cached_info]{cached_info()}}
 }
 \concept{caching}
