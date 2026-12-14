@@ -1,6 +1,7 @@
 Package: dmk
 Title: Personal Toolbox of Reusable R Functions
 Version: 0.4.0
+Date: 2026-12-14
 Authors@R: 
     person("D.M.", "Kloppenburg", , "192165061+dm-k1@users.noreply.github.com", role = c("aut", "cre"))
 Description: A personal collection of small, reusable helper functions,
