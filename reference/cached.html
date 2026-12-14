@@ -9,8 +9,13 @@ code (with codetools). The saved value is reused only while all of
 these are unchanged:
 the code itself (comments and layout are ignored);
 the values of the variables it uses;
-the code of the functions it calls, and of the functions those call;
-the versions of the packages whose functions it uses;
+the code of the functions it calls, and of the functions those call,
+also functions named by a string (as in do.call(&quot;f&quot;));
+the S3 methods of those functions (functions named generic.class,
+such as summary.myclass) and their S4 methods (from
+methods::setMethod());
+the versions of the packages whose functions it uses, and for a
+package installed from GitHub its commit;
 the random number generator kind, the mc.cores option and the R
 version (major and minor: a patch update such as 4.6.1 to 4.6.2 keeps
 the saved values);
@@ -29,8 +34,13 @@ code (with codetools). The saved value is reused only while all of
 these are unchanged:
 the code itself (comments and layout are ignored);
 the values of the variables it uses;
-the code of the functions it calls, and of the functions those call;
-the versions of the packages whose functions it uses;
+the code of the functions it calls, and of the functions those call,
+also functions named by a string (as in do.call(&quot;f&quot;));
+the S3 methods of those functions (functions named generic.class,
+such as summary.myclass) and their S4 methods (from
+methods::setMethod());
+the versions of the packages whose functions it uses, and for a
+package installed from GitHub its commit;
 the random number generator kind, the mc.cores option and the R
 version (major and minor: a patch update such as 4.6.1 to 4.6.2 keeps
 the saved values);
@@ -84,8 +94,13 @@ does not rerun the analysis.</p>
 code (with codetools). The saved value is reused only while all of
 these are unchanged:</p><ul><li><p>the code itself (comments and layout are ignored);</p></li>
 <li><p>the values of the variables it uses;</p></li>
-<li><p>the code of the functions it calls, and of the functions those call;</p></li>
-<li><p>the versions of the packages whose functions it uses;</p></li>
+<li><p>the code of the functions it calls, and of the functions those call,
+also functions named by a string (as in <code>do.call("f")</code>);</p></li>
+<li><p>the S3 methods of those functions (functions named <code>generic.class</code>,
+such as <code>summary.myclass</code>) and their S4 methods (from
+<code><a href="https://rdrr.io/r/methods/setMethod.html" class="external-link">methods::setMethod()</a></code>);</p></li>
+<li><p>the versions of the packages whose functions it uses, and for a
+package installed from GitHub its commit;</p></li>
 <li><p>the random number generator kind, the <code>mc.cores</code> option and the R
 version (major and minor: a patch update such as 4.6.1 to 4.6.2 keeps
 the saved values);</p></li>
@@ -162,10 +177,24 @@ count as variables if a variable with that name exists. Leave them out
 with <code>skip</code>.</p></li>
 <li><p>Environments, such as R6 and reference class objects, count by their
 content: changing a field reruns the step.</p></li>
+<li><p>Options other than <code>mc.cores</code> (such as <code>digits</code> or <code>contrasts</code>) are
+not followed. Pass the ones the result depends on in <code>extra</code>, as in
+<code>extra = options("contrasts")</code>. The same goes for files the code
+reads, environment variables and the working folder.</p></li>
+<li><p>S3 methods only registered with <code><a href="https://rdrr.io/r/base/ns-internal.html" class="external-link">registerS3method()</a></code>, and not
+defined as <code>generic.class</code> in the calling environment or the global
+environment, are not followed.</p></li>
 <li><p>The cache folder can hold row-level data: keep it out of version
 control and shared folders.</p></li>
 </ul><p>The idea combines depcache (hashing code with its dependencies), xfun's
 <code>cache_rds()</code> (named files, <code>rerun</code>) and targets (following functions).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="cached_info.html">cached_info()</a></code> to see when and with which R and packages a
+saved value was computed.</p>
+<p>Other caching:
+<code><a href="cached_info.html">cached_info()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -183,7 +212,7 @@ control and shared folders.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5.5</span>
 <span class="r-in"><span><span class="co"># loaded from the file</span></span></span>
 <span class="r-in"><span><span class="fu">cached</span><span class="op">(</span><span class="st">"mean_x"</span>, <span class="fu">slow_mean</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, dir <span class="op">=</span> <span class="va">dir</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> mean_x: loaded from cache (computed 2026-12-14 02:13, took 1 secs).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> mean_x: loaded from cache (computed 2026-12-14 02:43, took 1 secs).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5.5</span>
 <span class="r-in"><span><span class="co"># x changed: computed again</span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fl">1</span><span class="op">:</span><span class="fl">20</span></span></span>

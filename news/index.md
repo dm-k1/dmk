@@ -8,6 +8,20 @@
   session no longer reruns it. The key holds the R version as
   major.minor, so a patch update of R keeps the cache. Both change the
   key once, so existing caches rerun one time.
+- [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md) now
+  notices changes it used to miss, which loaded the old value: S3
+  methods (functions named `generic.class`), S4 methods, functions named
+  by a string (as in `do.call("f")`), and the variables of two closures
+  with the same code. Packages installed from GitHub count by their
+  commit, and a cache file that cannot be saved gives a warning. The
+  help page says which options to pass in `extra`.
+- [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md) saves
+  [`sessionInfo()`](https://rdrr.io/r/utils/sessionInfo.html) with each
+  value, as a record (not part of the key). New
+  [`cached_info()`](https://dm-k1.github.io/dmk/reference/cached_info.md)
+  reads a cache file without running it: when the value was computed,
+  how long it took, the parts of its key and the session (R, platform,
+  BLAS, package versions).
 - New plot layers in the style of
   [`theme_dmk()`](https://dm-k1.github.io/dmk/reference/theme_dmk.md),
   also as a standalone file, `standalone-plot-layers.R`: elements
