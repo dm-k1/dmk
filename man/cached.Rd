@@ -113,4 +113,11 @@ cached("mean_x", slow_mean(x), dir = dir)
 
 unlink(dir, recursive = TRUE)
 }
+\seealso{
+\code{\link[=cached_info]{cached_info()}} to see when and with which R and packages a
+saved value was computed.
+
+Other caching:
+\code{\link[=cached_info]{cached_info()}}
+}
 \concept{caching}
