@@ -3,10 +3,35 @@
 My standard for a package. dmk itself follows it, so when a file is mentioned
 below, copy it from dmk rather than writing it again.
 
+## Checklist
+
+Every package of mine has all of these. The links say how and why.
+
+| What | How | Why and more |
+| --- | --- | --- |
+| `DESCRIPTION` with Title, Description, `URL` (repo and site), `BugReports`, noreply address | below | [R Packages: DESCRIPTION](https://r-pkgs.org/description.html) |
+| Licence | `usethis::use_mit_license()` | [R Packages: licensing](https://r-pkgs.org/license.html) |
+| `README.Rmd` with install, example and the sections below | `usethis::use_readme_rmd()` | [R Packages: README](https://r-pkgs.org/other-markdown.html#sec-readme) |
+| Badges at the top of the README: CI, coverage, R-universe, lifecycle | [Badges](#badges) | [usethis badges](https://usethis.r-lib.org/reference/badges.html) |
+| Citation: `CITATION.cff`, `Date` in `DESCRIPTION`, a Citation section in the README | [Citation](#citation) | [cffr](https://docs.ropensci.org/cffr/), [GitHub citation files](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-citation-files) |
+| AI statement in the README | [AI statement](#ai-statement) | |
+| `NEWS.md`, one entry per change that users notice | `usethis::use_news_md()` | [R Packages: NEWS](https://r-pkgs.org/other-markdown.html#sec-news) |
+| Tests (testthat 3rd edition), one test file per `R/` file | `usethis::use_testthat(3)` | [R Packages: testing](https://r-pkgs.org/testing-basics.html) |
+| Coverage on Codecov, with or without a token | `test-coverage.yaml` | [ci.md](ci.md#set-up) |
+| Lint with lintr, format with Air, spell check | `.lintr`, `use_air()`, `use_spell_check()` | [lintr](https://lintr.r-lib.org), [Air](https://posit-dev.github.io/air/) |
+| Docs with roxygen markdown; every export has `@family`, `@examples` | `usethis::use_roxygen_md()` | [R Packages: function docs](https://r-pkgs.org/man.html) |
+| pkgdown site on GitHub Pages | [pkgdown site](#pkgdown-site) | [pkgdown](https://pkgdown.r-lib.org) |
+| CI that runs only the checks a change needs, summed up by `ci-ok` | copy the workflows | [ci.md](ci.md) |
+| `main` protected; branches deleted after merge | the ruleset | [ci.md](ci.md#protect-main), [git.md](git.md#workflow) |
+| On R-universe | `packages.json` | [Release](#release) |
+
 ## Install
 
 ```r
-pak::pak(c("usethis", "devtools", "roxygen2", "testthat", "lintr", "pkgdown", "spelling"))
+pak::pak(c(
+  "usethis", "devtools", "roxygen2", "testthat", "lintr", "pkgdown", "spelling",
+  "cffr", "lifecycle"
+))
 ```
 
 ```sh
@@ -25,11 +50,14 @@ usethis::use_readme_rmd()
 usethis::use_news_md()
 usethis::use_spell_check()
 usethis::use_air()                # adds air.toml and editor settings
-usethis::use_pkgdown_github_pages()
+usethis::use_lifecycle_badge("experimental")
 usethis::use_github(private = TRUE)   # only when I say so; see Git below
+usethis::use_pkgdown_github_pages()   # needs the GitHub repo
+cffr::cff_write(dependencies = FALSE) # after the URL is in DESCRIPTION
 ```
 
-Then copy from dmk:
+Then add the other [badges](#badges), the [citation](#citation) and
+[AI statement](#ai-statement) sections to `README.Rmd`, and copy from dmk:
 
 - `.lintr`: keeps the linters that catch bugs (unused objects, `T`/`F`,
   `1:length(x)`, `== NA`, snake_case names) and switches off the pure layout
@@ -81,17 +109,78 @@ Run it locally only before a release or when CI fails in a way I cannot read.
 
 ## Git
 
-- Commit as `192165061+dm-k1@users.noreply.github.com`.
-- Never commit to `main`. Work on a branch, open a pull request, merge only when
-  every check is green, then delete the branch. Turn on "Automatically delete
-  head branches" in the repo settings.
-- Ask before every push.
-- No AI files in the repo: no `CLAUDE.md`, `.claude/`, `AGENTS.md`, `.cursor/`,
-  and no Co-Authored-By lines. Ignore them in `.git/info/exclude`, never in
-  `.gitignore` or `.Rbuildignore`.
+Branches, pull requests, commit identity and keeping AI files out of the repo:
+see [git.md](git.md#workflow). Protect `main` with the ruleset in
+[ci.md](ci.md#protect-main) once the repo is on GitHub.
 
-Protect `main` with the ruleset in [ci.md](ci.md#protect-main) once the repo is
-on GitHub.
+## Badges
+
+Between the `badges: start` and `badges: end` lines of `README.Rmd`:
+
+```markdown
+[![CI](https://github.com/dm-k1/<name>/actions/workflows/ci.yaml/badge.svg)](https://github.com/dm-k1/<name>/actions/workflows/ci.yaml)
+[![Codecov test coverage](https://codecov.io/gh/dm-k1/<name>/graph/badge.svg)](https://app.codecov.io/gh/dm-k1/<name>)
+[![R-universe version](https://dm-k1.r-universe.dev/<name>/badges/version)](https://dm-k1.r-universe.dev/<name>)
+[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+```
+
+- CI: the `ci.yaml` badge, because `ci-ok` sums up every check.
+- Coverage: shows a number only when the repo has a `CODECOV_TOKEN`
+  ([ci.md](ci.md#set-up)).
+- R-universe: shows a version once the package is in `packages.json`.
+- Lifecycle: `usethis::use_lifecycle_badge("experimental")` writes it;
+  `stable` once the interface is settled.
+
+## Citation
+
+```r
+cffr::cff_write(dependencies = FALSE)   # CITATION.cff from DESCRIPTION, adds it to .Rbuildignore
+```
+
+`dependencies = FALSE` leaves out the list of every package used. GitHub then
+shows "Cite this repository". Put a `Date: YYYY-MM-DD` line under `Version` in
+`DESCRIPTION`: without it `citation()` has no year when the README is built
+locally. Run it again after changing the
+version or the authors (see [Release](#release)). `citation("<name>")` works
+without an `inst/CITATION` file: R builds it from `DESCRIPTION`.
+
+In `README.Rmd`:
+
+````markdown
+## Citation
+
+```{r, comment = ""}
+citation("<name>")
+```
+````
+
+## AI statement
+
+The last section of `README.Rmd`, saying what AI did and that I checked it:
+
+```markdown
+## AI statement
+
+I used Claude (Claude Code) to help write, test and review the code and the
+documentation. I checked and tested every change before it was merged.
+```
+
+This is a statement for readers. It is not the same as AI files, which never
+go in the repo ([git.md](git.md#workflow)).
+
+## pkgdown site
+
+`usethis::use_pkgdown_github_pages()` sets up `_pkgdown.yml`, the `gh-pages`
+branch and the site URL in `DESCRIPTION`. Then:
+
+- `pkgdown.yaml` (called by `ci.yaml`) builds the site on pull requests and
+  deploys it on pushes to `main`.
+- GitHub Pages serves private repos only on a paid plan: a private package
+  gets its site once it is public.
+- In `_pkgdown.yml`: `template: bootstrap: 5`, the shelf link to
+  <https://dm-k1.r-universe.dev> in the navbar, and a `reference:` section per
+  `@family`, so the reference index is grouped by topic (copy from dmk).
+- Preview locally with `pkgdown::build_site()` only when changing the layout.
 
 ## Share code between projects
 
@@ -106,11 +195,15 @@ on GitHub.
 
 ```r
 usethis::use_version("minor")   # updates DESCRIPTION and NEWS.md
+desc::desc_set(Date = Sys.Date())   # the year citation() shows
+cffr::cff_write(dependencies = FALSE)   # new version and date in CITATION.cff
 ```
 
 Then tag the merge commit on `main` (`vX.Y.Z`), after asking before pushing the
 tag. To appear on <https://dm-k1.r-universe.dev>, add the package to
-`packages.json` in the `dm-k1.r-universe.dev` repo.
+`packages.json` in the `dm-k1.r-universe.dev` repo. For a DOI, switch the repo
+on in [Zenodo](https://zenodo.org/account/settings/github/) before tagging;
+each GitHub release then gets one.
 
 ## When work becomes its own package
 
@@ -125,3 +218,4 @@ links to it from the README shelf.
 - Editing `README.md` or `man/*.Rd` by hand: both are generated.
 - `library()` or `require()` inside package code: use `pkg::fun()`.
 - AI ignore patterns in `.gitignore`.
+- A hand-written `CITATION.cff`: `cffr` writes it from `DESCRIPTION`.
