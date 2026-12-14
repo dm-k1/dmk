@@ -50,7 +50,8 @@ these are unchanged:
 \item the code of the functions it calls, and of the functions those call;
 \item the versions of the packages whose functions it uses;
 \item the random number generator kind, the \code{mc.cores} option and the R
-version;
+version (major and minor: a patch update such as 4.6.1 to 4.6.2 keeps
+the saved values);
 \item the random number state, if the code does not call \code{\link[=set.seed]{set.seed()}};
 \item \code{extra}: anything else, such as \code{\link[tools:md5sum]{tools::md5sum()}} of an input file.
 }
@@ -73,6 +74,8 @@ each other's file.
 \item Names used as column names (non-standard evaluation, as in \code{\link[=subset]{subset()}})
 count as variables if a variable with that name exists. Leave them out
 with \code{skip}.
+\item Environments, such as R6 and reference class objects, count by their
+content: changing a field reruns the step.
 \item The cache folder can hold row-level data: keep it out of version
 control and shared folders.
 }
