@@ -52,6 +52,7 @@ headers:
 
 | Copy with | Gives you | Licence |
 |----|----|----|
+| `usethis::use_standalone("dm-k1/dmk", "apa")` | `apa_number()`, `apa_p()`, `apa_ci()`, `apa_df()`, `apa_test()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "cache")` | `cached()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "parallel-analysis")` | `parallel_analysis()` | GPL (\>= 2) |
 | `usethis::use_standalone("dm-k1/dmk", "permutation")` | `permute_groups()`, `perm_p()` | MIT |
