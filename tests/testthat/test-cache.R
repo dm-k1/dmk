@@ -276,3 +276,24 @@ test_that("S4 methods for the generics the code calls count", {
   )
   expect_equal(value, 0)
 })
+
+test_that("cached_info() reads the session and key of a cache file", {
+  dir <- withr::local_tempdir()
+  x <- 1:3
+  suppressMessages(cached("info", sum(x), dir = dir))
+  info <- cached_info("info", dir = dir)
+  expect_equal(info$name, "info")
+  expect_s3_class(info$computed, "POSIXct")
+  expect_true("x" %in% info$parts)
+  expect_s3_class(info$session, "sessionInfo")
+  expect_equal(info$session$R.version$version.string, R.version$version.string)
+
+  # a file saved before the session was kept
+  saved <- readRDS(file.path(dir, "info.rds"))
+  saved$session <- NULL
+  saveRDS(saved, file.path(dir, "info.rds"))
+  expect_null(cached_info("info", dir = dir)$session)
+  expect_message(cached("info", sum(x), dir = dir), "loaded")
+
+  expect_error(cached_info("missing", dir = dir), "No cache file")
+})

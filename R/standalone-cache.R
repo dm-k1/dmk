@@ -21,6 +21,8 @@
 #   old value.
 # * Packages installed from GitHub count by their commit too.
 # * Warns when the cache file cannot be saved.
+# * Saves sessionInfo() with each value; new cached_info() reads it, with
+#   when the value was computed and the parts of its key.
 # * Environments (also R6 and reference class objects) are hashed by
 #   their content, not by their address: a changed field now reruns the
 #   step, and a new session no longer does.
@@ -93,7 +95,8 @@ cached <- function(
     time = start,
     duration = took,
     output = output,
-    conditions = kept$conditions
+    conditions = kept$conditions,
+    session = utils::sessionInfo()
   )
   # write to a temporary file first, so an interrupted save leaves no
   # broken cache file behind
@@ -105,6 +108,25 @@ cached <- function(
   }
   cli::cli_inform("{name}: computed (took {took}).")
   value
+}
+
+cached_info <- function(name, dir = getOption("dmk.cache_dir", "cache")) {
+  check_string(name, "name")
+  check_string(dir, "dir")
+  file <- file.path(dir, paste0(name, ".rds"))
+  if (!file.exists(file)) {
+    cli::cli_abort("No cache file {.file {file}}.")
+  }
+  saved <- readRDS(file)
+  list(
+    name = name,
+    file = file,
+    computed = saved$time,
+    duration = saved$duration,
+    parts = names(saved$fingerprint),
+    # files saved before session info was kept have none
+    session = saved$session
+  )
 }
 
 # One hash per part the code depends on, named after that part

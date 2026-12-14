@@ -74,6 +74,8 @@
 #'   option, or `"cache"`.
 #' @return The value of `expr`, computed or loaded.
 #' @family caching
+#' @seealso [cached_info()] to see when and with which R and packages a
+#'   saved value was computed.
 #' @name cached
 #' @usage
 #' cached(
@@ -100,6 +102,42 @@
 #' # x changed: computed again
 #' x <- 1:20
 #' cached("mean_x", slow_mean(x), dir = dir)
+#'
+#' unlink(dir, recursive = TRUE)
+NULL
+
+#' What a cache file was computed with
+#'
+#' @description
+#' `cached_info()` reads a file saved by [cached()] without running
+#' anything: when the value was computed, how long that took, which parts
+#' its key holds, and the session it was computed in ([sessionInfo()]: R
+#' version, platform, BLAS and LAPACK, and the versions of the loaded
+#' packages). Use it to see which setup produced a saved result, for
+#' example when a number differs between two runs of an analysis.
+#'
+#' The session is a record only: it is not part of the key, so updating a
+#' package the code does not use does not rerun the step.
+#'
+#' @param name Name of the step, as given to [cached()].
+#' @param dir Folder for the cache files. Defaults to the `dmk.cache_dir`
+#'   option, or `"cache"`.
+#' @return A list with `name`, `file`, `computed` (the start time),
+#'   `duration`, `parts` (the names of the parts of the key) and `session`
+#'   (a `sessionInfo` object; `NULL` for files saved before dmk kept it).
+#' @family caching
+#' @name cached_info
+#' @usage
+#' cached_info(name, dir = getOption("dmk.cache_dir", "cache"))
+#' @export
+#' @examples
+#' dir <- file.path(tempdir(), "dmk-cache-info-example")
+#' x <- 1:10
+#' cached("mean_x", mean(x), dir = dir)
+#' info <- cached_info("mean_x", dir = dir)
+#' info$computed
+#' info$parts
+#' info$session
 #'
 #' unlink(dir, recursive = TRUE)
 NULL
