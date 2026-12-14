@@ -161,7 +161,7 @@ APA papers and tables: [quarto.md](quarto.md), [tables.md](tables.md).
 pak::pkg_install(c(
   "reticulate",       # Python from R
   "languageserver",   # R support for editors that speak LSP
-  "IRkernel", "IRdisplay"   # R in Jupyter
+  "IRkernel", "IRdisplay"   # R in Jupyter (jupyter.md)
 ))
 ```
 
@@ -196,5 +196,5 @@ lists (see `dmk::my_packages()`). Extra arguments go to `install.packages()`.
   - `caret`: in maintenance mode; `tidymodels` replaces it.
   - `doParallel` and `doFuture`: `foreach` is older and wordier; use
     `future.apply` or `mirai` ([parallel.md](parallel.md)).
-  - `jupyterlab`: not an R package; install it with Python (`pip install
-    jupyterlab`) when needed.
+  - `jupyterlab`: not an R package; install it with Python in a project
+    venv when needed ([jupyter.md](jupyter.md)).

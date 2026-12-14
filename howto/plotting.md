@@ -127,6 +127,7 @@ options(repr.plot.width = 14, repr.plot.height = 6)   # Jupyter (IRkernel) size,
 ```
 
 In Quarto use `fig-width` / `fig-height` instead of the `repr.plot` options.
+The rest of a notebook's setup is in [jupyter.md](jupyter.md).
 
 Parallel analysis for several groups, with one y axis for all panels:
 
