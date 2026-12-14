@@ -29,6 +29,9 @@
   result as a data frame.
 - `set_theme_dmk(geoms = TRUE)` also sets geom defaults.
 - New “Notebook style” section in `howto/plotting.md`.
+- New how-to `howto/jupyter.md`: analyses as Jupyter notebooks with R,
+  with [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md),
+  linting notebooks, and outputs that hold participant data.
 - New power analysis by simulation:
   [`power_sim()`](https://dm-k1.github.io/dmk/reference/power_sim.md)
   estimates power and joint power with Monte Carlo standard errors, the
