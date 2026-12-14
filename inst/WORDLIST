@@ -1,3 +1,6 @@
+APA
+apa
+apaquarto
 centred
 CMD
 Codecov
@@ -6,6 +9,7 @@ colour
 colours
 depcache
 dplyr
+flextable
 ggplot
 grey
 Ito
@@ -24,5 +28,6 @@ standardised
 tibble
 tos
 vermillion
+Welch
 xfun's
 xfun’s

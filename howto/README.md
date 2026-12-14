@@ -12,7 +12,9 @@ on one of these topics, so nothing has to be looked up or explained again.
 | [parallel.md](parallel.md) | Running R code over several cores, reproducibly |
 | [simulation.md](simulation.md) | Simulation studies: seeds, Monte Carlo error |
 | [power.md](power.md) | Power analysis: analytic, simulated, mediation, finding n |
-| [plotting.md](plotting.md) | ggplot2 setup, theme, colours, saving figures |
+| [plotting.md](plotting.md) | ggplot2 setup, theme, colours, saving figures, paper figures, panels |
+| [quarto.md](quarto.md) | APA papers with Quarto and apaquarto; `dmk::use_apa_paper()` |
+| [tables.md](tables.md) | APA tables (apa7, flextable) and numbers in text |
 | [git.md](git.md) | Git commands |
 | [shell.md](shell.md) | Shell commands |
 | [r-oneliners.md](r-oneliners.md) | Small R one-liners |
