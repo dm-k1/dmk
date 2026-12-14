@@ -1,5 +1,14 @@
 # dmk (development version)
 
+* New plot layers in the style of `theme_dmk()`, also as a standalone file,
+  `standalone-plot-layers.R`: elements (`ref_line()`, `highlight_line()`,
+  `group_dividers()`, `right_labels()`, `scale_fill_cor()`, ...), plot types
+  (`hist_layers()`, `heatmap_layers()`, `estimate_layers()`, ...), statistic
+  plots (`scree_layers()`, `scree_plot()`, `perm_layers()`,
+  `bayes_factor_layers()`, ...) and `wrap_panels()` (needs patchwork).
+* New `scree_data()`: a `parallel_analysis()` result as a data frame.
+* `set_theme_dmk(geoms = TRUE)` also sets geom defaults.
+* New "Notebook style" section in `howto/plotting.md`.
 * New power analysis by simulation: `power_sim()` estimates power and joint
   power with Monte Carlo standard errors, the same on any number of cores;
   `power_find_n()` searches for the smallest sample size by bisection and can

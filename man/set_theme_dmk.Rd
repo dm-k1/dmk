@@ -4,19 +4,25 @@
 \alias{set_theme_dmk}
 \title{Use theme_dmk() and the Okabe-Ito colours for every plot}
 \usage{
-set_theme_dmk(base_size = 14, base_family = "", ...)
+set_theme_dmk(base_size = 14, base_family = "", geoms = FALSE, ...)
 }
 \arguments{
 \item{base_size}{Base font size, in points.}
 
 \item{base_family}{Base font family.}
 
+\item{geoms}{If \code{TRUE}, also set the geom defaults the layers in
+\code{\link[=plot_elements]{plot_elements()}} were made with: blue points of size 2.5, lines of
+width 1, blue bars with white borders, see-through densities and tiles
+with white borders.}
+
 \item{...}{Further arguments passed to \code{\link[ggplot2:theme_classic]{ggplot2::theme_classic()}}.}
 }
 \value{
-The previous theme and options, invisibly, as a list with
-\code{theme} and \code{options}. Pass them to \code{\link[ggplot2:theme_set]{ggplot2::theme_set()}} and
-\code{\link[=options]{options()}} to undo the change.
+The previous theme, options and geom defaults, invisibly, as a
+list with \code{theme}, \code{options} and \code{geoms} (\code{NULL} unless
+\code{geoms = TRUE}). Pass them to \code{\link[ggplot2:theme_set]{ggplot2::theme_set()}}, \code{\link[=options]{options()}} and
+\code{\link[ggplot2:update_geom_defaults]{ggplot2::update_geom_defaults()}} to undo the change.
 }
 \description{
 Sets \code{\link[=theme_dmk]{theme_dmk()}} as the default ggplot2 theme and \link{okabe_ito} as the
@@ -34,11 +40,21 @@ ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
 # undo
 ggplot2::theme_set(old$theme)
 options(old$options)
+
+# with geom defaults, and undo them too
+old <- set_theme_dmk(geoms = TRUE)
+ggplot2::theme_set(old$theme)
+options(old$options)
+Map(ggplot2::update_geom_defaults, names(old$geoms), old$geoms)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
 Other plotting:
 \code{\link{okabe_ito}},
-\code{\link[=theme_dmk]{theme_dmk()}}
+\code{\link{plot_elements}},
+\code{\link{plot_types}},
+\code{\link{statistic_plots}},
+\code{\link[=theme_dmk]{theme_dmk()}},
+\code{\link[=wrap_panels]{wrap_panels()}}
 }
 \concept{plotting}

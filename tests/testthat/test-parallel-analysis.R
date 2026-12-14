@@ -93,3 +93,16 @@ test_that("parallel_analysis() checks its arguments", {
     "missing values for"
   )
 })
+
+test_that("scree_data() gives one row per component", {
+  set.seed(1)
+  pa <- parallel_analysis(mtcars, n_iter = 10)
+  d <- scree_data(pa)
+  expect_s3_class(d, "data.frame")
+  expect_named(d, c("k", "observed", "random"))
+  expect_equal(d$k, seq_len(ncol(mtcars)))
+  expect_equal(d$observed, pa$pc.values)
+  expect_equal(d$random, pa$pc.simr.ci)
+  expect_error(scree_data(list(a = 1)), "parallel_analysis")
+  expect_error(scree_data(1:3), "parallel_analysis")
+})
