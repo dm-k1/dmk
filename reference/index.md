@@ -38,6 +38,19 @@
 - [`theme_dmk()`](https://dm-k1.github.io/dmk/reference/theme_dmk.md) :
   A clean ggplot2 theme for papers
 
+## APA reporting
+
+- [`apa_ci()`](https://dm-k1.github.io/dmk/reference/apa_ci.md) : Format
+  confidence intervals in APA style
+- [`apa_df()`](https://dm-k1.github.io/dmk/reference/apa_df.md) : Format
+  degrees of freedom in APA style
+- [`apa_number()`](https://dm-k1.github.io/dmk/reference/apa_number.md)
+  : Format numbers in APA style
+- [`apa_p()`](https://dm-k1.github.io/dmk/reference/apa_p.md) : Format
+  p-values in APA style
+- [`apa_test()`](https://dm-k1.github.io/dmk/reference/apa_test.md) :
+  Format a test result in APA style
+
 ## dplyr extensions
 
 - [`count_share()`](https://dm-k1.github.io/dmk/reference/count_share.md)
