@@ -70,8 +70,8 @@ Then add the other [badges](#badges), the [citation](#citation) and
 
 In `DESCRIPTION`:
 
-- `Authors@R`: use `192165061+dm-k1@users.noreply.github.com`, never a
-  personal address.
+- `Authors@R`: use `dm.kloppenburg@outlook.com`, the public contact address,
+  never a personal one. Commits keep the noreply address (see `git.md`).
 - `Imports`: as few as possible. A package needed by one function goes in
   `Suggests`, and that function starts with `rlang::check_installed("pkg")`.
 
