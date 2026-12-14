@@ -46,7 +46,7 @@ headers:
 | Copy with | Gives you | Licence |
 |----|----|----|
 | `usethis::use_standalone("dm-k1/dmk", "apa")` | [`apa_number()`](https://dm-k1.github.io/dmk/reference/apa_number.md), [`apa_p()`](https://dm-k1.github.io/dmk/reference/apa_p.md), [`apa_ci()`](https://dm-k1.github.io/dmk/reference/apa_ci.md), [`apa_df()`](https://dm-k1.github.io/dmk/reference/apa_df.md), [`apa_test()`](https://dm-k1.github.io/dmk/reference/apa_test.md) | MIT |
-| `usethis::use_standalone("dm-k1/dmk", "cache")` | [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md) | MIT |
+| `usethis::use_standalone("dm-k1/dmk", "cache")` | [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md), [`cached_info()`](https://dm-k1.github.io/dmk/reference/cached_info.md) | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "parallel-analysis")` | [`parallel_analysis()`](https://dm-k1.github.io/dmk/reference/parallel_analysis.md), [`scree_data()`](https://dm-k1.github.io/dmk/reference/scree_data.md) | GPL (\>= 2) |
 | `usethis::use_standalone("dm-k1/dmk", "permutation")` | [`permute_groups()`](https://dm-k1.github.io/dmk/reference/permute_groups.md), [`perm_p()`](https://dm-k1.github.io/dmk/reference/perm_p.md) | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "plot-layers")` | [`ref_line()`](https://dm-k1.github.io/dmk/reference/plot_elements.md), [`highlight_line()`](https://dm-k1.github.io/dmk/reference/plot_elements.md), [`y_from_zero()`](https://dm-k1.github.io/dmk/reference/plot_elements.md), [`group_dividers()`](https://dm-k1.github.io/dmk/reference/plot_elements.md), [`divider_lines()`](https://dm-k1.github.io/dmk/reference/plot_elements.md), [`right_labels()`](https://dm-k1.github.io/dmk/reference/plot_elements.md), [`label_room()`](https://dm-k1.github.io/dmk/reference/plot_elements.md), [`scale_fill_cor()`](https://dm-k1.github.io/dmk/reference/plot_elements.md), [`scale_likert()`](https://dm-k1.github.io/dmk/reference/plot_elements.md), [`hist_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md), [`density_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md), [`heatmap_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md), [`line_point_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md), [`dumbbell_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md), [`dodged_point_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md), [`dodged_estimate_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md), [`estimate_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md), [`share_bar_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md), [`cor_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md), [`scree_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md), [`scree_plot()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md), [`perm_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md), [`posterior_difference_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md), [`bayes_factor_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md), [`wrap_panels()`](https://dm-k1.github.io/dmk/reference/wrap_panels.md) | MIT |
@@ -82,3 +82,29 @@ to use it, and which tools not to use instead; its README lists the
 files and the rule for promoting a snippet to a function. Unsorted code
 and notes go in
 [`snippets/`](https://github.com/dm-k1/dmk/tree/main/snippets) first.
+
+## Citation
+
+``` r
+citation("dmk")
+To cite package 'dmk' in publications use:
+
+  Kloppenburg D (2026). _dmk: Personal Toolbox of Reusable R
+  Functions_. R package version 0.4.0, <https://github.com/dm-k1/dmk>.
+
+A BibTeX entry for LaTeX users is
+
+  @Manual{,
+    title = {dmk: Personal Toolbox of Reusable R Functions},
+    author = {D.M. Kloppenburg},
+    year = {2026},
+    note = {R package version 0.4.0},
+    url = {https://github.com/dm-k1/dmk},
+  }
+```
+
+## AI statement
+
+I used Claude (Claude Code) to help write, test and review the code, the
+documentation and the how-tos. I checked and tested every change before
+it was merged.
