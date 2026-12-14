@@ -34,6 +34,11 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="dmk-development-version">dmk (development version)<a class="anchor" aria-label="anchor" href="#dmk-development-version"></a></h2>
+<ul><li>New power analysis by simulation: <code><a href="../reference/power_sim.html">power_sim()</a></code> estimates power and joint power with Monte Carlo standard errors, the same on any number of cores; <code><a href="../reference/power_find_n.html">power_find_n()</a></code> searches for the smallest sample size by bisection and can resume from a checkpoint; <code><a href="../reference/boot_sig.html">boot_sig()</a></code> is a fast percentile bootstrap test; <code><a href="../reference/path_model.html">path_model()</a></code> and <code><a href="../reference/path_model.html">path_sim()</a></code> simulate standardised path and mediation models. Also a standalone file, <code>standalone-power.R</code>.</li>
+<li>New how-to <code>howto/power.md</code>.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="dmk-040">dmk 0.4.0<a class="anchor" aria-label="anchor" href="#dmk-040"></a></h2>
 <ul><li>New <code><a href="../reference/parallel_analysis.html">parallel_analysis()</a></code>: Horn’s parallel analysis for the number of principal components, as <code>psych::fa.parallel(fa = "pc", sim = FALSE)</code> does it, with the correlations computed by any function you pass in. It also returns the cut-off line that <code>fa.parallel()</code> drops. Also a standalone file, <code>standalone-parallel-analysis.R</code>.</li>
 <li>dmk is now licensed GPL (&gt;= 2) instead of MIT, because <code><a href="../reference/parallel_analysis.html">parallel_analysis()</a></code> is adapted from psych (GPL). The other standalone files stay MIT.</li>

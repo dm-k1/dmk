@@ -1,5 +1,23 @@
 # Changelog
 
+## dmk (development version)
+
+- New power analysis by simulation:
+  [`power_sim()`](https://dm-k1.github.io/dmk/reference/power_sim.md)
+  estimates power and joint power with Monte Carlo standard errors, the
+  same on any number of cores;
+  [`power_find_n()`](https://dm-k1.github.io/dmk/reference/power_find_n.md)
+  searches for the smallest sample size by bisection and can resume from
+  a checkpoint;
+  [`boot_sig()`](https://dm-k1.github.io/dmk/reference/boot_sig.md) is a
+  fast percentile bootstrap test;
+  [`path_model()`](https://dm-k1.github.io/dmk/reference/path_model.md)
+  and
+  [`path_sim()`](https://dm-k1.github.io/dmk/reference/path_model.md)
+  simulate standardised path and mediation models. Also a standalone
+  file, `standalone-power.R`.
+- New how-to `howto/power.md`.
+
 ## dmk 0.4.0
 
 - New

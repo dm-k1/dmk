@@ -12,6 +12,18 @@
 - [`permute_groups()`](https://dm-k1.github.io/dmk/reference/permute_groups.md)
   : Shuffle group labels and compute a statistic on each split
 
+## Power analysis
+
+- [`boot_sig()`](https://dm-k1.github.io/dmk/reference/boot_sig.md) :
+  Percentile bootstrap test
+- [`path_model()`](https://dm-k1.github.io/dmk/reference/path_model.md)
+  [`path_sim()`](https://dm-k1.github.io/dmk/reference/path_model.md) :
+  Simulate a path model with standardised variables
+- [`power_find_n()`](https://dm-k1.github.io/dmk/reference/power_find_n.md)
+  : Smallest sample size for a target power
+- [`power_sim()`](https://dm-k1.github.io/dmk/reference/power_sim.md) :
+  Power by simulation
+
 ## Factor analysis
 
 - [`parallel_analysis()`](https://dm-k1.github.io/dmk/reference/parallel_analysis.md)
