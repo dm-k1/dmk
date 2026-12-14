@@ -28,15 +28,46 @@
 
 - [`parallel_analysis()`](https://dm-k1.github.io/dmk/reference/parallel_analysis.md)
   : Parallel analysis with any correlation function
+- [`scree_data()`](https://dm-k1.github.io/dmk/reference/scree_data.md)
+  : Parallel analysis as data for a scree plot
 
 ## Plotting
 
 - [`okabe_ito`](https://dm-k1.github.io/dmk/reference/okabe_ito.md) :
   Okabe-Ito colour palette
+- [`ref_line()`](https://dm-k1.github.io/dmk/reference/plot_elements.md)
+  [`highlight_line()`](https://dm-k1.github.io/dmk/reference/plot_elements.md)
+  [`y_from_zero()`](https://dm-k1.github.io/dmk/reference/plot_elements.md)
+  [`group_dividers()`](https://dm-k1.github.io/dmk/reference/plot_elements.md)
+  [`divider_lines()`](https://dm-k1.github.io/dmk/reference/plot_elements.md)
+  [`right_labels()`](https://dm-k1.github.io/dmk/reference/plot_elements.md)
+  [`label_room()`](https://dm-k1.github.io/dmk/reference/plot_elements.md)
+  [`scale_fill_cor()`](https://dm-k1.github.io/dmk/reference/plot_elements.md)
+  [`scale_likert()`](https://dm-k1.github.io/dmk/reference/plot_elements.md)
+  : Plot elements: reference lines, dividers and labels
+- [`hist_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md)
+  [`density_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md)
+  [`heatmap_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md)
+  [`line_point_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md)
+  [`dumbbell_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md)
+  [`dodged_point_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md)
+  [`dodged_estimate_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md)
+  [`estimate_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md)
+  [`share_bar_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md)
+  : Plot types: layers for a kind of plot
 - [`set_theme_dmk()`](https://dm-k1.github.io/dmk/reference/set_theme_dmk.md)
   : Use theme_dmk() and the Okabe-Ito colours for every plot
+- [`cor_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md)
+  [`scree_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md)
+  [`scree_plot()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md)
+  [`perm_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md)
+  [`posterior_difference_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md)
+  [`bayes_factor_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md)
+  : Statistic plots: correlations, scree, permutations, posteriors
 - [`theme_dmk()`](https://dm-k1.github.io/dmk/reference/theme_dmk.md) :
   A clean ggplot2 theme for papers
+- [`wrap_panels()`](https://dm-k1.github.io/dmk/reference/wrap_panels.md)
+  : Put plots side by side
 
 ## APA reporting
 

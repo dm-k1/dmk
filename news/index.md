@@ -2,6 +2,33 @@
 
 ## dmk (development version)
 
+- New plot layers in the style of
+  [`theme_dmk()`](https://dm-k1.github.io/dmk/reference/theme_dmk.md),
+  also as a standalone file, `standalone-plot-layers.R`: elements
+  ([`ref_line()`](https://dm-k1.github.io/dmk/reference/plot_elements.md),
+  [`highlight_line()`](https://dm-k1.github.io/dmk/reference/plot_elements.md),
+  [`group_dividers()`](https://dm-k1.github.io/dmk/reference/plot_elements.md),
+  [`right_labels()`](https://dm-k1.github.io/dmk/reference/plot_elements.md),
+  [`scale_fill_cor()`](https://dm-k1.github.io/dmk/reference/plot_elements.md),
+  …), plot types
+  ([`hist_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md),
+  [`heatmap_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md),
+  [`estimate_layers()`](https://dm-k1.github.io/dmk/reference/plot_types.md),
+  …), statistic plots
+  ([`scree_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md),
+  [`scree_plot()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md),
+  [`perm_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md),
+  [`bayes_factor_layers()`](https://dm-k1.github.io/dmk/reference/statistic_plots.md),
+  …) and
+  [`wrap_panels()`](https://dm-k1.github.io/dmk/reference/wrap_panels.md)
+  (needs patchwork).
+- New
+  [`scree_data()`](https://dm-k1.github.io/dmk/reference/scree_data.md):
+  a
+  [`parallel_analysis()`](https://dm-k1.github.io/dmk/reference/parallel_analysis.md)
+  result as a data frame.
+- `set_theme_dmk(geoms = TRUE)` also sets geom defaults.
+- New “Notebook style” section in `howto/plotting.md`.
 - New power analysis by simulation:
   [`power_sim()`](https://dm-k1.github.io/dmk/reference/power_sim.md)
   estimates power and joint power with Monte Carlo standard errors, the
