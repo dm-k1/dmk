@@ -79,6 +79,7 @@ say, so a project can copy those under MIT; a copy of
 The [`howto/`](https://github.com/dm-k1/dmk/tree/main/howto) folder
 holds short markdown guides per topic (making a package, parallel
 running, simulation, plotting): what to install, how to set it up, how
-to use it, and which tools not to use instead. It also keeps code that
-is not (yet) worth a function; its README lists the files and the rule
-for promoting a snippet to a function.
+to use it, and which tools not to use instead; its README lists the
+files and the rule for promoting a snippet to a function. Unsorted code
+and notes go in
+[`snippets/`](https://github.com/dm-k1/dmk/tree/main/snippets) first.
