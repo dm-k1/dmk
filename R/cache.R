@@ -16,8 +16,13 @@
 #'
 #' * the code itself (comments and layout are ignored);
 #' * the values of the variables it uses;
-#' * the code of the functions it calls, and of the functions those call;
-#' * the versions of the packages whose functions it uses;
+#' * the code of the functions it calls, and of the functions those call,
+#'   also functions named by a string (as in `do.call("f")`);
+#' * the S3 methods of those functions (functions named `generic.class`,
+#'   such as `summary.myclass`) and their S4 methods (from
+#'   [methods::setMethod()]);
+#' * the versions of the packages whose functions it uses, and for a
+#'   package installed from GitHub its commit;
 #' * the random number generator kind, the `mc.cores` option and the R
 #'   version (major and minor: a patch update such as 4.6.1 to 4.6.2 keeps
 #'   the saved values);
@@ -43,6 +48,13 @@
 #'   with `skip`.
 #' * Environments, such as R6 and reference class objects, count by their
 #'   content: changing a field reruns the step.
+#' * Options other than `mc.cores` (such as `digits` or `contrasts`) are
+#'   not followed. Pass the ones the result depends on in `extra`, as in
+#'   `extra = options("contrasts")`. The same goes for files the code
+#'   reads, environment variables and the working folder.
+#' * S3 methods only registered with [registerS3method()], and not
+#'   defined as `generic.class` in the calling environment or the global
+#'   environment, are not followed.
 #' * The cache folder can hold row-level data: keep it out of version
 #'   control and shared folders.
 #'
@@ -62,6 +74,8 @@
 #'   option, or `"cache"`.
 #' @return The value of `expr`, computed or loaded.
 #' @family caching
+#' @seealso [cached_info()] to see when and with which R and packages a
+#'   saved value was computed.
 #' @name cached
 #' @usage
 #' cached(
@@ -88,6 +102,42 @@
 #' # x changed: computed again
 #' x <- 1:20
 #' cached("mean_x", slow_mean(x), dir = dir)
+#'
+#' unlink(dir, recursive = TRUE)
+NULL
+
+#' What a cache file was computed with
+#'
+#' @description
+#' `cached_info()` reads a file saved by [cached()] without running
+#' anything: when the value was computed, how long that took, which parts
+#' its key holds, and the session it was computed in ([sessionInfo()]: R
+#' version, platform, BLAS and LAPACK, and the versions of the loaded
+#' packages). Use it to see which setup produced a saved result, for
+#' example when a number differs between two runs of an analysis.
+#'
+#' The session is a record only: it is not part of the key, so updating a
+#' package the code does not use does not rerun the step.
+#'
+#' @param name Name of the step, as given to [cached()].
+#' @param dir Folder for the cache files. Defaults to the `dmk.cache_dir`
+#'   option, or `"cache"`.
+#' @return A list with `name`, `file`, `computed` (the start time),
+#'   `duration`, `parts` (the names of the parts of the key) and `session`
+#'   (a `sessionInfo` object; `NULL` for files saved before dmk kept it).
+#' @family caching
+#' @name cached_info
+#' @usage
+#' cached_info(name, dir = getOption("dmk.cache_dir", "cache"))
+#' @export
+#' @examples
+#' dir <- file.path(tempdir(), "dmk-cache-info-example")
+#' x <- 1:10
+#' cached("mean_x", mean(x), dir = dir)
+#' info <- cached_info("mean_x", dir = dir)
+#' info$computed
+#' info$parts
+#' info$session
 #'
 #' unlink(dir, recursive = TRUE)
 NULL
