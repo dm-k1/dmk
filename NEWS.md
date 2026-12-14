@@ -5,6 +5,16 @@
   a new R session no longer reruns it. The key holds the R version as
   major.minor, so a patch update of R keeps the cache. Both change the key
   once, so existing caches rerun one time.
+* `cached()` now notices changes it used to miss, which loaded the old value:
+  S3 methods (functions named `generic.class`), S4 methods, functions named by
+  a string (as in `do.call("f")`), and the variables of two closures with the
+  same code. Packages installed from GitHub count by their commit, and a cache
+  file that cannot be saved gives a warning. The help page says which options
+  to pass in `extra`.
+* `cached()` saves `sessionInfo()` with each value, as a record (not part of
+  the key). New `cached_info()` reads a cache file without running it: when
+  the value was computed, how long it took, the parts of its key and the
+  session (R, platform, BLAS, package versions).
 * New plot layers in the style of `theme_dmk()`, also as a standalone file,
   `standalone-plot-layers.R`: elements (`ref_line()`, `highlight_line()`,
   `group_dividers()`, `right_labels()`, `scale_fill_cor()`, ...), plot types

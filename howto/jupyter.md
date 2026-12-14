@@ -153,6 +153,9 @@ In a notebook this does more than save time:
 - **The results are reproducible.** Set the seed inside the braces; the
   random number state after the step is saved and restored, so later cells
   get the same numbers whether the step ran or was loaded.
+- **Each result records its setup.** `cached_info("name")` shows when a
+  saved value was computed and with which R, platform and package versions,
+  without rerunning it: useful when a number differs from an earlier run.
 
 Rules:
 
