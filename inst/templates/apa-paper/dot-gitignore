@@ -1,0 +1,12 @@
+# Render output
+*.docx
+*.html
+*.pdf
+*_files/
+*.tex
+*.log
+
+# Quarto and knitr caches
+/.quarto/
+*_cache/
+/_freeze/

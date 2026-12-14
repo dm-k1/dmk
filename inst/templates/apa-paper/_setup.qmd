@@ -1,0 +1,44 @@
+```{r}
+#| include: false
+
+# This file is included at the top of paper.qmd, and of any chapter that
+# makes tables or figures. Quarto pastes every include in before knitr runs,
+# so this chunk exists several times in one document. It has NO label on
+# purpose: a label would give "Duplicate chunk label". Running it again is
+# harmless. Do not use library(); write pkg::fn().
+#
+# Figure device, dpi and chunk defaults are in _quarto.yml, not here.
+# Figure size is set per chunk with `#| fig-width: 6.5` (inches).
+
+# Tables
+flextable::set_flextable_defaults(
+  theme_fun = flextable::theme_apa,
+  font.family = "Times New Roman",
+  font.size = 12,
+  text.align = "center",
+  table_align = "left",
+  table.layout = "autofit"
+)
+
+# Figures: APA look, no grid, axis lines, legend inside the panel.
+apa_theme <- ggplot2::theme_bw(base_size = 12, base_family = "Times New Roman") +
+  ggplot2::theme(
+    plot.title = ggplot2::element_blank(),
+    panel.grid.major = ggplot2::element_blank(),
+    panel.grid.minor = ggplot2::element_blank(),
+    panel.border = ggplot2::element_blank(),
+    axis.line = ggplot2::element_line(colour = "black", linewidth = 0.5),
+    axis.title = ggplot2::element_text(size = 12),
+    axis.text = ggplot2::element_text(size = 12, colour = "black"),
+    legend.position = "inside",
+    legend.position.inside = c(0.8, 0.8),
+    legend.background = ggplot2::element_rect(colour = "black", linewidth = 0.3),
+    legend.title = ggplot2::element_blank(),
+    legend.text = ggplot2::element_text(size = 12),
+    legend.key = ggplot2::element_rect(fill = NA, colour = NA),
+    strip.background = ggplot2::element_blank(),
+    strip.text = ggplot2::element_text(face = "bold", size = 11)
+  )
+
+ggplot2::theme_set(apa_theme)
+```

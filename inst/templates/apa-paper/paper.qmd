@@ -1,0 +1,24 @@
+---
+title: "Title of the Paper"
+author:
+  - name: First Author
+    corresponding: true
+    orcid: ~
+    email: ~
+    affiliations:
+      - name: University Name
+        department: Department Name
+abstract: "One paragraph of at most 250 words."
+keywords: [keyword one, keyword two]
+---
+
+{{< include _setup.qmd >}}
+
+<!-- No level-1 heading for the introduction: apaquarto adds the title. -->
+
+{{< include chapters/01-introduction.qmd >}}
+
+# References
+
+::: {#refs}
+:::
