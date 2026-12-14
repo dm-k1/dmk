@@ -17,6 +17,11 @@
   simulate standardised path and mediation models. Also a standalone
   file, `standalone-power.R`.
 - New how-to `howto/power.md`.
+- New
+  [`use_apa_paper()`](https://dm-k1.github.io/dmk/reference/use_apa_paper.md):
+  copies a template for an APA 7 paper with Quarto and apaquarto
+  (project file, setup chunk with table and figure defaults, example
+  chapter) and adds the apaquarto extension.
 
 ## dmk 0.4.0
 
