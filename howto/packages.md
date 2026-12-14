@@ -90,6 +90,48 @@ Run it locally only before a release or when CI fails in a way I cannot read.
   and no Co-Authored-By lines. Ignore them in `.git/info/exclude`, never in
   `.gitignore` or `.Rbuildignore`.
 
+### Protect main
+
+Once the repo is on GitHub and `ci.yaml` has run at least once, add the
+ruleset "Protect main" (as on dmk). It blocks direct pushes, force pushes and
+deleting `main`, and a pull request merges only when the `ci-ok` check is
+green. No review is required, because I am the only author. Rulesets on
+private repos need GitHub Pro; on a free account they work on public repos
+only.
+
+```sh
+repo=dm-k1/<name>
+gh repo edit "$repo" --delete-branch-on-merge
+gh api --method POST "repos/$repo/rulesets" --input - <<'EOF'
+{
+  "name": "Protect main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+  "rules": [
+    {"type": "deletion"},
+    {"type": "non_fast_forward"},
+    {"type": "pull_request", "parameters": {
+      "required_approving_review_count": 0,
+      "dismiss_stale_reviews_on_push": false,
+      "require_code_owner_review": false,
+      "require_last_push_approval": false,
+      "required_review_thread_resolution": false,
+      "allowed_merge_methods": ["merge", "squash", "rebase"]
+    }},
+    {"type": "required_status_checks", "parameters": {
+      "strict_required_status_checks_policy": false,
+      "required_status_checks": [{"context": "ci-ok", "integration_id": 15368}]
+    }}
+  ]
+}
+EOF
+```
+
+`integration_id` 15368 is GitHub Actions, so only a `ci-ok` reported by
+Actions counts. Check the result with `gh api "repos/$repo/rulesets"`, or on
+GitHub under Settings → Rules → Rulesets.
+
 ## Share code between projects
 
 - Small helpers that a project should copy instead of depending on dmk go in
