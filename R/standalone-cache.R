@@ -3,7 +3,7 @@
 # file: standalone-cache.R
 # last-updated: 2026-12-14
 # license: https://opensource.org/license/mit
-# imports: [cli, codetools, rlang, utils]
+# imports: [cli, codetools, methods, rlang, stats, utils]
 # dependencies: [standalone-checks.R]
 # ---
 #
@@ -15,6 +15,12 @@
 # ## Changelog
 #
 # 2026-12-14:
+# * Follows S3 methods (functions named generic.class), S4 methods,
+#   functions named by a string (as in do.call("f")) and the variables of
+#   closures with the same code: a change in any of these used to load the
+#   old value.
+# * Packages installed from GitHub count by their commit too.
+# * Warns when the cache file cannot be saved.
 # * Environments (also R6 and reference class objects) are hashed by
 #   their content, not by their address: a changed field now reruns the
 #   step, and a new session no longer does.
@@ -93,7 +99,10 @@ cached <- function(
   # broken cache file behind
   temporary <- tempfile(tmpdir = dir, fileext = ".rds")
   saveRDS(saved, temporary)
-  file.rename(temporary, file)
+  if (!file.rename(temporary, file)) {
+    unlink(temporary)
+    cli::cli_warn("{name}: could not save the cache file {.file {file}}.")
+  }
   cli::cli_inform("{name}: computed (took {took}).")
   value
 }
@@ -125,37 +134,134 @@ cache_fingerprint <- function(code, env, skip) {
     assign(name, TRUE, envir = seen)
   }
   parts <- c(parts, cache_dependencies(wrapper, seen))
-  parts[!duplicated(names(parts))] # packages are found more than once
+  parts[!duplicated(names(parts))]
 }
 
 # Variables and functions used by a function, followed into the functions
-# it calls; functions from packages count by their package version.
-# Names not found (e.g. column names in subset()) are left out.
-cache_dependencies <- function(fn, seen) {
+# it calls. Besides the names in the code, this takes strings that name a
+# function (as in do.call("f")) and S3 methods of the functions called.
+# Functions from packages count by their package version, S4 generics
+# also by their methods. A name counts once per environment it is found
+# in: two closures with the same code each count by their own variables,
+# the second as "name (function)". Names not found (e.g. column names in
+# subset()) are left out.
+cache_dependencies <- function(fn, seen, owner = "the code") {
+  env <- environment(fn)
   parts <- list()
   for (package in cache_used_packages(fn)) {
-    parts[[paste("package", package)]] <- cache_package_version(package)
+    parts <- c(parts, cache_package_part(package, seen))
   }
-  for (name in codetools::findGlobals(fn)) {
-    if (exists(name, envir = seen, inherits = FALSE)) {
+  names <- c(codetools::findGlobals(fn), cache_function_strings(fn, env))
+  names <- unique(c(names, cache_s3_methods(names, env)))
+  for (name in names) {
+    home <- cache_binding_env(name, env)
+    entry <- get0(name, envir = seen, inherits = FALSE)
+    if (is.null(home) || isTRUE(entry)) {
       next
     }
-    assign(name, TRUE, envir = seen)
-    if (!exists(name, envir = environment(fn))) {
+    if (any(vapply(entry, identical, NA, home))) {
       next
     }
-    value <- get(name, envir = environment(fn))
+    label <- if (length(entry) == 0) name else paste0(name, " (", owner, ")")
+    assign(name, c(as.list(entry), list(home)), envir = seen)
+    value <- get(name, envir = home, inherits = FALSE)
     package <- cache_function_package(value)
+    methods <- NULL
+    if (methods::is(value, "genericFunction")) {
+      methods <- cache_s4_methods(value)
+      for (method in methods) {
+        parts <- c(parts, cache_dependencies(method, seen, label))
+      }
+    }
     if (!is.null(package)) {
-      parts[[paste("package", package)]] <- cache_package_version(package)
+      parts <- c(parts, cache_package_part(package, seen))
+      if (length(methods) > 0) {
+        parts[[label]] <- cache_function_hash(methods)
+      }
     } else if (is.function(value)) {
-      parts[[name]] <- rlang::hash(deparse(value))
-      parts <- c(parts, cache_dependencies(value, seen))
+      parts[[label]] <- cache_function_hash(c(list(value), methods))
+      parts <- c(parts, cache_dependencies(value, seen, label))
     } else {
-      parts[[name]] <- cache_hash(value)
+      parts[[label]] <- cache_hash(value)
     }
   }
   parts
+}
+
+# The environment a name is bound in, seen from env; NULL if none
+cache_binding_env <- function(name, env) {
+  while (!identical(env, emptyenv())) {
+    if (exists(name, envir = env, inherits = FALSE)) {
+      return(env)
+    }
+    env <- parent.env(env)
+  }
+  NULL
+}
+
+# Hash of the code of functions: their arguments and body, without the
+# attributes that S4 methods carry
+cache_function_hash <- function(functions) {
+  rlang::hash(lapply(functions, function(f) {
+    list(deparse(formals(f)), deparse(body(f)))
+  }))
+}
+
+# Strings in a function's code that name a function, as in do.call("f")
+cache_function_strings <- function(fn, env) {
+  text <- paste(deparse(fn), collapse = "\n")
+  pattern <- "\"[[:alpha:].][[:alnum:]._]*\""
+  found <- regmatches(text, gregexpr(pattern, text))[[1]]
+  found <- unique(gsub("\"", "", found, fixed = TRUE))
+  is_function <- vapply(
+    found,
+    function(name) exists(name, envir = env, mode = "function"),
+    NA
+  )
+  found[is_function]
+}
+
+# Functions named generic.something, for each name, in the environments
+# from env up to the global environment: the S3 methods R can dispatch to
+# from code run in env. Methods only registered with registerS3method()
+# are not found.
+cache_s3_methods <- function(names, env) {
+  candidates <- character()
+  while (!identical(env, emptyenv())) {
+    if (nzchar(environmentName(env)) && !identical(env, globalenv())) {
+      break
+    }
+    candidates <- c(candidates, ls(env, all.names = TRUE))
+    if (identical(env, globalenv())) {
+      break
+    }
+    env <- parent.env(env)
+  }
+  found <- character()
+  for (name in names) {
+    found <- c(found, candidates[startsWith(candidates, paste0(name, "."))])
+  }
+  found
+}
+
+# Methods of an S4 generic that are not defined in a package, sorted by
+# their signature
+cache_s4_methods <- function(generic) {
+  table <- methods::getMethodsForDispatch(generic)
+  signatures <- sort(ls(table, all.names = TRUE))
+  found <- mget(signatures, envir = table)
+  found[vapply(found, function(m) is.null(cache_function_package(m)), NA)]
+}
+
+# The version of a package, as a part named "package <name>", the first
+# time the package is met
+cache_package_part <- function(package, seen) {
+  key <- paste("package", package)
+  if (exists(key, envir = seen, inherits = FALSE)) {
+    return(list())
+  }
+  assign(key, TRUE, envir = seen)
+  stats::setNames(list(cache_package_version(package)), key)
 }
 
 # Packages named with :: or ::: in a function's code
@@ -235,8 +341,12 @@ cache_content <- function(value, seen) {
   list(value, attrs)
 }
 
+# The package version; for a package installed from GitHub or similar,
+# also the commit, since its version often stays the same between commits
 cache_package_version <- function(package) {
-  as.character(utils::packageVersion(package))
+  version <- as.character(utils::packageVersion(package))
+  commit <- utils::packageDescription(package, fields = "RemoteSha")
+  if (is.na(commit)) version else paste(version, commit)
 }
 
 # Names of the parts that differ between two fingerprints

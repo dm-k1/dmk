@@ -197,3 +197,82 @@ test_that("the key holds the R version without the patch number", {
   )
   expect_equal(saved$fingerprint$settings, rlang::hash(settings))
 })
+
+test_that("closures with the same code count by their own variables", {
+  dir <- withr::local_tempdir()
+  make_adder <- function(n) function(x) x + n
+  add_one <- make_adder(1)
+  add_ten <- make_adder(10)
+  suppressMessages(cached("closures", add_one(0) + add_ten(0), dir = dir))
+  expect_message(
+    cached("closures", add_one(0) + add_ten(0), dir = dir),
+    "loaded"
+  )
+  add_ten <- make_adder(20)
+  expect_message(
+    value <- cached("closures", add_one(0) + add_ten(0), dir = dir),
+    "changed: n \\(add_ten\\)"
+  )
+  expect_equal(value, 21)
+})
+
+test_that("functions named by a string count", {
+  dir <- withr::local_tempdir()
+  step <- function() 1
+  suppressMessages(cached("string", do.call("step", list()), dir = dir))
+  expect_message(cached("string", do.call("step", list()), dir = dir), "loaded")
+  step <- function() 2
+  expect_message(
+    value <- cached("string", do.call("step", list()), dir = dir),
+    "changed: step"
+  )
+  expect_equal(value, 2)
+})
+
+test_that("S3 methods for the generics the code calls count", {
+  dir <- withr::local_tempdir()
+  thing <- structure(list(), class = "thing")
+  summary.thing <- function(object, ...) 1
+  suppressMessages(cached("s3", summary(thing), dir = dir))
+  expect_message(cached("s3", summary(thing), dir = dir), "loaded")
+  summary.thing <- function(object, ...) 2
+  expect_message(
+    value <- cached("s3", summary(thing), dir = dir),
+    "changed: summary.thing"
+  )
+  expect_equal(value, 2)
+})
+
+test_that("S4 methods for the generics the code calls count", {
+  dir <- withr::local_tempdir()
+  where <- globalenv()
+  methods::setClass(
+    "DmkSquare",
+    representation(side = "numeric"),
+    where = where
+  )
+  methods::setGeneric(
+    "dmk_area",
+    function(shape) standardGeneric("dmk_area"),
+    where = where
+  )
+  withr::defer({
+    methods::removeGeneric("dmk_area", where = where)
+    methods::removeClass("DmkSquare", where = where)
+  })
+  square <- methods::new("DmkSquare", side = 2)
+  methods::setMethod(
+    "dmk_area",
+    "DmkSquare",
+    function(shape) shape@side^2,
+    where = where
+  )
+  suppressMessages(cached("s4", dmk_area(square), dir = dir))
+  expect_message(cached("s4", dmk_area(square), dir = dir), "loaded")
+  methods::setMethod("dmk_area", "DmkSquare", function(shape) 0, where = where)
+  expect_message(
+    value <- cached("s4", dmk_area(square), dir = dir),
+    "changed: dmk_area"
+  )
+  expect_equal(value, 0)
+})
