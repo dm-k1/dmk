@@ -15,7 +15,9 @@ dmk::set_theme_dmk()   # theme_dmk() as the default for this session
 ```
 
 A project that should not depend on dmk copies the theme instead:
-`usethis::use_standalone("dm-k1/dmk", "theme")`.
+`usethis::use_standalone("dm-k1/dmk", "theme")`. For the ready-made layers
+(see "Notebook style" below) also copy
+`usethis::use_standalone("dm-k1/dmk", "plot-layers")`, which needs the theme.
 
 ## Use
 
@@ -82,6 +84,7 @@ ggplot2::ggplot(data.frame(stat = perm_stats), ggplot2::aes(stat)) +
 ```
 
 Use `after_stat(density)` on the y axis when a density curve is overlaid.
+In the notebook style this is `ggplot(..., aes(stat)) + dmk::perm_layers(observed, p)`.
 
 ### Power curve in greyscale
 
@@ -107,6 +110,55 @@ only uses things defined above it:
 3. Plot types: general plots (histogram, scatter, bar).
 4. Statistic-specific plots: power curve, permutation distribution.
 5. Combining: panels, saving.
+
+### Notebook style (Jupyter, Quarto)
+
+dmk's plot layers (`?dmk::plot_elements`, `?dmk::plot_types`,
+`?dmk::statistic_plots`, `?dmk::wrap_panels`) follow the five levels above.
+Each `*_layers()` function returns a list of layers: the data and the mapping
+stay in `ggplot()`, so the same layers work for any data frame.
+
+Set up once, in the first cell:
+
+```r
+library(ggplot2)
+dmk::set_theme_dmk(geoms = TRUE)   # theme, Okabe-Ito colours, geom defaults
+options(repr.plot.width = 14, repr.plot.height = 6)   # Jupyter (IRkernel) size, inches
+```
+
+In Quarto use `fig-width` / `fig-height` instead of the `repr.plot` options.
+
+Parallel analysis for several groups, with one y axis for all panels:
+
+```r
+pa <- lapply(split(items, data$group), dmk::parallel_analysis, n_iter = 500)
+dmk::scree_plot(pa, title = "Parallel analysis")
+```
+
+or by hand, to change a panel:
+
+```r
+scree <- lapply(pa, dmk::scree_data)
+top <- max(sapply(scree, \(d) max(d$observed, d$random)))
+plots <- lapply(names(scree), \(g) {
+  ggplot(scree[[g]], aes(k)) +
+    dmk::scree_layers(colour = my_colours[[g]], top = top) +
+    labs(title = g, subtitle = sprintf("%d component(s)", pa[[g]]$ncomp))
+})
+dmk::wrap_panels(plots, nrow = 1, axes = "collect")
+```
+
+Estimates with labels at the right, divided by group:
+
+```r
+ggplot(fits, aes(est, term, xmin = lo, xmax = hi, label = label)) +
+  dmk::estimate_layers(divider = dmk::group_dividers(fits$group))
+```
+
+What stays in the project's own `R/plots.R`: the study's colours (conditions,
+groups) and the scales for them, plots of the study's own design (its
+conditions, items or networks), and the layout of each figure. Build those
+from dmk's levels 2–4 instead of copying them.
 
 ## Not this
 

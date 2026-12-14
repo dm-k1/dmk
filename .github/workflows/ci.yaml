@@ -51,6 +51,7 @@ jobs:
               - 'DESCRIPTION'
               - 'NAMESPACE'
               - '.github/workflows/test-coverage.yaml'
+              - 'codecov.yml'
               - '.github/workflows/ci.yaml'
             format:
               - '**.R'

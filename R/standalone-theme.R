@@ -1,7 +1,7 @@
 # ---
 # repo: dm-k1/dmk
 # file: standalone-theme.R
-# last-updated: 2026-12-09
+# last-updated: 2026-12-14
 # license: https://opensource.org/license/mit
 # imports: [ggplot2, rlang]
 # ---
@@ -12,6 +12,10 @@
 # or download the file into a script folder and source() it.
 #
 # ## Changelog
+#
+# 2026-12-14:
+# * set_theme_dmk(geoms = TRUE) also sets geom defaults (point, line, bar,
+#   density, tile), and returns the old ones for undo.
 #
 # 2026-12-09:
 # * First release: okabe_ito, theme_dmk(), set_theme_dmk().
@@ -47,7 +51,12 @@ theme_dmk <- function(base_size = 14, base_family = "", ...) {
     )
 }
 
-set_theme_dmk <- function(base_size = 14, base_family = "", ...) {
+set_theme_dmk <- function(
+  base_size = 14,
+  base_family = "",
+  geoms = FALSE,
+  ...
+) {
   rlang::check_installed("ggplot2", "to use `set_theme_dmk()`.")
   colours <- unname(okabe_ito)
   old_options <- options(
@@ -55,7 +64,18 @@ set_theme_dmk <- function(base_size = 14, base_family = "", ...) {
     ggplot2.discrete.fill = colours
   )
   old_theme <- ggplot2::theme_set(theme_dmk(base_size, base_family, ...))
-  invisible(list(theme = old_theme, options = old_options))
+  old_geoms <- NULL
+  if (isTRUE(geoms)) {
+    defaults <- list(
+      point = list(colour = okabe_ito[["blue"]], size = 2.5),
+      line = list(linewidth = 1),
+      bar = list(fill = okabe_ito[["blue"]], colour = "white"),
+      density = list(alpha = 0.3),
+      tile = list(colour = "white")
+    )
+    old_geoms <- Map(ggplot2::update_geom_defaults, names(defaults), defaults)
+  }
+  invisible(list(theme = old_theme, options = old_options, geoms = old_geoms))
 }
 
 # nocov end

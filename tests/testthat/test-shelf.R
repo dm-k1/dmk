@@ -32,3 +32,28 @@ test_that("parse_universe() handles empty input", {
     expect_named(out, c("package", "version", "title", "url"))
   }
 })
+
+test_that("install_my_packages() installs from the universe first", {
+  skip_if_not_installed("withr")
+  calls <- list()
+  local_mocked_bindings(
+    install.packages = function(pkgs, repos, ...) {
+      calls[[length(calls) + 1]] <<- list(pkgs = pkgs, repos = repos)
+    },
+    .package = "utils"
+  )
+  local_mocked_bindings(
+    my_packages = function(universe) data.frame(package = c("a", "b"))
+  )
+  withr::local_options(repos = c(CRAN = "https://cran.example.org"))
+
+  expect_null(install_my_packages("x", universe = "https://u.example.org"))
+  expect_equal(calls[[1]]$pkgs, "x")
+  expect_equal(
+    unname(calls[[1]]$repos),
+    c("https://u.example.org", "https://cran.example.org")
+  )
+
+  install_my_packages(universe = "https://u.example.org")
+  expect_equal(calls[[2]]$pkgs, c("a", "b"))
+})

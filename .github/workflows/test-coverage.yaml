@@ -27,6 +27,14 @@ jobs:
 
       - name: Test coverage
         run: |
+          # The standalone files carry `# nocov` so copies in other projects
+          # stay out of their coverage. Here they are the source: count them.
+          never <- "NEVER_MATCH_COVR_EXCLUDE"
+          options(
+            covr.exclude_pattern = never,
+            covr.exclude_start = never,
+            covr.exclude_end = never
+          )
           cov <- covr::package_coverage(
             quiet = FALSE,
             clean = FALSE,

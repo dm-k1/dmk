@@ -72,3 +72,21 @@
 #' parallel_analysis(items, \(x) psych::polychoric(x)$rho, n_iter = 500)
 #' }
 NULL
+
+#' Parallel analysis as data for a scree plot
+#'
+#' Turns the result of [parallel_analysis()] into a data frame with one row
+#' per component, ready for [scree_layers()].
+#'
+#' @param pa The result of [parallel_analysis()].
+#' @return A data frame with columns `k` (the component), `observed` (the
+#'   observed eigenvalue) and `random` (the cut-off from the resampled data).
+#' @family factor analysis
+#' @name scree_data
+#' @usage scree_data(pa)
+#' @export
+#' @examples
+#' set.seed(1)
+#' pa <- parallel_analysis(mtcars, n_iter = 50)
+#' scree_data(pa)
+NULL
