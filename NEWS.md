@@ -1,4 +1,4 @@
-# dmk (development version)
+# dmk 0.5.0
 
 * `cached()` hashes environments, R6 and reference class objects by their
   content instead of their address: a changed field now reruns the step, and

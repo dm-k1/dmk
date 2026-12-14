@@ -98,7 +98,7 @@ citation("dmk")
 To cite package 'dmk' in publications use:
 
   Kloppenburg D (2026). _dmk: Personal Toolbox of Reusable R
-  Functions_. R package version 0.4.0, <https://github.com/dm-k1/dmk>.
+  Functions_. R package version 0.5.0, <https://github.com/dm-k1/dmk>.
 
 A BibTeX entry for LaTeX users is
 
@@ -106,7 +106,7 @@ A BibTeX entry for LaTeX users is
     title = {dmk: Personal Toolbox of Reusable R Functions},
     author = {D.M. Kloppenburg},
     year = {2026},
-    note = {R package version 0.4.0},
+    note = {R package version 0.5.0},
     url = {https://github.com/dm-k1/dmk},
   }
 ```
