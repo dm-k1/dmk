@@ -1,0 +1,129 @@
+# Parallel running
+
+## Install
+
+```r
+pak::pak(c("future.apply", "mirai"))   # only for the routes below that need them
+```
+
+`parallel` ships with R.
+
+## Set up
+
+```r
+# Once per session or in the notebook's setup chunk; never inside a helper.
+options(mc.cores = parallel::detectCores() - 1)
+RNGkind("L'Ecuyer-CMRG")
+set.seed(1)
+```
+
+- Why L'Ecuyer-CMRG: the default generator (Mersenne-Twister) cannot be split
+  into independent streams, so workers may draw overlapping numbers. L'Ecuyer
+  can (`parallel::nextRNGStream()`). On its own it gives one stream per
+  *worker*; for the same results on any core count, give each *task* its own
+  stream (see Use).
+- Forking (`mclapply`) does not work on Windows: fall back to 1 core there.
+- Inside a worker, set `options(mc.cores = 1L)`, or functions that fork
+  themselves (such as `psych::polychoric`) start cores x cores processes.
+
+## Use
+
+Pick the route by what must stay reproducible:
+
+| Need | Route |
+|---|---|
+| Quick, results may depend on core count | `mclapply` over `mc.cores` (first snippet) |
+| Same results whatever the core count | one RNG stream per task (next snippet), or `future.apply` / `mirai` |
+| Work across machines or a cluster | `mirai` daemons, or crew.remote for SSH hosts |
+
+### Same results on any number of cores (base R)
+
+```r
+RNGkind("L'Ecuyer-CMRG")
+set.seed(seed)
+streams <- vector("list", n_tasks)
+streams[[1]] <- .Random.seed
+for (i in seq_len(n_tasks)[-1]) {
+  streams[[i]] <- parallel::nextRNGStream(streams[[i - 1]])
+}
+results <- parallel::mclapply(
+  seq_len(n_tasks),
+  function(i) {
+    assign(".Random.seed", streams[[i]], envir = globalenv())
+    one_run(i)
+  },
+  mc.cores = cores
+)
+```
+
+Each task gets its own stream, so task 7 draws the same numbers on 1 core and
+on 16. `mclapply(mc.set.seed = TRUE)` gives one stream per *worker*, not per
+task, so its results change with the core count. Source: reprokit
+`inst/validation/parallel-helpers.R` (`par_run`).
+
+### Same results with future.apply
+
+```r
+future::plan(future::multisession, workers = cores)
+results <- future.apply::future_lapply(seq_len(n_tasks), one_run, future.seed = seed)
+future::plan(future::sequential)
+```
+
+Works on Windows too (separate sessions instead of forks).
+
+### Same results with mirai
+
+```r
+mirai::daemons(cores, seed = seed)
+results <- mirai::mirai_map(seq_len(n_tasks), one_run)[]
+mirai::daemons(0)
+```
+
+`daemons(seed =)` gives reproducible per-task streams.
+
+### Quick: run iterations over mc.cores
+
+```r
+# Set once per session, e.g. in the notebook's setup chunk:
+# options(mc.cores = parallel::detectCores() - 1)
+# RNGkind("L'Ecuyer-CMRG"); set.seed(1)   # reproducible in parallel
+
+# mclapply cannot fork on Windows
+cores <- if (.Platform$OS.type == "windows") 1L else getOption("mc.cores", 1L)
+results <- parallel::mclapply(
+  seq_len(n_iter),
+  function(i) {
+    # One core per worker: functions such as psych::polychoric would
+    # otherwise fork again (cores x cores processes)
+    old <- options(mc.cores = 1L)
+    on.exit(options(old))
+    tryCatch(one_run(i), error = function(e) e)
+  },
+  mc.cores = cores
+)
+failed <- vapply(results, inherits, NA, "error")
+if (any(failed)) stop(results[[which(failed)[1]]]) # or drop them with a warning
+results <- do.call(rbind, results)
+```
+
+Runs `one_run(i)` `n_iter` times over the cores in `getOption("mc.cores")`, stops on the first failed run, and stacks the results. Source: dmk's permute_groups() and parallel_analysis()
+
+### Split a fixed amount of work over the cores
+
+```r
+cores <- getOption("mc.cores", 1L)
+shares <- tabulate(rep_len(seq_len(cores), n_total), cores)
+runs <- parallel::mclapply(shares[shares > 0], function(n) one_batch(n), mc.cores = cores)
+```
+
+For functions that run their own loop (such as `NetworkComparisonTest::NCT(it = n)`): each core runs one batch, and the batches add up to `n_total`. Pool the batches afterwards. Source: own NCT wrapper
+
+## Not this
+
+- `purrr::in_parallel()` (purrr >= 1.1): its seed handling is not documented;
+  test that results repeat before relying on it.
+- `foreach` + `doParallel`: older and wordier than future.apply or mirai.
+- `set.seed()` inside each task with `i` as the seed: streams can overlap; use
+  per-task L'Ecuyer streams instead.
+- Remote or cluster runs: `crew.cluster` and mirai's `ssh_config()` already
+  cover much of what crew.remote does; check them first.
