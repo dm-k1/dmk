@@ -19,6 +19,16 @@ Copy `.github/workflows/` from dmk:
   `pkgdown.yaml`: reusable workflows (`on: workflow_call`) that `ci.yaml`
   calls. They do not run on their own.
 
+Coverage works with or without a Codecov token:
+
+- **Without a token:** the tests still run and must pass, but Codecov refuses
+  the upload ("Token required - not valid tokenless upload"), so there is no
+  coverage report. The upload error does not fail the check.
+- **With a token:** get one at codecov.io (log in with GitHub, add the repo)
+  and add it as the repo secret `CODECOV_TOKEN` (Settings → Secrets and
+  variables → Actions, or `gh secret set CODECOV_TOKEN`). Then reports appear
+  and an upload error fails the check. Private repos always need the token.
+
 ## Use
 
 ### Run only the checks a change needs
@@ -136,22 +146,120 @@ GitHub under Settings → Rules → Rulesets.
 ### For a pipeline: test only the parts that changed
 
 A package's tests take minutes, so the file filters above are enough. A
-simulation pipeline whose smoke test runs every study is slower, and
-flatcor-simulation-studies goes one step further (`ci/smoke_selection.sh`,
-`ci/smoke_studies.R`):
+pipeline whose test of every part takes an hour needs a finer choice: test
+only the parts that changed. flatcor-simulation-studies does this
+(`ci/smoke_selection.sh`); the template below is the same idea for any repo
+with one folder per part (`studies/<part>/`).
 
-- it compares the commit with the last commit on the branch that passed the
-  Check workflow (`gh run list --status success`), not with the previous
-  push, so what changed since the last green run is tested again even when a
-  run in between failed;
-- a changed study folder tests that study and the studies that use it; any
-  other file in a project tests that project; a file outside the projects
-  tests everything; docs and `.md` files test nothing;
-- no passed run to compare with: test everything.
+Two things make it safe:
 
-Use that idea when one part of a repo can be tested on its own and a full run
-is slow. Keep the `ci-ok` job on top of it, so the same ruleset protects
-`main`.
+- **Compare with the last passed run, not the last push.** If run 2 fails and
+  run 3 fixes something else, comparing run 3 with run 2 would skip what run
+  2 changed. Comparing with the last commit on the branch that passed the
+  workflow tests everything changed since the branch last passed.
+- **When unsure, test everything:** no passed run yet, that commit no longer
+  in the history (after a rebase), a part folder that is gone, or a changed
+  file outside the part folders (shared code, the lockfile, the CI itself).
+
+`ci/changed_parts.sh`:
+
+```sh
+#!/bin/sh
+# Prints the parts to test, one per line, or "all". Nothing printed: no file
+# a test reads changed.
+#   ci/changed_parts.sh           compare with the last passed run of check.yml
+#   ci/changed_parts.sh <commit>  compare with that commit (to try it out)
+# Needs GH_TOKEN, GITHUB_REPOSITORY and GITHUB_REF_NAME (set in Actions),
+# unless a commit is given.
+set -e
+
+base=$1
+if [ -z "$base" ]; then
+  base=$(gh run list -R "$GITHUB_REPOSITORY" --workflow check.yml \
+    --branch "$GITHUB_REF_NAME" --status success --limit 1 \
+    --json headSha -q '.[0].headSha // empty')
+fi
+if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+  echo "No passed run to compare with: test everything" >&2
+  echo all
+  exit 0
+fi
+echo "Compared with $base, the last commit that passed" >&2
+
+# what a changed file sets off: one part, or "all"
+part_of() {
+  case "$1" in
+    studies/*/*)
+      part=${1#studies/}
+      part=${part%%/*}
+      if [ -d "studies/$part" ]; then echo "$part"; else echo all; fi
+      ;;
+    *) echo all ;;
+  esac
+}
+
+# files no test reads never count
+parts=$(
+  git diff --name-only "$base" HEAD -- . ':!*.md' ':!docs' ':!.github' ':!.lintr' |
+    while read -r file; do part_of "$file"; done | sort -u
+)
+if echo "$parts" | grep -qx all; then echo all; elif [ -n "$parts" ]; then echo "$parts"; fi
+```
+
+In the workflow, the job needs the whole history and may read the runs:
+
+```yaml
+permissions:
+  contents: read
+  actions: read     # gh run list
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # to compare with earlier commits
+      - name: What changed since the last passed run?
+        run: |
+          ci/changed_parts.sh > "$RUNNER_TEMP/parts"
+          cat "$RUNNER_TEMP/parts"
+      - name: Test those parts
+        run: |
+          while read -r part; do
+            Rscript run_tests.R "$part"   # "all": every part
+          done < "$RUNNER_TEMP/parts"
+```
+
+Try the script locally against a commit before relying on it:
+`ci/changed_parts.sh main~3`.
+
+Extensions flatcor uses, when needed:
+
+- a part that other parts use: after the list, add the parts that depend on
+  a changed one (flatcor reads that from the pipeline in `ci/smoke_studies.R`);
+- several projects with parts each: print `project part part` per line.
+
+### `ci-ok` when a test runs in another workflow
+
+Sometimes another workflow does the test for some commits (in flatcor, the
+image build smoke-tests the commit when the environment changed, and the
+smoke job then stops). That workflow only runs for some changes, so it cannot
+be required itself. Let `ci-ok` wait for it instead:
+
+```yaml
+      - name: The image build of this commit passed, if there is one
+        run: |
+          build=$(gh run list -R "$GITHUB_REPOSITORY" --workflow image.yml \
+            --commit "$GITHUB_SHA" --limit 1 --json databaseId -q '.[0].databaseId // empty')
+          if [ -z "$build" ]; then exit 0; fi
+          gh run watch "$build" -R "$GITHUB_REPOSITORY" --exit-status --interval 60 > /dev/null
+```
+
+Give `ci-ok` a `timeout-minutes` longer than that workflow takes, and
+`GH_TOKEN: ${{ github.token }}` with `actions: read`.
 
 ## Not this
 
