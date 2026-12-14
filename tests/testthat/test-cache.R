@@ -154,3 +154,46 @@ test_that("cached() checks its arguments", {
   expect_error(cached(c("a", "b"), 1), "single non-empty string")
   expect_error(cached("", 1), "single non-empty string")
 })
+
+test_that("environments count by their content, not their address", {
+  dir <- withr::local_tempdir()
+  e <- new.env()
+  e$a <- 1
+  suppressMessages(cached("env", e$a, dir = dir))
+  # a new environment with the same content, as in a new session
+  e <- new.env()
+  e$a <- 1
+  expect_message(cached("env", e$a, dir = dir), "loaded")
+  e$a <- 2
+  expect_message(value <- cached("env", e$a, dir = dir), "changed: e")
+  expect_equal(value, 2)
+})
+
+test_that("reference class fields count, and cycles end", {
+  dir <- withr::local_tempdir()
+  counter_class <- methods::setRefClass("Counter", fields = list(n = "numeric"))
+  counter <- counter_class$new(n = 1)
+  suppressMessages(cached("ref", counter$n, dir = dir))
+  counter$n <- 2
+  expect_message(cached("ref", counter$n, dir = dir), "changed: counter")
+
+  # an environment that holds itself and a function made inside it
+  loop <- new.env()
+  loop$self <- loop
+  local(get_self <- function() self, envir = loop)
+  expect_message(cached("loop", 1, extra = loop, dir = dir), "computed")
+  expect_message(cached("loop", 1, extra = loop, dir = dir), "loaded")
+})
+
+test_that("the key holds the R version without the patch number", {
+  dir <- withr::local_tempdir()
+  suppressMessages(cached("r", 1, dir = dir))
+  saved <- readRDS(file.path(dir, "r.rds"))
+  minor <- sub("[.].*", "", R.version$minor)
+  settings <- list(
+    RNGkind(),
+    getOption("mc.cores"),
+    paste0(R.version$major, ".", minor)
+  )
+  expect_equal(saved$fingerprint$settings, rlang::hash(settings))
+})
