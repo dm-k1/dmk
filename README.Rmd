@@ -18,6 +18,8 @@ knitr::opts_chunk$set(
 <!-- badges: start -->
 [![CI](https://github.com/dm-k1/dmk/actions/workflows/ci.yaml/badge.svg)](https://github.com/dm-k1/dmk/actions/workflows/ci.yaml)
 [![Codecov test coverage](https://codecov.io/gh/dm-k1/dmk/graph/badge.svg)](https://app.codecov.io/gh/dm-k1/dmk)
+[![R-universe version](https://dm-k1.r-universe.dev/dmk/badges/version)](https://dm-k1.r-universe.dev/dmk)
+[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
 
 dmk is my personal toolbox of small, reusable R functions, grouped by topic.
@@ -108,3 +110,15 @@ plotting): what to install, how to set it up, how to use it, and which tools
 not to use instead; its README lists the files and the rule for promoting a
 snippet to a function. Unsorted code and notes go in
 [`snippets/`](https://github.com/dm-k1/dmk/tree/main/snippets) first.
+
+## Citation
+
+```{r, comment = ""}
+citation("dmk")
+```
+
+## AI statement
+
+I used Claude (Claude Code) to help write, test and review the code, the
+documentation and the how-tos. I checked and tested every change before it was
+merged.

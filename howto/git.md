@@ -1,5 +1,25 @@
 # Git
 
+## Workflow
+
+- Commit as `192165061+dm-k1@users.noreply.github.com`, never a personal
+  address:
+  `git config user.email 192165061+dm-k1@users.noreply.github.com`.
+- Never commit to `main`. Work on a branch, open a pull request, merge only when
+  every check is green, then delete the branch.
+- Turn on deleting branches after merge for every repo:
+  `gh repo edit --delete-branch-on-merge`. Protect `main` with the ruleset in
+  [ci.md](ci.md#protect-main).
+- Ask before every push.
+- Files that only I use, such as personal settings, stay out of the repo. Ignore them in
+  `.git/info/exclude`, which Git does not share:
+
+```sh
+echo "<file or folder>" >> .git/info/exclude
+```
+
+## Commands
+
 ### Undo last commit, keep changes
 
 ```sh
