@@ -21,6 +21,8 @@ reference:
     contents: has_concept("plotting")
   - title: dplyr extensions
     contents: has_concept("dplyr extensions")
+  - title: Templates
+    contents: has_concept("templates")
   - title: Editor helpers
     contents: has_concept("editor helpers")
   - title: My packages (the shelf)

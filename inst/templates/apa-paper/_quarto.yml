@@ -1,0 +1,32 @@
+project:
+  render: [paper.qmd]
+
+bibliography: references.bib
+floatsintext: true
+fig-dpi: 300
+fig-format: png
+
+# Caching is on. Do not add `cache-rebuild: true`: it cancels the cache.
+execute:
+  cache: true
+
+# Figure device and dpi must be set here, not with knitr::opts_chunk$set().
+knitr:
+  opts_chunk:
+    dev: "ragg_png"
+    fig.retina: 3
+    fig.align: center
+    echo: false
+    warning: false
+    message: false
+
+format:
+  apaquarto-docx: default
+  apaquarto-html: default
+  apaquarto-pdf:
+    documentmode: man
+
+suppress-author-note: true
+suppress-corresponding-paragraph: true
+suppress-orcid: true
+suppress-impact-statement: true
