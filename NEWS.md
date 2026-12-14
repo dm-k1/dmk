@@ -10,6 +10,12 @@
 * New `use_apa_paper()`: copies a template for an APA 7 paper with Quarto and
   apaquarto (project file, setup chunk with table and figure defaults,
   example chapter) and adds the apaquarto extension.
+* New APA formatting functions for text and tables: `apa_number()`, `apa_p()`,
+  `apa_ci()`, `apa_df()` and `apa_test()` (for example
+  `*t*(58) = 2.31, *p* = .025`). They drop the leading zero where APA asks,
+  use a true minus sign and print `"< .001"` and `"> .999"`. Also a standalone
+  file, `standalone-apa.R`, copied with
+  `usethis::use_standalone("dm-k1/dmk", "apa")`.
 
 # dmk 0.4.0
 
