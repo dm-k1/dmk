@@ -43,6 +43,11 @@
 - [`count_share()`](https://dm-k1.github.io/dmk/reference/count_share.md)
   : Count rows per group and add each group's share
 
+## Templates
+
+- [`use_apa_paper()`](https://dm-k1.github.io/dmk/reference/use_apa_paper.md)
+  : Start an APA paper with Quarto
+
 ## Editor helpers
 
 - [`install_snippets()`](https://dm-k1.github.io/dmk/reference/install_snippets.md)
