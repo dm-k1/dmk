@@ -4,6 +4,8 @@
 
 ```r
 pak::pak(c("ggplot2", "dm-k1/dmk"))   # dmk also from https://dm-k1.r-universe.dev
+pak::pak(c("patchwork", "ragg", "systemfonts"))   # paper figures
+pak::pak(c("ggtext", "ggpattern"))                # only when needed (see below)
 ```
 
 ## Set up
@@ -38,10 +40,82 @@ ggsave("figures/fig-1.pdf", plot, width = 16, height = 10, units = "cm",
 Save a PDF for the paper and a PNG (`dpi = 300`) for slides. Set the size in cm
 here, not by resizing later, so text stays at `base_size`.
 
+### Figures for a paper
+
+- Width: 6.5 in (16.5 cm), the text width of an APA page. Height as needed.
+- Resolution: 300 dpi, drawn with ragg (`ragg::agg_png()`); in Quarto this is
+  set in the YAML, see [quarto.md](quarto.md).
+- Font: Times New Roman, size 12 in the figure. It must be installed on the
+  machine, or the figure silently uses another font. Check with
+  `"Times New Roman" %in% systemfonts::system_fonts()$family`.
+- Greyscale: APA papers are often printed in black and white. Use
+  `ggpattern` for fills that must differ in print, and
+  `ggtext::element_markdown()` for italic *M* or *p* in axis titles.
+
+```r
+ggsave("figures/fig-1.png", plot, width = 16.5, height = 10, units = "cm",
+       dpi = 300, device = ragg::agg_png, create.dir = TRUE)
+```
+
+### Panels labelled A, B, C
+
+```r
+p <- patchwork::wrap_plots(p_a, p_b, p_c, ncol = 2) +
+  patchwork::plot_annotation(tag_levels = "A") &
+  ggplot2::theme(
+    plot.tag = ggplot2::element_text(face = "bold"),
+    plot.background = ggplot2::element_rect(fill = "white", colour = NA)
+  )
+```
+
+`&` applies the theme to every panel; `+` would only change the last one.
+The white background stops tags and panels from turning transparent in PNG.
+
+### Distribution with the observed value (permutation, bootstrap)
+
+```r
+ggplot2::ggplot(data.frame(stat = perm_stats), ggplot2::aes(stat)) +
+  ggplot2::geom_histogram(bins = 30, fill = "grey70", colour = "black",
+                          linewidth = 0.3) +
+  ggplot2::geom_vline(xintercept = observed, linetype = "dashed") +
+  ggplot2::labs(x = "Test statistic", y = "Count")
+```
+
+Use `after_stat(density)` on the y axis when a density curve is overlaid.
+
+### Power curve in greyscale
+
+```r
+ggplot2::ggplot(res, ggplot2::aes(n, power, linetype = effect, shape = effect)) +
+  ggplot2::geom_hline(yintercept = 0.8, colour = "grey50") +
+  ggplot2::geom_line() +
+  ggplot2::geom_point() +
+  ggplot2::scale_y_continuous(limits = c(0, 1)) +
+  ggplot2::labs(x = "Sample size per group", y = "Power")
+```
+
+Tell the lines apart by `linetype` and `shape`, not colour. Add the Monte
+Carlo error in the note (see [simulation.md](simulation.md)).
+
+### A large plots.R in layers
+
+When one file holds many plots, order it from bottom to top, so a function
+only uses things defined above it:
+
+1. Look: palettes and theme.
+2. Elements: small reusable pieces (a reference line, a label, a panel tag).
+3. Plot types: general plots (histogram, scatter, bar).
+4. Statistic-specific plots: power curve, permutation distribution.
+5. Combining: panels, saving.
+
 ## Not this
 
-- Own `save_plot()` / `save_figure()` helpers: `ggsave(create.dir = TRUE)`
+- Own `save_plot()` / `save_figure()` helpers (four different ones existed in
+  old projects): `ggsave(create.dir = TRUE)`
   (ggplot2 >= 3.5.0) already creates the folder.
 - Typing the hex codes: use `okabe_ito`, or `grDevices::palette.colors(palette =
   "Okabe-Ito")` in base R. `ggokabeito` gives ready-made scales if wanted.
+- Hand-written diagnostic panels (residuals vs fitted, QQ, histogram) for a
+  model: `performance::check_model()` draws them all. Use hand-written panels
+  only when a paper needs a specific layout.
 - Default grey `theme_gray()` in papers.
