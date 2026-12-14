@@ -19,7 +19,8 @@ are unchanged:
 - the versions of the packages whose functions it uses;
 
 - the random number generator kind, the `mc.cores` option and the R
-  version;
+  version (major and minor: a patch update such as 4.6.1 to 4.6.2 keeps
+  the saved values);
 
 - the random number state, if the code does not call
   [`set.seed()`](https://rdrr.io/r/base/Random.html);
@@ -98,6 +99,9 @@ The value of `expr`, computed or loaded.
   [`subset()`](https://rdrr.io/r/base/subset.html)) count as variables
   if a variable with that name exists. Leave them out with `skip`.
 
+- Environments, such as R6 and reference class objects, count by their
+  content: changing a field reruns the step.
+
 - The cache folder can hold row-level data: keep it out of version
   control and shared folders.
 
@@ -120,7 +124,7 @@ cached("mean_x", slow_mean(x), dir = dir)
 #> [1] 5.5
 # loaded from the file
 cached("mean_x", slow_mean(x), dir = dir)
-#> mean_x: loaded from cache (computed 2026-12-14 01:59, took 1 secs).
+#> mean_x: loaded from cache (computed 2026-12-14 02:13, took 1 secs).
 #> [1] 5.5
 # x changed: computed again
 x <- 1:20
