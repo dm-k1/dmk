@@ -14,9 +14,15 @@ are unchanged:
 
 - the values of the variables it uses;
 
-- the code of the functions it calls, and of the functions those call;
+- the code of the functions it calls, and of the functions those call,
+  also functions named by a string (as in `do.call("f")`);
 
-- the versions of the packages whose functions it uses;
+- the S3 methods of those functions (functions named `generic.class`,
+  such as `summary.myclass`) and their S4 methods (from
+  [`methods::setMethod()`](https://rdrr.io/r/methods/setMethod.html));
+
+- the versions of the packages whose functions it uses, and for a
+  package installed from GitHub its commit;
 
 - the random number generator kind, the `mc.cores` option and the R
   version (major and minor: a patch update such as 4.6.1 to 4.6.2 keeps
@@ -102,11 +108,29 @@ The value of `expr`, computed or loaded.
 - Environments, such as R6 and reference class objects, count by their
   content: changing a field reruns the step.
 
+- Options other than `mc.cores` (such as `digits` or `contrasts`) are
+  not followed. Pass the ones the result depends on in `extra`, as in
+  `extra = options("contrasts")`. The same goes for files the code
+  reads, environment variables and the working folder.
+
+- S3 methods only registered with
+  [`registerS3method()`](https://rdrr.io/r/base/ns-internal.html), and
+  not defined as `generic.class` in the calling environment or the
+  global environment, are not followed.
+
 - The cache folder can hold row-level data: keep it out of version
   control and shared folders.
 
 The idea combines depcache (hashing code with its dependencies), xfun's
 `cache_rds()` (named files, `rerun`) and targets (following functions).
+
+## See also
+
+[`cached_info()`](https://dm-k1.github.io/dmk/reference/cached_info.md)
+to see when and with which R and packages a saved value was computed.
+
+Other caching:
+[`cached_info()`](https://dm-k1.github.io/dmk/reference/cached_info.md)
 
 ## Examples
 
@@ -124,7 +148,7 @@ cached("mean_x", slow_mean(x), dir = dir)
 #> [1] 5.5
 # loaded from the file
 cached("mean_x", slow_mean(x), dir = dir)
-#> mean_x: loaded from cache (computed 2026-12-14 02:13, took 1 secs).
+#> mean_x: loaded from cache (computed 2026-12-14 02:43, took 1 secs).
 #> [1] 5.5
 # x changed: computed again
 x <- 1:20
