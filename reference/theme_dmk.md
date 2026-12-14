@@ -33,7 +33,11 @@ A ggplot2 theme.
 
 Other plotting:
 [`okabe_ito`](https://dm-k1.github.io/dmk/reference/okabe_ito.md),
-[`set_theme_dmk()`](https://dm-k1.github.io/dmk/reference/set_theme_dmk.md)
+[`plot_elements`](https://dm-k1.github.io/dmk/reference/plot_elements.md),
+[`plot_types`](https://dm-k1.github.io/dmk/reference/plot_types.md),
+[`set_theme_dmk()`](https://dm-k1.github.io/dmk/reference/set_theme_dmk.md),
+[`statistic_plots`](https://dm-k1.github.io/dmk/reference/statistic_plots.md),
+[`wrap_panels()`](https://dm-k1.github.io/dmk/reference/wrap_panels.md)
 
 ## Examples
 

@@ -25,8 +25,12 @@ figures and presentations that are friendly to colorblind people.*
 ## See also
 
 Other plotting:
+[`plot_elements`](https://dm-k1.github.io/dmk/reference/plot_elements.md),
+[`plot_types`](https://dm-k1.github.io/dmk/reference/plot_types.md),
 [`set_theme_dmk()`](https://dm-k1.github.io/dmk/reference/set_theme_dmk.md),
-[`theme_dmk()`](https://dm-k1.github.io/dmk/reference/theme_dmk.md)
+[`statistic_plots`](https://dm-k1.github.io/dmk/reference/statistic_plots.md),
+[`theme_dmk()`](https://dm-k1.github.io/dmk/reference/theme_dmk.md),
+[`wrap_panels()`](https://dm-k1.github.io/dmk/reference/wrap_panels.md)
 
 ## Examples
 

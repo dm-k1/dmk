@@ -90,6 +90,11 @@ Revelle, W. (2026). *psych: Procedures for psychological, psychometric,
 and personality research* (Version 2.6.5). Northwestern University.
 <https://CRAN.R-project.org/package=psych>
 
+## See also
+
+Other factor analysis:
+[`scree_data()`](https://dm-k1.github.io/dmk/reference/scree_data.md)
+
 ## Examples
 
 ``` r

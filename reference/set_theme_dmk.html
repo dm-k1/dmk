@@ -49,7 +49,7 @@ this by itself.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">set_theme_dmk</span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">14</span>, base_family <span class="op">=</span> <span class="st">""</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">set_theme_dmk</span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">14</span>, base_family <span class="op">=</span> <span class="st">""</span>, geoms <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -64,21 +64,33 @@ this by itself.</p>
 <dd><p>Base font family.</p></dd>
 
 
+<dt id="arg-geoms">geoms<a class="anchor" aria-label="anchor" href="#arg-geoms"></a></dt>
+<dd><p>If <code>TRUE</code>, also set the geom defaults the layers in
+<code><a href="plot_elements.html">plot_elements()</a></code> were made with: blue points of size 2.5, lines of
+width 1, blue bars with white borders, see-through densities and tiles
+with white borders.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Further arguments passed to <code><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_classic()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>The previous theme and options, invisibly, as a list with
-<code>theme</code> and <code>options</code>. Pass them to <code><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">ggplot2::theme_set()</a></code> and
-<code><a href="https://rdrr.io/r/base/options.html" class="external-link">options()</a></code> to undo the change.</p>
+    <p>The previous theme, options and geom defaults, invisibly, as a
+list with <code>theme</code>, <code>options</code> and <code>geoms</code> (<code>NULL</code> unless
+<code>geoms = TRUE</code>). Pass them to <code><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">ggplot2::theme_set()</a></code>, <code><a href="https://rdrr.io/r/base/options.html" class="external-link">options()</a></code> and
+<code><a href="https://ggplot2.tidyverse.org/reference/update_defaults.html" class="external-link">ggplot2::update_geom_defaults()</a></code> to undo the change.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other plotting:
 <code><a href="okabe_ito.html">okabe_ito</a></code>,
-<code><a href="theme_dmk.html">theme_dmk()</a></code></p></div>
+<code><a href="plot_elements.html">plot_elements</a></code>,
+<code><a href="plot_types.html">plot_types</a></code>,
+<code><a href="statistic_plots.html">statistic_plots</a></code>,
+<code><a href="theme_dmk.html">theme_dmk()</a></code>,
+<code><a href="wrap_panels.html">wrap_panels()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -92,6 +104,56 @@ this by itself.</p>
 <span class="r-in"><span><span class="co"># undo</span></span></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">theme_set</a></span><span class="op">(</span><span class="va">old</span><span class="op">$</span><span class="va">theme</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">old</span><span class="op">$</span><span class="va">options</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># with geom defaults, and undo them too</span></span></span>
+<span class="r-in"><span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu">set_theme_dmk</span><span class="op">(</span>geoms <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">theme_set</a></span><span class="op">(</span><span class="va">old</span><span class="op">$</span><span class="va">theme</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">old</span><span class="op">$</span><span class="va">options</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/funprog.html" class="external-link">Map</a></span><span class="op">(</span><span class="fu">ggplot2</span><span class="fu">::</span><span class="va"><a href="https://ggplot2.tidyverse.org/reference/update_defaults.html" class="external-link">update_geom_defaults</a></span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">old</span><span class="op">$</span><span class="va">geoms</span><span class="op">)</span>, <span class="va">old</span><span class="op">$</span><span class="va">geoms</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $point</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Aesthetic mapping: </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `shape`  -&gt; `from_theme(pointshape)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `colour` -&gt; "#0072B2"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `fill`   -&gt; `from_theme(fill %||% NA)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `size`   -&gt; 2.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `alpha`  -&gt; NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `stroke` -&gt; `from_theme(borderwidth)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $line</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Aesthetic mapping: </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `colour`    -&gt; `from_theme(colour %||% ink)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `linewidth` -&gt; 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `linetype`  -&gt; `from_theme(linetype)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `alpha`     -&gt; NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $bar</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Aesthetic mapping: </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `colour`    -&gt; "white"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `fill`      -&gt; "#0072B2"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `linewidth` -&gt; `from_theme(borderwidth)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `linetype`  -&gt; `from_theme(bordertype)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `alpha`     -&gt; NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `width`     -&gt; 0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $density</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Aesthetic mapping: </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `colour`    -&gt; `from_theme(colour %||% ink)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `fill`      -&gt; `from_theme(fill %||% NA)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `weight`    -&gt; 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `alpha`     -&gt; 0.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `linewidth` -&gt; `from_theme(linewidth)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `linetype`  -&gt; `from_theme(linetype)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $tile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Aesthetic mapping: </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `fill`      -&gt; `from_theme(fill %||% col_mix(ink, paper, 0.2))`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `colour`    -&gt; "white"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `linewidth` -&gt; `from_theme(0.4 * borderwidth)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `linetype`  -&gt; `from_theme(bordertype)`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `alpha`     -&gt; NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `width`     -&gt; 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * `height`    -&gt; 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
