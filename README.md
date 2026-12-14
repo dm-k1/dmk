@@ -55,6 +55,7 @@ headers:
 | `usethis::use_standalone("dm-k1/dmk", "cache")` | `cached()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "parallel-analysis")` | `parallel_analysis()` | GPL (\>= 2) |
 | `usethis::use_standalone("dm-k1/dmk", "permutation")` | `permute_groups()`, `perm_p()` | MIT |
+| `usethis::use_standalone("dm-k1/dmk", "power")` | `power_sim()`, `power_find_n()`, `boot_sig()`, `path_model()`, `path_sim()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "theme")` | `okabe_ito`, `theme_dmk()`, `set_theme_dmk()` | MIT |
 
 The files land in `R/`, and the packages they need go into
