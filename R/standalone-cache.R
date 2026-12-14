@@ -1,7 +1,7 @@
 # ---
 # repo: dm-k1/dmk
 # file: standalone-cache.R
-# last-updated: 2026-12-09
+# last-updated: 2026-12-14
 # license: https://opensource.org/license/mit
 # imports: [cli, codetools, rlang, utils]
 # dependencies: [standalone-checks.R]
@@ -13,6 +13,13 @@
 # or download the file into a script folder and source() it.
 #
 # ## Changelog
+#
+# 2026-12-14:
+# * Environments (also R6 and reference class objects) are hashed by
+#   their content, not by their address: a changed field now reruns the
+#   step, and a new session no longer does.
+# * The key holds the R version as major.minor, so a patch update of R no
+#   longer reruns every step.
 #
 # 2026-12-09:
 # * First release: cached().
@@ -33,7 +40,7 @@ cached <- function(
   env <- parent.frame()
   file <- file.path(dir, paste0(name, ".rds"))
   fingerprint <- cache_fingerprint(code, env, skip)
-  fingerprint$extra <- rlang::hash(extra)
+  fingerprint$extra <- cache_hash(extra)
 
   # an unreadable file (e.g. from an older R version) counts as no file
   saved <- NULL
@@ -93,7 +100,13 @@ cached <- function(
 
 # One hash per part the code depends on, named after that part
 cache_fingerprint <- function(code, env, skip) {
-  settings <- list(RNGkind(), getOption("mc.cores"), R.version.string)
+  # R as major.minor: a patch update does not change results
+  r_version <- paste(
+    R.version$major,
+    sub("[.].*", "", R.version$minor),
+    sep = "."
+  )
+  settings <- list(RNGkind(), getOption("mc.cores"), r_version)
   parts <- list(
     "the code" = rlang::hash(deparse(code)),
     settings = rlang::hash(settings)
@@ -139,7 +152,7 @@ cache_dependencies <- function(fn, seen) {
       parts[[name]] <- rlang::hash(deparse(value))
       parts <- c(parts, cache_dependencies(value, seen))
     } else {
-      parts[[name]] <- rlang::hash(value)
+      parts[[name]] <- cache_hash(value)
     }
   }
   parts
@@ -168,6 +181,58 @@ cache_function_package <- function(value) {
   # top level is a namespace too.
   home <- environment(value)
   if (!is.null(home) && isNamespace(home)) getNamespaceName(home) else NULL
+}
+
+# rlang::hash() of an environment depends on its address, which changes
+# with every session and not with its content. Hash a copy in which each
+# environment is replaced by its content.
+cache_hash <- function(value) {
+  rlang::hash(cache_content(value, new.env()))
+}
+
+# The value with its environments (also inside lists, attributes and
+# function environments) replaced by lists of their content. Named
+# environments (global, package, namespace) stay as their name; an
+# environment met before becomes a reference to its first visit, so
+# cycles, such as R6 methods in the object they belong to, end.
+cache_content <- function(value, seen) {
+  if (is.environment(value)) {
+    name <- environmentName(value)
+    if (nzchar(name)) {
+      return(paste("environment", name))
+    }
+    envs <- get0("envs", envir = seen, inherits = FALSE, ifnotfound = list())
+    for (i in seq_along(envs)) {
+      if (identical(envs[[i]], value)) {
+        return(paste("environment seen", i))
+      }
+    }
+    assign("envs", c(envs, value), envir = seen)
+    names <- sort(ls(value, all.names = TRUE))
+    content <- lapply(names, function(name) {
+      if (bindingIsActive(name, value)) {
+        return("active binding")
+      }
+      cache_content(get(name, envir = value, inherits = FALSE), seen)
+    })
+    return(list(names, content, cache_content(attributes(value), seen)))
+  }
+  if (is.function(value)) {
+    if (is.primitive(value) || !is.null(cache_function_package(value))) {
+      return(value)
+    }
+    return(list(deparse(value), cache_content(environment(value), seen)))
+  }
+  attrs <- attributes(value)
+  if (is.list(value) || is.pairlist(value)) {
+    value <- lapply(unclass(value), cache_content, seen = seen)
+  } else if (is.null(attrs)) {
+    return(value)
+  }
+  if (!is.null(attrs)) {
+    attrs <- lapply(attrs, cache_content, seen = seen)
+  }
+  list(value, attrs)
 }
 
 cache_package_version <- function(package) {
