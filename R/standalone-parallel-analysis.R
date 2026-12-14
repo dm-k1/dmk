@@ -1,7 +1,7 @@
 # ---
 # repo: dm-k1/dmk
 # file: standalone-parallel-analysis.R
-# last-updated: 2026-12-09
+# last-updated: 2026-12-14
 # license: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 # imports: [cli, parallel, rlang]
 # dependencies: [standalone-checks.R]
@@ -17,6 +17,9 @@
 # or download the file into a script folder and source() it.
 #
 # ## Changelog
+#
+# 2026-12-14:
+# * scree_data(): the result as a data frame for a scree plot.
 #
 # 2026-12-09:
 # * First release: parallel_analysis().
@@ -124,6 +127,19 @@ parallel_analysis <- function(
     pc.simr = colMeans(resampled),
     pc.simr.ci = cutoff,
     ncomp = ncomp
+  )
+}
+
+scree_data <- function(pa) {
+  if (!is.list(pa) || !all(c("pc.values", "pc.simr.ci") %in% names(pa))) {
+    cli::cli_abort(
+      "{.arg pa} must be the result of {.fn parallel_analysis}."
+    )
+  }
+  data.frame(
+    k = seq_along(pa$pc.values),
+    observed = pa$pc.values,
+    random = pa$pc.simr.ci
   )
 }
 
