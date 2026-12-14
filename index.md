@@ -48,6 +48,7 @@ headers:
 | `usethis::use_standalone("dm-k1/dmk", "cache")` | [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md) | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "parallel-analysis")` | [`parallel_analysis()`](https://dm-k1.github.io/dmk/reference/parallel_analysis.md) | GPL (\>= 2) |
 | `usethis::use_standalone("dm-k1/dmk", "permutation")` | [`permute_groups()`](https://dm-k1.github.io/dmk/reference/permute_groups.md), [`perm_p()`](https://dm-k1.github.io/dmk/reference/perm_p.md) | MIT |
+| `usethis::use_standalone("dm-k1/dmk", "power")` | [`power_sim()`](https://dm-k1.github.io/dmk/reference/power_sim.md), [`power_find_n()`](https://dm-k1.github.io/dmk/reference/power_find_n.md), [`boot_sig()`](https://dm-k1.github.io/dmk/reference/boot_sig.md), [`path_model()`](https://dm-k1.github.io/dmk/reference/path_model.md), [`path_sim()`](https://dm-k1.github.io/dmk/reference/path_model.md) | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "theme")` | `okabe_ito`, [`theme_dmk()`](https://dm-k1.github.io/dmk/reference/theme_dmk.md), [`set_theme_dmk()`](https://dm-k1.github.io/dmk/reference/set_theme_dmk.md) | MIT |
 
 The files land in `R/`, and the packages they need go into
