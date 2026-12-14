@@ -26,6 +26,7 @@ Imports:
     lifecycle,
     parallel,
     rlang,
+    stats,
     utils
 Depends: 
     R (>= 4.1.0)

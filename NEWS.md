@@ -1,3 +1,13 @@
+# dmk (development version)
+
+* New power analysis by simulation: `power_sim()` estimates power and joint
+  power with Monte Carlo standard errors, the same on any number of cores;
+  `power_find_n()` searches for the smallest sample size by bisection and can
+  resume from a checkpoint; `boot_sig()` is a fast percentile bootstrap test;
+  `path_model()` and `path_sim()` simulate standardised path and mediation
+  models. Also a standalone file, `standalone-power.R`.
+* New how-to `howto/power.md`.
+
 # dmk 0.4.0
 
 * New `parallel_analysis()`: Horn's parallel analysis for the number of
