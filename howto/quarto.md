@@ -10,8 +10,12 @@ quarto add wjschne/apaquarto   # run inside the project; installs into _extensio
 ```
 
 ```r
-pak::pak(c("apa7", "flextable", "ggplot2", "ragg", "patchwork"))
+pak::pak(c("wjschne/apa7", "flextable", "ggplot2", "ragg", "patchwork"))
 ```
+
+Take `apa7` from GitHub: with CRAN's 0.3.0, `apa_flextable()` failed here
+(`<apa7::column_formats>@accuracy` not found, with S7 0.2.2); the GitHub
+version (0.3.0.9000) worked. Try CRAN again later.
 
 Quarto must be installed (<https://quarto.org>). Times New Roman must be
 installed on the machine, or figures and tables fall back to another font
@@ -60,8 +64,9 @@ suppress-impact-statement: true
 
 Quarto merges `_quarto.yml` with the YAML header of each document, so
 `paper.qmd` keeps only what belongs to that paper: title, authors, abstract,
-keywords. The template was rendered to docx and html with the settings in
-`_quarto.yml`. I did not test the PDF format.
+keywords. The template renders to docx and html with the settings in
+`_quarto.yml` (checked with Quarto 1.11 and apaquarto 7.0.5). The PDF format was
+not tested.
 
 ### Figure device and DPI go in the YAML
 
@@ -100,7 +105,10 @@ Do not keep a `.bib` per chapter. `apa.csl` ships with the extension, so no
 ```
 
 Quarto pastes every include in before knitr runs. So a chunk in an included
-file ends up in the one document, and chunk labels must be unique.
+file ends up in the one document, and chunk labels must be unique. A path
+inside an included file is read from the folder of the main document, not
+from the folder of the included file (`../_setup.qmd` in `chapters/` failed
+for that reason). Include `_setup.qmd` once, in the main file.
 
 ### Setup chunk without a label
 
@@ -110,8 +118,8 @@ flextable::set_flextable_defaults(...)
 ggplot2::theme_set(apa_theme)
 ```
 
-`_setup.qmd` is included at the top of the paper and of any chapter that
-needs it. A labelled chunk would then appear twice and fail with "Duplicate
+`_setup.qmd` is included at the top of the paper. If it is also included in
+chapters (so a chapter can be rendered alone), a labelled chunk would appear twice and fail with "Duplicate
 chunk label". An unlabelled chunk is numbered by knitr, so including it many
 times is fine. Do not call `library()`; write `pkg::fn()`.
 
