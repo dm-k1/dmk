@@ -8,6 +8,7 @@ on one of these topics, so nothing has to be looked up or explained again.
 
 | File | Covers |
 |---|---|
+| [setup.md](setup.md) | Setting up R on a new computer: base tools, packages by area, CmdStan, my own packages |
 | [packages.md](packages.md) | Making an R package: setup, formatting, linting, tests, CI, docs, git, release |
 | [parallel.md](parallel.md) | Running R code over several cores, reproducibly |
 | [simulation.md](simulation.md) | Simulation studies: seeds, Monte Carlo error |

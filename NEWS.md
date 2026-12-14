@@ -16,6 +16,7 @@
   use a true minus sign and print `"< .001"` and `"> .999"`. Also a standalone
   file, `standalone-apa.R`, copied with
   `usethis::use_standalone("dm-k1/dmk", "apa")`.
+* New how-to `howto/setup.md`: what to install on a new computer.
 
 # dmk 0.4.0
 
