@@ -11,10 +11,12 @@ a commit) and the r-lib actions. `gh` is needed for the ruleset below.
 
 ## Set up
 
-Copy `.github/workflows/` from dmk:
+Copy `.github/workflows/` and `.github/scripts/` from dmk:
 
 - `ci.yaml`: the only workflow with triggers (pull requests and pushes to
-  `main`). It runs `changes`, then the checks that are needed, then `ci-ok`.
+  `main`). It runs `changes` and `r-code`, then the checks that are needed,
+  then `ci-ok`.
+- `changed_code.R` (in `scripts/`): tells a changed comment from changed code.
 - `R-CMD-check.yaml`, `test-coverage.yaml`, `lint.yaml`, `format-check.yaml`,
   `pkgdown.yaml`: reusable workflows (`on: workflow_call`) that `ci.yaml`
   calls. They do not run on their own.
@@ -83,6 +85,47 @@ output, a job, and the job's name in the `needs` of `ci-ok`. Every filter
 lists its own workflow file and `ci.yaml`, so a change to CI runs the checks
 it touches.
 
+### Run the tests only when the code changed
+
+The filters above see files, not what changed inside them, so one changed
+comment would run every test. In dmk the `r-code` job looks inside the `.R`
+files in `R/` and `tests/`:
+
+| Changed in an `.R` file | lint, format | R CMD check, pkgdown | test coverage |
+|---|---|---|---|
+| the code | yes | yes (pkgdown: only for `R/`) | yes |
+| roxygen comments (`#'`) | yes | yes: they make the help pages | no |
+| other comments, layout | yes | no | no |
+
+`.github/scripts/changed_code.R` decides. It parses the file before and after
+and compares the code without comments, so a `#` inside a string still counts
+as code. When unsure (a new or deleted file, one that does not parse, an
+unknown earlier commit) it says `code`. Try it on the last commit:
+
+```sh
+Rscript .github/scripts/changed_code.R HEAD~1 R tests
+```
+
+It prints `code`, `docs` or `comments` for each changed file. In `ci.yaml`:
+
+- The checks' own filters list the other files only: `'R/**/!(*.R)'` instead
+  of `'R/**'`. The check runs when its filter or `r-code` says so:
+
+  ```yaml
+    test-coverage:
+      needs: [changes, r-code]
+      if: >-
+        needs.changes.outputs.coverage == 'true' ||
+        needs.r-code.outputs.code == 'true'
+  ```
+
+- `r-code` is a separate job because installing R takes about half a minute;
+  lint and format do not wait for it. Its steps have the `if`, not the job: a
+  skipped job also skips the jobs that need it.
+- `r-code` is in the `needs` of `ci-ok`, so if it fails, `ci-ok` does too.
+- On a pull request it compares with `HEAD^1`: GitHub checks out the pull
+  request merged into the base branch, so the first parent is that branch.
+
 ### One check that sums them up: `ci-ok`
 
 A skipped job never reports, so branch protection cannot require the
@@ -91,7 +134,7 @@ or was cancelled; a skipped check counts as passed.
 
 ```yaml
   ci-ok:
-    needs: [changes, R-CMD-check, test-coverage, format-check, lint, pkgdown]
+    needs: [changes, r-code, R-CMD-check, test-coverage, format-check, lint, pkgdown]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -153,8 +196,9 @@ gh repo edit "$repo" --enable-auto-merge
 gh pr merge <number> --auto --merge
 ```
 
-GitHub then merges as soon as `ci-ok` is green, and does nothing on a red
-check. It needs the ruleset above: without a required check there is nothing
+GitHub then merges as soon as `ci-ok` is green, and waits while it is red. It
+does not wait for checks outside `ci-ok`, such as `codecov/patch`: look at
+those before turning it on. It needs the ruleset above: without a required check there is nothing
 to wait for, and the pull request merges at once.
 
 ### For a pipeline: test only the parts that changed
@@ -174,6 +218,12 @@ Two things make it safe:
 - **When unsure, test everything:** no passed run yet, that commit no longer
   in the history (after a rebase), a part folder that is gone, or a changed
   file outside the part folders (shared code, the lockfile, the CI itself).
+  A new branch has no passed run yet, so its first run tests everything.
+
+A changed comment is not a changed part. In flatcor one comment in shared code
+set off the test of every study, so the script asks `changed_code.R` (copy it
+to `ci/`) which `.R` files have changed code. Other files, such as `.sh`,
+still count by file.
 
 `ci/changed_parts.sh`:
 
@@ -213,8 +263,13 @@ part_of() {
 }
 
 # files no test reads never count
+files=$(git diff --name-only --no-renames "$base" HEAD -- . \
+  ':!*.R' ':!*.md' ':!docs' ':!.github' ':!.lintr')
+# of the .R files, only those with changed code
+r_files=$(Rscript ci/changed_code.R "$base" .)
+r_files=$(printf '%s\n' "$r_files" | sed -n "s/^code$(printf '\t')//p")
 parts=$(
-  git diff --name-only "$base" HEAD -- . ':!*.md' ':!docs' ':!.github' ':!.lintr' |
+  printf '%s\n' "$files" "$r_files" | sed '/^$/d' |
     while read -r file; do part_of "$file"; done | sort -u
 )
 if echo "$parts" | grep -qx all; then echo all; elif [ -n "$parts" ]; then echo "$parts"; fi
@@ -236,6 +291,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0   # to compare with earlier commits
+      - uses: r-lib/actions/setup-r@v2
       - name: What changed since the last passed run?
         run: |
           ci/changed_parts.sh > "$RUNNER_TEMP/parts"
@@ -277,6 +333,8 @@ Give `ci-ok` a `timeout-minutes` longer than that workflow takes, and
 
 ## Not this
 
+- Finding changed comments with `grep '^#'` on the diff: a line that starts
+  with `#` inside a string is code. Let R parse the file.
 - Requiring each check in branch protection: a skipped check then blocks the
   merge forever. Require `ci-ok` only.
 - `paths:` or `paths-ignore:` on the workflow trigger: a workflow that does
