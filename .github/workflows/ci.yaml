@@ -2,6 +2,8 @@
 # checks the changed files need, runs only those, and ends in one job,
 # ci-ok, that always reports: that is the check branch protection requires.
 # A check that is not needed is skipped, and a skipped check counts as passed.
+# In R files the tests look at the code: a changed comment runs lint and
+# format, not the tests.
 on:
   push:
     branches: [main, master]
@@ -19,6 +21,7 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
+      r_files: ${{ steps.filter.outputs.r_files }}
       r_check: ${{ steps.filter.outputs.r_check }}
       coverage: ${{ steps.filter.outputs.coverage }}
       format: ${{ steps.filter.outputs.format }}
@@ -31,9 +34,14 @@ jobs:
         id: filter
         with:
           filters: |
+            # .R files in R/ and tests/, which the r-code job looks into
+            r_files:
+              - 'R/**/*.R'
+              - 'tests/**/*.R'
+            # The other files, per check
             r_check:
-              - 'R/**'
-              - 'tests/**'
+              - 'R/**/!(*.R)'
+              - 'tests/**/!(*.R)'
               - 'man/**'
               - 'inst/**'
               - 'src/**'
@@ -44,15 +52,17 @@ jobs:
               - '.aspell/**'
               - '.github/workflows/R-CMD-check.yaml'
               - '.github/workflows/ci.yaml'
+              - '.github/scripts/**'
             coverage:
-              - 'R/**'
-              - 'tests/**'
+              - 'R/**/!(*.R)'
+              - 'tests/**/!(*.R)'
               - 'src/**'
               - 'DESCRIPTION'
               - 'NAMESPACE'
               - '.github/workflows/test-coverage.yaml'
               - 'codecov.yml'
               - '.github/workflows/ci.yaml'
+              - '.github/scripts/**'
             format:
               - '**.R'
               - 'air.toml'
@@ -66,7 +76,7 @@ jobs:
               - '.github/workflows/lint.yaml'
               - '.github/workflows/ci.yaml'
             pkgdown:
-              - 'R/**'
+              - 'R/**/!(*.R)'
               - 'man/**'
               - 'vignettes/**'
               - 'pkgdown/**'
@@ -79,14 +89,54 @@ jobs:
               - '.github/workflows/pkgdown.yaml'
               - '.github/workflows/ci.yaml'
 
-  R-CMD-check:
+  # What changed in the .R files: code, roxygen comments or other comments?
+  # A job of its own, so lint and format need not wait for R. It always runs
+  # (without steps when no .R file changed), because a skipped job would also
+  # skip the checks that need it.
+  r-code:
     needs: changes
-    if: needs.changes.outputs.r_check == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.kinds.outputs.code }}
+      docs: ${{ steps.kinds.outputs.docs }}
+    steps:
+      - uses: actions/checkout@v6
+        if: needs.changes.outputs.r_files == 'true'
+        with:
+          fetch-depth: 0   # to compare with the earlier commit
+
+      - uses: r-lib/actions/setup-r@v2
+        if: needs.changes.outputs.r_files == 'true'
+
+      - id: kinds
+        if: needs.changes.outputs.r_files == 'true'
+        env:
+          # A pull request is checked out merged into its base branch, so the
+          # first parent is that branch
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          Rscript .github/scripts/changed_code.R "$BASE" R tests > "$RUNNER_TEMP/kinds"
+          cat "$RUNNER_TEMP/kinds"
+          for kind in code docs; do
+            if grep -q "^$kind" "$RUNNER_TEMP/kinds"; then
+              echo "$kind=true" >> "$GITHUB_OUTPUT"
+            fi
+          done
+
+  R-CMD-check:
+    needs: [changes, r-code]
+    # also for roxygen comments: they make the help pages and the examples
+    if: >-
+      needs.changes.outputs.r_check == 'true' ||
+      needs.r-code.outputs.code == 'true' ||
+      needs.r-code.outputs.docs == 'true'
     uses: ./.github/workflows/R-CMD-check.yaml
 
   test-coverage:
-    needs: changes
-    if: needs.changes.outputs.coverage == 'true'
+    needs: [changes, r-code]
+    if: >-
+      needs.changes.outputs.coverage == 'true' ||
+      needs.r-code.outputs.code == 'true'
     uses: ./.github/workflows/test-coverage.yaml
     secrets: inherit
 
@@ -101,14 +151,17 @@ jobs:
     uses: ./.github/workflows/lint.yaml
 
   pkgdown:
-    needs: changes
-    if: needs.changes.outputs.pkgdown == 'true'
+    needs: [changes, r-code]
+    if: >-
+      needs.changes.outputs.pkgdown == 'true' ||
+      needs.r-code.outputs.code == 'true' ||
+      needs.r-code.outputs.docs == 'true'
     uses: ./.github/workflows/pkgdown.yaml
     permissions:
       contents: write   # deploys the site to gh-pages on pushes to main
 
   ci-ok:
-    needs: [changes, R-CMD-check, test-coverage, format-check, lint, pkgdown]
+    needs: [changes, r-code, R-CMD-check, test-coverage, format-check, lint, pkgdown]
     if: always()
     runs-on: ubuntu-latest
     steps:
