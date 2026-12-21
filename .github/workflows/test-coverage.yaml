@@ -28,6 +28,19 @@ jobs:
           extra-packages: any::covr, any::xml2
           needs: coverage
 
+      # The Bayes factor tests sample with CmdStan, and are skipped without it
+      - name: Cache CmdStan
+        id: cmdstan
+        uses: actions/cache@v5
+        with:
+          path: ~/.cmdstan
+          key: cmdstan-${{ runner.os }}-${{ runner.arch }}-2.40.0
+
+      - name: Install CmdStan
+        if: steps.cmdstan.outputs.cache-hit != 'true'
+        run: cmdstanr::install_cmdstan(version = "2.40.0", cores = parallel::detectCores())
+        shell: Rscript {0}
+
       - name: Test coverage
         run: |
           # The standalone files carry `# nocov` so copies in other projects
