@@ -28,7 +28,7 @@ jobs:
       lint: ${{ steps.filter.outputs.lint }}
       pkgdown: ${{ steps.filter.outputs.pkgdown }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
@@ -100,7 +100,7 @@ jobs:
       code: ${{ steps.kinds.outputs.code }}
       docs: ${{ steps.kinds.outputs.docs }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         if: needs.changes.outputs.r_files == 'true'
         with:
           fetch-depth: 0   # to compare with the earlier commit
