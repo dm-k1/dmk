@@ -125,6 +125,14 @@ It prints `code`, `docs` or `comments` for each changed file. In `ci.yaml`:
 - `r-code` is in the `needs` of `ci-ok`, so if it fails, `ci-ok` does too.
 - On a pull request it compares with `HEAD^1`: GitHub checks out the pull
   request merged into the base branch, so the first parent is that branch.
+- **A file read as text keeps counting by file.** If a test or the docs read
+  a source file as text, its comments matter: in flatcor the README shows
+  `inst/examples/quick_start.R`, and in reprokit
+  `tests/testthat/test-app-text.R` reads the app's source, so `inst/**` there
+  must never get this rule. Before using it in a repo, search the tests for
+  `readLines`, `readChar` or `parse` on source files and leave those files
+  out. In dmk only `README.Rmd` reads the standalone files (their license
+  headers), and the README is not built in CI.
 
 ### One check that sums them up: `ci-ok`
 
@@ -306,11 +314,94 @@ jobs:
 Try the script locally against a commit before relying on it:
 `ci/changed_parts.sh main~3`.
 
+To leave out a folder in a pattern with a wildcard, end it with `/*`:
+`':!project_*/docs'` misses the files inside those folders, while
+`':!project_*/docs/*'` leaves them out. A plain name such as `':!docs'` works
+as it is.
+
 Extensions flatcor uses, when needed:
 
 - a part that other parts use: after the list, add the parts that depend on
   a changed one (flatcor reads that from the pipeline in `ci/smoke_studies.R`);
 - several projects with parts each: print `project part part` per line.
+
+### For separate workflows: one shared "what changed?" job
+
+Untested in a real repo: this was tried on copies of reprokit and crew.remote
+only, and is not used anywhere yet.
+
+dmk runs every check from one `ci.yaml`, so one `r-code` job answers for all
+of them. A repo with a workflow per check can share the answer through a
+reusable workflow, `.github/workflows/what-changed.yaml`. It installs R only
+when R files are all that changed; anything else counts as code at once.
+
+```yaml
+name: What changed
+
+on:
+  workflow_call:
+    outputs:
+      code:
+        value: ${{ jobs.what-changed.outputs.code }}
+      docs:
+        value: ${{ jobs.what-changed.outputs.docs }}
+
+jobs:
+  what-changed:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.files.outputs.code == 'true' || steps.r.outputs.code == 'true' }}
+      docs: ${{ steps.r.outputs.docs == 'true' }}
+    env:
+      BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # to compare with the earlier commit
+
+      - id: files
+        name: Anything changed besides R files?
+        run: |
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "Unknown earlier commit: count it as code"
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$(git diff --name-only "$BASE" HEAD -- . ':!R/*.R' ':!tests/*.R')" ]; then
+            echo "Other files changed: count it as code"
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: r-lib/actions/setup-r@v2
+        if: steps.files.outputs.code != 'true'
+
+      - id: r
+        if: steps.files.outputs.code != 'true'
+        run: |
+          Rscript .github/scripts/changed_code.R "$BASE" R tests > "$RUNNER_TEMP/kinds"
+          cat "$RUNNER_TEMP/kinds"
+          for kind in code docs; do
+            if grep -q "^$kind" "$RUNNER_TEMP/kinds"; then
+              echo "$kind=true" >> "$GITHUB_OUTPUT"
+            fi
+          done
+```
+
+Each slow workflow runs it first and waits for it:
+
+```yaml
+jobs:
+  what-changed:
+    uses: ./.github/workflows/what-changed.yaml
+
+  test-coverage:
+    needs: what-changed
+    if: needs.what-changed.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps: ...
+```
+
+Lint and format leave it out and run on every change. A file read as text
+(see above) must stay outside the `':!R/*.R' ':!tests/*.R'` patterns, so that
+it still counts by file.
 
 ### `ci-ok` when a test runs in another workflow
 
