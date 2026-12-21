@@ -143,6 +143,20 @@ EOF
 Actions counts. Check the result with `gh api "repos/$repo/rulesets"`, or on
 GitHub under Settings → Rules → Rulesets.
 
+### Merge by itself once green
+
+Allow it once per repo, then turn it on per pull request, after I say it may
+merge:
+
+```sh
+gh repo edit "$repo" --enable-auto-merge
+gh pr merge <number> --auto --merge
+```
+
+GitHub then merges as soon as `ci-ok` is green, and does nothing on a red
+check. It needs the ruleset above: without a required check there is nothing
+to wait for, and the pull request merges at once.
+
 ### For a pipeline: test only the parts that changed
 
 A package's tests take minutes, so the file filters above are enough. A
