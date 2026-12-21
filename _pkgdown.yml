@@ -13,6 +13,8 @@ reference:
     contents: has_concept("caching")
   - title: Permutation tests
     contents: has_concept("permutation tests")
+  - title: Bayes factors
+    contents: has_concept("Bayes factors")
   - title: Power analysis
     contents: has_concept("power analysis")
   - title: Factor analysis
