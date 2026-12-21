@@ -46,6 +46,7 @@ headers:
 | Copy with | Gives you | Licence |
 |----|----|----|
 | `usethis::use_standalone("dm-k1/dmk", "apa")` | [`apa_number()`](https://dm-k1.github.io/dmk/reference/apa_number.md), [`apa_p()`](https://dm-k1.github.io/dmk/reference/apa_p.md), [`apa_ci()`](https://dm-k1.github.io/dmk/reference/apa_ci.md), [`apa_df()`](https://dm-k1.github.io/dmk/reference/apa_df.md), [`apa_test()`](https://dm-k1.github.io/dmk/reference/apa_test.md) | MIT |
+| `usethis::use_standalone("dm-k1/dmk", "bayes-factor")` | [`bayes_factor_fits()`](https://dm-k1.github.io/dmk/reference/bayes_factor_fits.md), [`add_marginal_likelihood()`](https://dm-k1.github.io/dmk/reference/add_marginal_likelihood.md) | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "cache")` | [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md), [`cached_info()`](https://dm-k1.github.io/dmk/reference/cached_info.md) | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "parallel-analysis")` | [`parallel_analysis()`](https://dm-k1.github.io/dmk/reference/parallel_analysis.md), [`scree_data()`](https://dm-k1.github.io/dmk/reference/scree_data.md) | GPL (\>= 2) |
 | `usethis::use_standalone("dm-k1/dmk", "permutation")` | [`permute_groups()`](https://dm-k1.github.io/dmk/reference/permute_groups.md), [`perm_p()`](https://dm-k1.github.io/dmk/reference/perm_p.md) | MIT |

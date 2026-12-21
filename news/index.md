@@ -2,6 +2,15 @@
 
 ## dmk (development version)
 
+- New
+  [`bayes_factor_fits()`](https://dm-k1.github.io/dmk/reference/bayes_factor_fits.md),
+  also as a standalone file, `standalone-bayes-factor.R`: the Bayes
+  factor for two brms fits in one call, without compiling the models
+  again with rstan.
+  [`add_marginal_likelihood()`](https://dm-k1.github.io/dmk/reference/add_marginal_likelihood.md)
+  does the part for one fit, to reuse it over several comparisons. The
+  log density comes from BridgeStan and is built once per Stan code,
+  also when several R processes start at the same time.
 - [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md) hashes
   environments, R6 and reference class objects by their content instead
   of their address: a changed field now reruns the step, and a new R

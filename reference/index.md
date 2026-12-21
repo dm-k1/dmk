@@ -14,6 +14,13 @@
 - [`permute_groups()`](https://dm-k1.github.io/dmk/reference/permute_groups.md)
   : Shuffle group labels and compute a statistic on each split
 
+## Bayes factors
+
+- [`add_marginal_likelihood()`](https://dm-k1.github.io/dmk/reference/add_marginal_likelihood.md)
+  : Add the marginal likelihood to a brms fit
+- [`bayes_factor_fits()`](https://dm-k1.github.io/dmk/reference/bayes_factor_fits.md)
+  : Bayes factor for two brms fits
+
 ## Power analysis
 
 - [`boot_sig()`](https://dm-k1.github.io/dmk/reference/boot_sig.md) :

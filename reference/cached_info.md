@@ -51,7 +51,7 @@ cached("mean_x", mean(x), dir = dir)
 #> [1] 5.5
 info <- cached_info("mean_x", dir = dir)
 info$computed
-#> [1] "2026-12-14 04:15:50 UTC"
+#> [1] "2026-12-21 18:56:31 UTC"
 info$parts
 #> [1] "the code"            "settings"            "random number state"
 #> [4] "package base"        "x"                   "extra"              
@@ -80,19 +80,33 @@ info$session
 #> [1] dmk_0.4.0
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] jsonlite_2.0.0     compiler_4.6.2     xml2_1.6.0         jquerylib_0.1.4   
-#>  [5] scales_1.4.0       textshaping_1.1.0  systemfonts_1.3.6  boot_1.3-32       
-#>  [9] yaml_2.3.12        fastmap_1.2.0      R6_2.6.1           pak_0.11.2        
-#> [13] curl_8.3.0         httr2_1.3.0        knitr_1.52         tibble_3.3.1      
-#> [17] desc_1.4.3         openssl_3.0.0      RColorBrewer_1.1-3 bslib_0.12.0      
-#> [21] pillar_1.11.1      rlang_1.3.0        cachem_1.1.0       xfun_0.63         
-#> [25] fs_2.1.0           sass_0.5.0         otel_0.3.0         memoise_2.0.1     
-#> [29] cli_3.6.6          pkgdown_2.2.1      withr_3.0.3        magrittr_2.0.5    
-#> [33] digest_0.6.39      fontawesome_0.5.3  askpass_1.2.1      lifecycle_1.0.5   
-#> [37] vctrs_0.7.4        downlit_0.4.5      evaluate_1.0.5     glue_1.8.1        
-#> [41] farver_2.1.2       whisker_0.4.1      codetools_0.2-20   ragg_1.6.0        
-#> [45] fansi_1.0.7        rmarkdown_2.32     purrr_1.2.2        tools_4.6.2       
-#> [49] pkgconfig_2.0.3    htmltools_0.5.9   
+#>  [1] tensorA_0.36.2.1     gtable_0.3.6         xfun_0.64           
+#>  [4] bslib_0.12.0         ggplot2_4.0.5        httr2_1.3.0         
+#>  [7] lattice_0.23-1       vctrs_0.7.4          tools_4.6.2         
+#> [10] pak_0.11.2           generics_0.1.4       curl_8.3.0          
+#> [13] parallel_4.6.2       tibble_3.3.1         fansi_1.0.7         
+#> [16] pkgconfig_2.0.3      brms_2.24.1          Matrix_1.7-6        
+#> [19] checkmate_2.3.4      RColorBrewer_1.1-3   S7_1.0.1            
+#> [22] desc_1.4.3           RcppParallel_6.2.2   distributional_0.9.0
+#> [25] lifecycle_1.0.5      compiler_4.6.2       farver_2.1.2        
+#> [28] stringr_1.6.0        textshaping_1.1.0    Brobdingnag_1.3-1   
+#> [31] fontawesome_0.5.3    codetools_0.2-20     htmltools_0.5.9     
+#> [34] sass_0.5.0           bayesplot_1.17.0     yaml_2.3.12         
+#> [37] pillar_1.11.1        pkgdown_2.2.1        jquerylib_0.1.4     
+#> [40] whisker_0.4.1        openssl_3.0.0        cachem_1.1.0        
+#> [43] bridgesampling_1.2-1 boot_1.3-32          abind_1.4-8         
+#> [46] nlme_3.1-171         posterior_1.8.1      tidyselect_1.2.1    
+#> [49] digest_0.6.39        mvtnorm_1.5-0        stringi_1.8.9       
+#> [52] dplyr_1.2.1          purrr_1.3.0          fastmap_1.2.0       
+#> [55] grid_4.6.2           cli_3.6.6            magrittr_2.0.5      
+#> [58] loo_2.10.1           withr_3.0.3          backports_1.5.1     
+#> [61] scales_1.4.0         rmarkdown_2.32       matrixStats_1.6.0   
+#> [64] otel_0.3.0           ragg_1.6.0           askpass_1.2.1       
+#> [67] memoise_2.0.1        coda_0.19-4.1        evaluate_1.0.5      
+#> [70] knitr_1.52           rstantools_2.7.1     rlang_1.3.0         
+#> [73] downlit_0.4.5        Rcpp_1.1.2           glue_1.8.1          
+#> [76] xml2_1.6.0           jsonlite_2.0.0       R6_2.6.1            
+#> [79] systemfonts_1.3.6    fs_2.1.0            
 
 unlink(dir, recursive = TRUE)
 ```
