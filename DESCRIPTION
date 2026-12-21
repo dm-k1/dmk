@@ -13,10 +13,16 @@ Config/roxygen2/version: 8.1.0
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Suggests: 
+    bridgesampling,
+    bridgestan,
+    brms,
+    callr,
+    cmdstanr,
     dplyr,
     ggplot2,
     jsonlite,
     patchwork,
+    posterior,
     psych,
     spelling,
     testthat (>= 3.0.0),
@@ -30,7 +36,10 @@ Imports:
     parallel,
     rlang,
     stats,
+    tools,
     utils
 Depends: 
     R (>= 4.1.0)
+Additional_repositories: https://r-multiverse.r-universe.dev,
+    https://stan-dev.r-universe.dev
 Language: en-US

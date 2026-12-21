@@ -1,6 +1,12 @@
 APA
 apa
 apaquarto
+bridgesampling
+BridgeStan
+bridgestan
+brms
+brms's
+callr
 centred
 CMD
 Codecov
@@ -13,6 +19,7 @@ flextable
 ggplot
 grey
 Ito
+jsonlite
 Jupyter
 labelled
 Licence
@@ -23,6 +30,7 @@ Phipson
 Psychometrika
 README
 Revelle
+rstan
 RStudio
 RStudio's
 Smyth
