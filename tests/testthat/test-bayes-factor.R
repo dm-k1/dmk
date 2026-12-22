@@ -136,6 +136,28 @@ test_that("add_marginal_likelihood() works for a multilevel model", {
   expect_error(add_marginal_likelihood(not_kept), "save_pars\\(all = TRUE\\)")
 })
 
+test_that("bridge_sampler() takes a bridgestan_density()", {
+  skip_if_not_installed("brms")
+  expect_error(bridgestan_density(y ~ x1), "must be a model from")
+  skip_without_stan()
+  fit <- sample_model(y ~ 1)
+  density <- bridgestan_density(fit)
+  bridge <- bridgesampling::bridge_sampler(density, seed = 1)
+  added <- add_marginal_likelihood(fit, seed = 1)$criteria$marglik
+  expect_identical(bridge$logml, added$logml)
+
+  # the settings of bridge sampling get through
+  repeated <- bridgesampling::bridge_sampler(
+    density,
+    seed = 1,
+    repetitions = 2,
+    method = "warp3"
+  )
+  expect_length(repeated$logml, 2)
+  expect_equal(repeated$method, "warp3")
+  expect_equal(mean(repeated$logml), bridge$logml, tolerance = 0.001)
+})
+
 test_that("brms uses the marginal likelihood, until the fit is updated", {
   skip_without_stan()
   refit <- function(fit, ...) {

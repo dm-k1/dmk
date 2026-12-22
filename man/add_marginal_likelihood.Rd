@@ -65,6 +65,7 @@ brms::bayes_factor(fit_a, fit_b)
 }
 \seealso{
 Other Bayes factors:
-\code{\link[=bayes_factor_fits]{bayes_factor_fits()}}
+\code{\link[=bayes_factor_fits]{bayes_factor_fits()}},
+\code{\link[=bridgestan_density]{bridgestan_density()}}
 }
 \concept{Bayes factors}

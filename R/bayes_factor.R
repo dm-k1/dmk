@@ -91,3 +91,35 @@ NULL
 #' brms::bayes_factor(fit_a, fit_b)
 #' }
 NULL
+
+#' The density of a brms fit, from BridgeStan
+#'
+#' @description
+#' Bridge sampling needs two things from a model: its log density and its
+#' draws. This gives both for a brms fit, as an object that
+#' `bridgesampling::bridge_sampler()` takes. [add_marginal_likelihood()] uses
+#' it; call it yourself to choose more of the settings of bridge sampling,
+#' such as `repetitions`.
+#'
+#' See [add_marginal_likelihood()] for what to install, how many draws to take
+#' and the file it builds.
+#'
+#' @inheritParams add_marginal_likelihood
+#' @return An object for `bridgesampling::bridge_sampler()`. That runs in an R
+#'   process of its own, and takes a `seed` next to its usual arguments.
+#' @family Bayes factors
+#' @name bridgestan_density
+#' @usage
+#' bridgestan_density(
+#'   fit,
+#'   dir = getOption("dmk.bridgestan_dir", tools::R_user_dir("dmk", "cache"))
+#' )
+#' @export
+#' @rawNamespace S3method(bridgesampling::bridge_sampler,dmk_bridgestan_density)
+#' @examples
+#' \dontrun{
+#' fit <- brms::brm(mpg ~ wt, data = mtcars, backend = "cmdstanr",
+#'                  iter = 11000, warmup = 1000)
+#' bridgesampling::bridge_sampler(bridgestan_density(fit), repetitions = 5)
+#' }
+NULL

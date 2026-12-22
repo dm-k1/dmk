@@ -1,7 +1,7 @@
 # ---
 # repo: dm-k1/dmk
 # file: standalone-bayes-factor.R
-# last-updated: 2026-12-19
+# last-updated: 2026-12-22
 # license: https://opensource.org/license/mit
 # imports: [bridgesampling, bridgestan, brms, callr, cli, jsonlite, posterior, rlang, tools, utils]
 # ---
@@ -36,13 +36,22 @@
 # number, brms uses it. add_marginal_likelihood() calculates it and puts it
 # there:
 #
-#   1. density_library()     the model's log density, built by BridgeStan from
-#                            the Stan code of the fit. Kept as a file, so the
-#                            same Stan code is built once, for every R process
-#   2. draws_by_stan_name()  the draws of the fit, under Stan's own names
-#   3. bridge_sample()       bridge sampling (bridgesampling) with those two
+#   1. bridgestan_density()  what bridge sampling needs from a fit:
+#      density_library()       the model's log density, built by BridgeStan
+#                              from the Stan code of the fit. Kept as a file,
+#                              so the same Stan code is built once, for every
+#                              R process
+#      draws_by_stan_name()    the draws of the fit, under Stan's own names
+#   2. bridge_sampler()      bridge sampling (bridgesampling) with those two
+#
+# In a package, bridge_sampler() finds the method for (1) only when NAMESPACE
+# has S3method(bridgesampling::bridge_sampler, dmk_bridgestan_density).
+# add_marginal_likelihood() works without it.
 #
 # ## Changelog
+#
+# 2026-12-22:
+# * New bridgestan_density(), split off from add_marginal_likelihood().
 #
 # 2026-12-19:
 # * First release: bayes_factor_fits() and add_marginal_likelihood().
@@ -74,12 +83,28 @@ add_marginal_likelihood <- function(
   dir = getOption("dmk.bridgestan_dir", tools::R_user_dir("dmk", "cache"))
 ) {
   method <- match.arg(method)
+  # called by name, so it also works where the method is not registered
+  fit$criteria$marglik <- bridge_sampler.dmk_bridgestan_density(
+    bridgestan_density(fit, dir),
+    method = method,
+    seed = seed
+  )
+  fit
+}
+
+# What bridge sampling needs from a fit: its log density and its draws. An
+# object of its own class, so bridgesampling::bridge_sampler() takes it like
+# it takes a fit from rstan or cmdstanr.
+bridgestan_density <- function(
+  fit,
+  dir = getOption("dmk.bridgestan_dir", tools::R_user_dir("dmk", "cache"))
+) {
   if (!inherits(fit, "brmsfit")) {
     cli::cli_abort("{.arg fit} must be a model from {.fn brms::brm}.")
   }
   rlang::check_installed(
     c("bridgesampling", "bridgestan", "callr", "jsonlite", "posterior"),
-    "to use `add_marginal_likelihood()`."
+    "to calculate a marginal likelihood with BridgeStan."
   )
   stan_code <- as.character(brms::stancode(fit))
   stan_data <- brms::standata(fit)
@@ -95,33 +120,46 @@ add_marginal_likelihood <- function(
       likelihood needs."
     )
   }
+  structure(
+    list(
+      library = density_library(stan_code, dir),
+      data = jsonlite::toJSON(
+        unclass(stan_data),
+        auto_unbox = TRUE,
+        digits = NA
+      ),
+      draws = draws_by_stan_name(fit)
+    ),
+    class = "dmk_bridgestan_density"
+  )
+}
 
+# `...` goes to bridgesampling: method, repetitions, cores, maxiter, ...
+bridge_sampler.dmk_bridgestan_density <- function(
+  samples,
+  ...,
+  seed = sample.int(.Machine$integer.max, 1),
+  silent = TRUE
+) {
   data_file <- tempfile(fileext = ".json")
   on.exit(unlink(data_file))
-  jsonlite::write_json(
-    unclass(stan_data),
-    data_file,
-    auto_unbox = TRUE,
-    digits = NA
-  )
-
+  writeLines(samples$data, data_file)
   # in an R process of its own: BridgeStan can crash in one where brms has
   # loaded rstan
   result <- callr::r(
     bridge_sample,
     list(
-      library = density_library(stan_code, dir),
+      library = samples$library,
       data_file = data_file,
-      draws = draws_by_stan_name(fit),
-      method = method,
-      seed = seed
+      draws = samples$draws,
+      seed = seed,
+      settings = list(..., silent = silent)
     )
   )
   if (is.character(result)) {
     cli::cli_abort(result)
   }
-  fit$criteria$marglik <- result
-  fit
+  result
 }
 
 # The draws, with the names BridgeStan uses: z.1 for z[1]. brms gives some
@@ -146,7 +184,7 @@ draws_by_stan_name <- function(fit) {
 
 # The result of bridgesampling, or a text that says why there is none. Runs
 # in its own R process, so it can only use what it is given and `::`.
-bridge_sample <- function(library, data_file, draws, method, seed) {
+bridge_sample <- function(library, data_file, draws, seed, settings) {
   set.seed(seed)
   model <- bridgestan::StanModel$new(
     library,
@@ -181,7 +219,7 @@ bridge_sample <- function(library, data_file, draws, method, seed) {
   no_bound <- rep(Inf, ncol(unconstrained))
   names(no_bound) <- colnames(unconstrained)
 
-  bridgesampling::bridge_sampler(
+  arguments <- list(
     unconstrained,
     data = model,
     # nolint next: object_name_linter. bridgesampling passes s.row by name.
@@ -192,10 +230,9 @@ bridge_sample <- function(library, data_file, draws, method, seed) {
       )
     },
     lb = -no_bound,
-    ub = no_bound,
-    method = method,
-    silent = TRUE
+    ub = no_bound
   )
+  do.call(bridgesampling::bridge_sampler, c(arguments, settings))
 }
 
 # BridgeStan's library for this Stan code, built the first time it is needed.

@@ -6,6 +6,10 @@
   does the part for one fit, to reuse it over several comparisons. The log
   density comes from BridgeStan and is built once per Stan code, also when
   several R processes start at the same time.
+* New `bridgestan_density()`: the part of `add_marginal_likelihood()` that
+  takes the density and the draws from a fit, as an object for
+  `bridgesampling::bridge_sampler()`. Use it to set more of bridge sampling,
+  such as `repetitions`.
 * `cached()` hashes environments, R6 and reference class objects by their
   content instead of their address: a changed field now reruns the step, and
   a new R session no longer reruns it. The key holds the R version as

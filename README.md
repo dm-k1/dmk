@@ -57,7 +57,7 @@ headers:
 | Copy with | Gives you | Licence |
 |----|----|----|
 | `usethis::use_standalone("dm-k1/dmk", "apa")` | `apa_number()`, `apa_p()`, `apa_ci()`, `apa_df()`, `apa_test()` | MIT |
-| `usethis::use_standalone("dm-k1/dmk", "bayes-factor")` | `bayes_factor_fits()`, `add_marginal_likelihood()` | MIT |
+| `usethis::use_standalone("dm-k1/dmk", "bayes-factor")` | `bayes_factor_fits()`, `add_marginal_likelihood()`, `bridgestan_density()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "cache")` | `cached()`, `cached_info()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "parallel-analysis")` | `parallel_analysis()`, `scree_data()` | GPL (\>= 2) |
 | `usethis::use_standalone("dm-k1/dmk", "permutation")` | `permute_groups()`, `perm_p()` | MIT |

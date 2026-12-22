@@ -39,6 +39,7 @@ bayes_factor_fits(fit_a, fit_b)
 }
 \seealso{
 Other Bayes factors:
-\code{\link[=add_marginal_likelihood]{add_marginal_likelihood()}}
+\code{\link[=add_marginal_likelihood]{add_marginal_likelihood()}},
+\code{\link[=bridgestan_density]{bridgestan_density()}}
 }
 \concept{Bayes factors}
