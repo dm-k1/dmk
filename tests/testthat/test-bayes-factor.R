@@ -44,15 +44,15 @@ sample_model <- function(formula, ...) {
 # The estimate agrees with a reference within its Monte Carlo error: 5 times
 # bridgesampling's approximate error, and at least 0.02 on the log scale
 expect_marginal_likelihood <- function(fit, reference) {
-  bridge <- add_marginal_likelihood(fit, seed = 1)$criteria$marglik
+  bridge <- bridgesampling::bridge_sampler(bridgestan_density(fit), seed = 1)
   error <- bridgesampling::error_measures(bridge)$cv
   expect_lt(abs(bridge$logml - reference), max(5 * error, 0.02))
 }
 
-test_that("add_marginal_likelihood() refuses fits that have none", {
+test_that("bridgestan_density() refuses fits that have none", {
   skip_if_not_installed("brms")
-  expect_error(bayes_factor_fits(y ~ x1, y ~ x2), "must be a model from")
-  expect_error(add_marginal_likelihood(y ~ x1), "must be a model from")
+  expect_error(bayes_factor_fits(y ~ x1, y ~ x2), "must come from")
+  expect_error(bridgestan_density(y ~ x1), "must be a model from")
   skip_without_stan()
   # empty = TRUE: everything but the compiled model and the draws
   prior_only <- brms::brm(
@@ -61,17 +61,17 @@ test_that("add_marginal_likelihood() refuses fits that have none", {
     sample_prior = "only",
     empty = TRUE
   )
-  expect_error(add_marginal_likelihood(prior_only), "has not seen the data")
+  expect_error(bridgestan_density(prior_only), "has not seen the data")
   not_normalized <- brms::brm(
     y ~ 1,
     example_data,
     normalize = FALSE,
     empty = TRUE
   )
-  expect_error(add_marginal_likelihood(not_normalized), "normalize = FALSE")
+  expect_error(bridgestan_density(not_normalized), "normalize = FALSE")
 })
 
-test_that("add_marginal_likelihood() matches a closed form", {
+test_that("bridgestan_density() matches a closed form", {
   skip_without_stan()
   # a flat intercept and 1/sigma, without predictors
   fit <- sample_model(
@@ -92,7 +92,7 @@ test_that("add_marginal_likelihood() matches a closed form", {
   expect_marginal_likelihood(fit, closed_form)
 })
 
-test_that("add_marginal_likelihood() matches numerical integration", {
+test_that("bridgestan_density() matches numerical integration", {
   skip_without_stan()
   # one parameter, so integrate() gives the marginal likelihood
   fit <- sample_model(
@@ -114,7 +114,7 @@ test_that("add_marginal_likelihood() matches numerical integration", {
   expect_marginal_likelihood(fit, log(integral))
 })
 
-test_that("add_marginal_likelihood() works for a multilevel model", {
+test_that("bridgestan_density() works for a multilevel model", {
   skip_without_stan()
   # the groups and the intercept integrate out by hand when the standard
   # deviations are fixed: y is then multivariate normal
@@ -133,68 +133,68 @@ test_that("add_marginal_likelihood() works for a multilevel model", {
   expect_marginal_likelihood(fit, log_density)
 
   not_kept <- suppressWarnings(sample_model(y ~ x1 + (1 | group)))
-  expect_error(add_marginal_likelihood(not_kept), "save_pars\\(all = TRUE\\)")
+  expect_error(bayes_factor_fits(not_kept, fit), "save_pars\\(all = TRUE\\)")
 })
 
-test_that("bridge_sampler() takes a bridgestan_density()", {
-  skip_if_not_installed("brms")
-  expect_error(bridgestan_density(y ~ x1), "must be a model from")
+test_that("bayes_factor_fits() works like brms, with a density to choose", {
   skip_without_stan()
-  fit <- sample_model(y ~ 1)
-  density <- bridgestan_density(fit)
-  bridge <- bridgesampling::bridge_sampler(density, seed = 1)
-  added <- add_marginal_likelihood(fit, seed = 1)$criteria$marglik
-  expect_identical(bridge$logml, added$logml)
-
-  # the settings of bridge sampling get through
-  repeated <- bridgesampling::bridge_sampler(
-    density,
-    seed = 1,
-    repetitions = 2,
-    method = "warp3"
-  )
-  expect_length(repeated$logml, 2)
-  expect_equal(repeated$method, "warp3")
-  expect_equal(mean(repeated$logml), bridge$logml, tolerance = 0.001)
-})
-
-test_that("brms uses the marginal likelihood, until the fit is updated", {
-  skip_without_stan()
-  refit <- function(fit, ...) {
-    update(fit, newdata = example_data, ..., seed = 1, refresh = 0, silent = 2)
-  }
   prior <- brms::set_prior("normal(0, 1)", class = "b")
   full <- sample_model(y ~ x1 + x2, prior = prior)
-  small <- add_marginal_likelihood(refit(full, formula. = y ~ x2))
-  full <- add_marginal_likelihood(full, seed = 1)
-  expect_identical(brms::bridge_sampler(full), full$criteria$marglik)
-  expect_identical(
-    brms::bayes_factor(full, small, log = TRUE)$bf,
-    full$criteria$marglik$logml - small$criteria$marglik$logml
+  small <- update(
+    full,
+    formula. = y ~ x2,
+    newdata = example_data,
+    seed = 1,
+    refresh = 0,
+    silent = 2
   )
-  expect_null(refit(full)$criteria$marglik)
+  bridge <- function(fit, ...) {
+    bridgesampling::bridge_sampler(bridgestan_density(fit), ...)
+  }
+  bridge_full <- bridge(full, seed = 1)
+  bridge_small <- bridge(small, seed = 1)
+  log_bf <- bridge_full$logml - bridge_small$logml
 
-  # bayes_factor_fits() gives the same in one call, and keeps what is there
-  full_without <- refit(full)
-  small_without <- refit(small)
-  one_call <- bayes_factor_fits(full_without, small_without, seed = 1)
-  full_with <- add_marginal_likelihood(full_without, seed = 1)
-  small_with <- add_marginal_likelihood(small_without, seed = 1)
-  expect_identical(one_call$bf, brms::bayes_factor(full_with, small_with)$bf)
-  expect_output(print(one_call), "full_without over small_without")
-  expect_identical(
-    bayes_factor_fits(full_with, small_with, log = TRUE, seed = 2)$bf,
-    full_with$criteria$marglik$logml - small_with$criteria$marglik$logml
+  result <- bayes_factor_fits(full, small, log = TRUE, seed = 1)
+  expect_equal(result$bf, log_bf)
+  expect_output(print(result), "full over small")
+
+  # NULL is brms itself, with rstan
+  with_rstan <- suppressMessages(
+    bayes_factor_fits(full, small, log = TRUE, density = NULL, silent = TRUE)
   )
+  expect_equal(with_rstan$bf, log_bf, tolerance = 0.05)
+
+  # any function that returns something bridge_sampler() takes. A stand-in
+  # shows it is used for both fits
+  asked <- 0
+  own <- function(fit) {
+    asked <<- asked + 1
+    bridgestan_density(fit)
+  }
+  own_result <- bayes_factor_fits(full, small, TRUE, density = own, seed = 1)
+  expect_equal(own_result$bf, log_bf)
+  expect_equal(asked, 2)
+
+  # the settings of bridge sampling get through
+  repeated <- bridge(full, seed = 1, repetitions = 2, method = "warp3")
+  expect_length(repeated$logml, 2)
+  expect_equal(repeated$method, "warp3")
+  expect_equal(mean(repeated$logml), bridge_full$logml, tolerance = 0.001)
+
+  # a fit that has its marginal likelihood keeps it
+  full$criteria$marglik <- bridge_full
+  small$criteria$marglik <- bridge_small
+  nothing <- function(fit) stop("not needed")
+  kept <- bayes_factor_fits(full, small, log = TRUE, density = nothing)
+  expect_equal(kept$bf, log_bf)
 
   # a seed, or set.seed() beforehand, makes it reproducible
-  again <- add_marginal_likelihood(full, seed = 1)
-  expect_identical(again$criteria$marglik, full$criteria$marglik)
+  expect_identical(bridge(full, seed = 1)$logml, bridge_full$logml)
   set.seed(7)
-  first <- add_marginal_likelihood(full)$criteria$marglik$logml
+  first <- bridge(full)$logml
   set.seed(7)
-  second <- add_marginal_likelihood(full)$criteria$marglik$logml
-  expect_identical(first, second)
+  expect_identical(bridge(full)$logml, first)
 })
 
 test_that("processes that start together build a file once", {

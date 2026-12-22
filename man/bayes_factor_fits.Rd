@@ -3,29 +3,45 @@
 \name{bayes_factor_fits}
 \alias{bayes_factor_fits}
 \title{Bayes factor for two brms fits}
+\source{
+Adapted from \code{bayes_factor()} and \code{bridge_sampler()} in
+\href{https://CRAN.R-project.org/package=brms}{brms} by Paul-Christian Buerkner
+(GPL-2).
+}
 \usage{
-bayes_factor_fits(fit_a, fit_b, log = FALSE, ...)
+bayes_factor_fits(x1, x2, log = FALSE, density = bridgestan_density, ...)
 }
 \arguments{
-\item{fit_a, fit_b}{Models from \code{brms::brm()} for the same outcome.}
+\item{x1, x2}{Models from \code{brms::brm()} for the same outcome.}
 
 \item{log}{Return the log Bayes factor?}
 
-\item{...}{\code{method}, \code{seed} or \code{dir} for \code{\link[=add_marginal_likelihood]{add_marginal_likelihood()}}. Only
-used for a fit that does not have its marginal likelihood yet.}
+\item{density}{A function that takes a fit and returns an object that
+\code{bridgesampling::bridge_sampler()} has a method for. \code{NULL} uses rstan, as
+brms does.}
+
+\item{...}{Settings for \code{bridgesampling::bridge_sampler()}, such as
+\code{method = "warp3"} (takes longer, helps when the posterior is skewed) or
+\code{repetitions}. With \code{\link[=bridgestan_density]{bridgestan_density()}} also \code{seed}.}
 }
 \value{
-The result of \code{brms::bayes_factor()}: \verb{$bf} is the Bayes factor for
-\code{fit_a} over \code{fit_b}.
+The result of \code{bridgesampling::bayes_factor()}: \verb{$bf} is the Bayes
+factor for \code{x1} over \code{x2}.
 }
 \description{
-Calculates the marginal likelihood of both fits with
-\code{\link[=add_marginal_likelihood]{add_marginal_likelihood()}} and divides them with \code{brms::bayes_factor()}.
-Nothing is compiled again with rstan. See \code{\link[=add_marginal_likelihood]{add_marginal_likelihood()}} for
-how many draws to take and what to install.
+\code{brms::bayes_factor()}, with one argument more: \code{density} chooses what gives
+bridge sampling the log density of the models. brms always uses rstan, which
+compiles the models again. Here the default is BridgeStan, with
+\code{\link[=bridgestan_density]{bridgestan_density()}}, which builds once per Stan code. See there for what
+to install.
 
-A fit that already has its marginal likelihood keeps it. To compare one fit
-with several others, add it to that fit first, so it is calculated once.
+It needs about ten times the draws of estimation, so fit with for example
+\verb{iter = 11000, warmup = 1000}. A model with group-level effects also
+needs \code{save_pars = brms::save_pars(all = TRUE)}.
+
+As in brms, a fit that already has its marginal likelihood (from
+\code{brms::add_criterion(fit, "marglik")}) keeps it, and \code{density} and \code{...} do
+nothing for that fit.
 }
 \examples{
 \dontrun{
@@ -35,11 +51,11 @@ fit_a <- brms::brm(mpg ~ wt + hp, data = mtcars, prior = prior,
 fit_b <- brms::brm(mpg ~ wt, data = mtcars, prior = prior,
                    backend = "cmdstanr", iter = 11000, warmup = 1000)
 bayes_factor_fits(fit_a, fit_b)
+bayes_factor_fits(fit_a, fit_b, repetitions = 5, method = "warp3")
 }
 }
 \seealso{
 Other Bayes factors:
-\code{\link[=add_marginal_likelihood]{add_marginal_likelihood()}},
 \code{\link[=bridgestan_density]{bridgestan_density()}}
 }
 \concept{Bayes factors}

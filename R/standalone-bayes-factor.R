@@ -2,11 +2,16 @@
 # repo: dm-k1/dmk
 # file: standalone-bayes-factor.R
 # last-updated: 2026-12-22
-# license: https://opensource.org/license/mit
+# license: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 # imports: [bridgesampling, bridgestan, brms, callr, cli, jsonlite, posterior, rlang, tools, utils]
 # ---
 #
-# Copyright (c) 2026 D.M. Kloppenburg. MIT licence: keep this notice in copies.
+# bayes_factor_fits() and bridge_sampler_fit() are adapted from
+# bayes_factor.brmsfit() and bridge_sampler.brmsfit() in brms 2.23.0,
+# Copyright (c) Paul-Christian Buerkner. Changed 2026-12-22: the `density`
+# argument.
+# Changes and the rest of the file Copyright (c) 2026 D.M. Kloppenburg.
+# GPL-2, like brms: keep these notices in copies, and copies stay under GPL-2.
 #
 # Copy into a project with usethis::use_standalone("dm-k1/dmk", "bayes-factor"),
 # or download the file into a script folder and source() it. bridgestan is not
@@ -20,76 +25,69 @@
 #
 #   bayes_factor_fits(fit_a, fit_b)
 #
-# After update() it is the same one call, with the new fits.
-#
 # To compare one fit with several others, calculate its part once:
 #
-#   fit_a <- add_marginal_likelihood(fit_a)
-#   bayes_factor_fits(fit_a, fit_b)
-#   bayes_factor_fits(fit_a, fit_c)
+#   bridge_a <- bridgesampling::bridge_sampler(bridgestan_density(fit_a))
+#   bridge_b <- bridgesampling::bridge_sampler(bridgestan_density(fit_b))
+#   bridge_c <- bridgesampling::bridge_sampler(bridgestan_density(fit_c))
+#   bridgesampling::bayes_factor(bridge_a, bridge_b)
+#   bridgesampling::bayes_factor(bridge_a, bridge_c)
 #
 # The marginal likelihood is one number per model: how well it, prior
 # included, predicted the data. A Bayes factor is the ratio of two of them.
+# Bridge sampling calculates it from the draws and the log density of the
+# model. brms::bayes_factor() always gets the density from rstan, which
+# compiles the model again. bayes_factor_fits() works the same, but `density`
+# chooses where it comes from:
 #
-# brms::bayes_factor() can calculate that number itself, but goes through
-# rstan for it, which compiles the model again. If a fit already has the
-# number, brms uses it. add_marginal_likelihood() calculates it and puts it
-# there:
+#   bridgestan_density  (default) BridgeStan, built once per Stan code
+#   NULL                rstan, exactly as brms does it
+#   your own function   takes the fit and returns an object that has a
+#                       bridgesampling::bridge_sampler() method
 #
-#   1. bridgestan_density()  what bridge sampling needs from a fit:
-#      density_library()       the model's log density, built by BridgeStan
-#                              from the Stan code of the fit. Kept as a file,
-#                              so the same Stan code is built once, for every
-#                              R process
-#      draws_by_stan_name()    the draws of the fit, under Stan's own names
-#   2. bridge_sampler()      bridge sampling (bridgesampling) with those two
-#
-# In a package, bridge_sampler() finds the method for (1) only when NAMESPACE
-# has S3method(bridgesampling::bridge_sampler, dmk_bridgestan_density).
-# add_marginal_likelihood() works without it.
+# In a package, add this line to NAMESPACE if you call
+# bridgesampling::bridge_sampler(bridgestan_density(fit)) from outside it:
+# S3method(bridgesampling::bridge_sampler, dmk_bridgestan_density)
 #
 # ## Changelog
 #
 # 2026-12-22:
-# * New bridgestan_density(), split off from add_marginal_likelihood().
-#
-# 2026-12-19:
-# * First release: bayes_factor_fits() and add_marginal_likelihood().
+# * First release: bayes_factor_fits() and bridgestan_density().
 #
 # nocov start
 
-# The Bayes factor for fit_a over fit_b. `...` goes to
-# add_marginal_likelihood(), for the fits that do not have it yet.
-bayes_factor_fits <- function(fit_a, fit_b, log = FALSE, ...) {
-  labels <- c(
-    rlang::as_label(rlang::enexpr(fit_a)),
-    rlang::as_label(rlang::enexpr(fit_b))
-  )
-  complete <- function(fit) {
-    if (inherits(fit, "brmsfit") && !is.null(fit$criteria$marglik)) {
-      return(fit)
-    }
-    add_marginal_likelihood(fit, ...)
-  }
-  result <- brms::bayes_factor(complete(fit_a), complete(fit_b), log = log)
-  attr(result, "model_names") <- labels
-  result
+# The Bayes factor for x1 over x2. `...` goes to bridge sampling: method,
+# repetitions, seed, ...
+bayes_factor_fits <- function(
+  x1,
+  x2,
+  log = FALSE,
+  density = bridgestan_density,
+  ...
+) {
+  model_name_1 <- rlang::as_label(rlang::enexpr(x1))
+  model_name_2 <- rlang::as_label(rlang::enexpr(x2))
+  bridge1 <- bridge_sampler_fit(x1, density = density, ...)
+  bridge2 <- bridge_sampler_fit(x2, density = density, ...)
+  out <- bridgesampling::bayes_factor(bridge1, bridge2, log = log)
+  attr(out, "model_names") <- c(model_name_1, model_name_2)
+  out
 }
 
-add_marginal_likelihood <- function(
-  fit,
-  method = c("normal", "warp3"),
-  seed = sample.int(.Machine$integer.max, 1),
-  dir = getOption("dmk.bridgestan_dir", tools::R_user_dir("dmk", "cache"))
-) {
-  method <- match.arg(method)
-  # called by name, so it also works where the method is not registered
-  fit$criteria$marglik <- bridge_sampler.dmk_bridgestan_density(
-    bridgestan_density(fit, dir),
-    method = method,
-    seed = seed
-  )
-  fit
+# Bridge sampling for one brms fit, with the density of your choice
+bridge_sampler_fit <- function(samples, density = bridgestan_density, ...) {
+  if (!inherits(samples, "brmsfit")) {
+    cli::cli_abort("Both models must come from {.fn brms::brm}.")
+  }
+  # a fit that already has the result keeps it, as in brms
+  out <- samples$criteria$marglik
+  if (inherits(out, "bridge") && !is.na(out$logml)) {
+    return(out)
+  }
+  if (is.null(density)) {
+    return(brms::bridge_sampler(samples, ...))
+  }
+  bridgesampling::bridge_sampler(density(samples), ...)
 }
 
 # What bridge sampling needs from a fit: its log density and its draws. An

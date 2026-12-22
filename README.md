@@ -57,7 +57,7 @@ headers:
 | Copy with | Gives you | Licence |
 |----|----|----|
 | `usethis::use_standalone("dm-k1/dmk", "apa")` | `apa_number()`, `apa_p()`, `apa_ci()`, `apa_df()`, `apa_test()` | MIT |
-| `usethis::use_standalone("dm-k1/dmk", "bayes-factor")` | `bayes_factor_fits()`, `add_marginal_likelihood()`, `bridgestan_density()` | MIT |
+| `usethis::use_standalone("dm-k1/dmk", "bayes-factor")` | `bayes_factor_fits()`, `bridgestan_density()` | GPL-2 |
 | `usethis::use_standalone("dm-k1/dmk", "cache")` | `cached()`, `cached_info()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "parallel-analysis")` | `parallel_analysis()`, `scree_data()` | GPL (\>= 2) |
 | `usethis::use_standalone("dm-k1/dmk", "permutation")` | `permute_groups()`, `perm_p()` | MIT |
@@ -76,11 +76,13 @@ The files land in `R/`, and the packages they need go into
 
 ## Licence
 
-dmk as a whole is GPL (\>= 2), because `parallel_analysis()` is adapted
-from [psych](https://CRAN.R-project.org/package=psych), which is GPL.
-The other standalone files are MIT, as the table above and their headers
-say, so a project can copy those under MIT; a copy of
-`standalone-parallel-analysis.R` stays GPL.
+dmk as a whole is GPL-2, because `bayes_factor_fits()` is adapted from
+[brms](https://CRAN.R-project.org/package=brms), which is GPL-2, and
+`parallel_analysis()` from
+[psych](https://CRAN.R-project.org/package=psych), which is GPL (\>= 2).
+Copies of those two standalone files keep that licence. The other
+standalone files are MIT, as the table above and their headers say, so a
+project can copy those under MIT.
 
 ## How-tos
 

@@ -9,6 +9,12 @@ bridgestan_density(
   dir = getOption("dmk.bridgestan_dir", tools::R_user_dir("dmk", "cache"))
 )
 }
+\arguments{
+\item{fit}{A model from \code{brms::brm()}.}
+
+\item{dir}{Folder for the built files. Parallel workers share them when
+they share this folder.}
+}
 \value{
 An object for \code{bridgesampling::bridge_sampler()}. That runs in an R
 process of its own, and takes a \code{seed} next to its usual arguments.
@@ -16,23 +22,35 @@ process of its own, and takes a \code{seed} next to its usual arguments.
 \description{
 Bridge sampling needs two things from a model: its log density and its
 draws. This gives both for a brms fit, as an object that
-\code{bridgesampling::bridge_sampler()} takes. \code{\link[=add_marginal_likelihood]{add_marginal_likelihood()}} uses
-it; call it yourself to choose more of the settings of bridge sampling,
-such as \code{repetitions}.
+\code{bridgesampling::bridge_sampler()} takes. \code{\link[=bayes_factor_fits]{bayes_factor_fits()}} uses it; call
+it yourself to compare one fit with several others, so its part is
+calculated once.
 
-See \code{\link[=add_marginal_likelihood]{add_marginal_likelihood()}} for what to install, how many draws to take
-and the file it builds.
+The first time, it builds a file from the Stan code of the fit with
+BridgeStan (about 15 seconds). Every fit with the same Stan code uses that
+file, also in later R sessions and parallel workers. Default priors can put
+numbers from the outcome in the Stan code, so with those another dataset
+can need another file.
+
+Needs brms, bridgesampling, callr, jsonlite, posterior and bridgestan,
+which is not on CRAN: \code{install.packages("bridgestan", repos = "https://r-multiverse.r-universe.dev")}.
 }
 \examples{
 \dontrun{
-fit <- brms::brm(mpg ~ wt, data = mtcars, backend = "cmdstanr",
-                 iter = 11000, warmup = 1000)
-bridgesampling::bridge_sampler(bridgestan_density(fit), repetitions = 5)
+prior <- brms::set_prior("normal(0, 5)", class = "b")
+fit_a <- brms::brm(mpg ~ wt + hp, data = mtcars, prior = prior,
+                   backend = "cmdstanr", iter = 11000, warmup = 1000)
+fit_b <- brms::brm(mpg ~ wt, data = mtcars, prior = prior,
+                   backend = "cmdstanr", iter = 11000, warmup = 1000)
+
+bridge_a <- bridgesampling::bridge_sampler(bridgestan_density(fit_a))
+bridge_b <- bridgesampling::bridge_sampler(bridgestan_density(fit_b))
+bridgesampling::bayes_factor(bridge_a, bridge_b)
+bridgesampling::post_prob(bridge_a, bridge_b)
 }
 }
 \seealso{
 Other Bayes factors:
-\code{\link[=add_marginal_likelihood]{add_marginal_likelihood()}},
 \code{\link[=bayes_factor_fits]{bayes_factor_fits()}}
 }
 \concept{Bayes factors}
