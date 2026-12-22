@@ -22,7 +22,7 @@ process of its own, and takes a \code{seed} next to its usual arguments.
 \description{
 Bridge sampling needs two things from a model: its log density and its
 draws. This gives both for a brms fit, as an object that
-\code{bridgesampling::bridge_sampler()} takes. Give it to \code{\link[bridgesampling:bayes_factor]{bayes_factor()}}
+\code{bridgesampling::bridge_sampler()} takes. Give it to \code{\link[=bayes_factor]{bayes_factor()}}
 as \code{density}, or call it yourself to compare one fit with several others, so
 its part is calculated once.
 
