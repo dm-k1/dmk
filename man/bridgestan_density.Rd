@@ -22,9 +22,9 @@ process of its own, and takes a \code{seed} next to its usual arguments.
 \description{
 Bridge sampling needs two things from a model: its log density and its
 draws. This gives both for a brms fit, as an object that
-\code{bridgesampling::bridge_sampler()} takes. \code{\link[=bayes_factor_fits]{bayes_factor_fits()}} uses it; call
-it yourself to compare one fit with several others, so its part is
-calculated once.
+\code{bridgesampling::bridge_sampler()} takes. Give it to \code{\link[bridgesampling:bayes_factor]{bayes_factor()}}
+as \code{density}, or call it yourself to compare one fit with several others, so
+its part is calculated once.
 
 The first time, it builds a file from the Stan code of the fit with
 BridgeStan (about 15 seconds). Every fit with the same Stan code uses that
@@ -45,12 +45,12 @@ fit_b <- brms::brm(mpg ~ wt, data = mtcars, prior = prior,
 
 bridge_a <- bridgesampling::bridge_sampler(bridgestan_density(fit_a))
 bridge_b <- bridgesampling::bridge_sampler(bridgestan_density(fit_b))
-bridgesampling::bayes_factor(bridge_a, bridge_b)
+bayes_factor(bridge_a, bridge_b)
 bridgesampling::post_prob(bridge_a, bridge_b)
 }
 }
 \seealso{
 Other Bayes factors:
-\code{\link[=bayes_factor_fits]{bayes_factor_fits()}}
+\code{\link[=bayes_factor]{bayes_factor()}}
 }
 \concept{Bayes factors}

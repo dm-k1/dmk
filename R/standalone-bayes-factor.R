@@ -6,16 +6,16 @@
 # imports: [bridgesampling, bridgestan, brms, callr, cli, jsonlite, posterior, rlang, tools, utils]
 # ---
 #
-# bayes_factor_fits() and bridge_sampler_fit() are adapted from
-# bayes_factor.brmsfit() and bridge_sampler.brmsfit() in brms 2.23.0,
-# Copyright (c) Paul-Christian Buerkner. Changed 2026-12-22: the `density`
-# argument.
+# bayes_factor() and bridge_sampler_fit() are bayes_factor.brmsfit() and
+# bridge_sampler.brmsfit() from brms 2.23.0, Copyright (c) Paul-Christian
+# Buerkner. Changed 2026-12-22: the `density` argument, and bayes_factor()
+# passes on anything that is not a brms fit.
 # Changes and the rest of the file Copyright (c) 2026 D.M. Kloppenburg.
 # GPL-2, like brms: keep these notices in copies, and copies stay under GPL-2.
 #
 # Copy into a project with usethis::use_standalone("dm-k1/dmk", "bayes-factor"),
-# or download the file into a script folder and source() it. bridgestan is not
-# on CRAN:
+# or download the file into a script folder and source() it. Only
+# bridgestan_density() needs bridgestan, which is not on CRAN:
 # install.packages("bridgestan", repos = "https://r-multiverse.r-universe.dev")
 #
 # How to use it, with two models from brms::brm():
@@ -23,25 +23,29 @@
 #   fit_a <- brm(y ~ x1 + x2, data, iter = 11000, warmup = 1000)
 #   fit_b <- brm(y ~ x1,      data, iter = 11000, warmup = 1000)
 #
-#   bayes_factor_fits(fit_a, fit_b)
+#   bayes_factor(fit_a, fit_b)                                # as brms
+#   bayes_factor(fit_a, fit_b, density = bridgestan_density)  # faster
+#
+# It takes the place of brms::bayes_factor(), so load brms first. The brms one
+# does not know `density` and ignores it without a warning.
 #
 # To compare one fit with several others, calculate its part once:
 #
 #   bridge_a <- bridgesampling::bridge_sampler(bridgestan_density(fit_a))
 #   bridge_b <- bridgesampling::bridge_sampler(bridgestan_density(fit_b))
 #   bridge_c <- bridgesampling::bridge_sampler(bridgestan_density(fit_c))
-#   bridgesampling::bayes_factor(bridge_a, bridge_b)
-#   bridgesampling::bayes_factor(bridge_a, bridge_c)
+#   bayes_factor(bridge_a, bridge_b)
+#   bayes_factor(bridge_a, bridge_c)
 #
 # The marginal likelihood is one number per model: how well it, prior
 # included, predicted the data. A Bayes factor is the ratio of two of them.
 # Bridge sampling calculates it from the draws and the log density of the
 # model. brms::bayes_factor() always gets the density from rstan, which
-# compiles the model again. bayes_factor_fits() works the same, but `density`
-# chooses where it comes from:
+# compiles a model from cmdstanr again. Here `density` chooses where it comes
+# from:
 #
-#   bridgestan_density  (default) BridgeStan, built once per Stan code
-#   NULL                rstan, exactly as brms does it
+#   NULL                (default) rstan, exactly as brms does it
+#   bridgestan_density  BridgeStan, built once per Stan code
 #   your own function   takes the fit and returns an object that has a
 #                       bridgesampling::bridge_sampler() method
 #
@@ -52,42 +56,69 @@
 # ## Changelog
 #
 # 2026-12-22:
-# * First release: bayes_factor_fits() and bridgestan_density().
+# * First release: bayes_factor() with a `density` argument, and
+#   bridgestan_density().
 #
 # nocov start
 
-# The Bayes factor for x1 over x2. `...` goes to bridge sampling: method,
-# repetitions, seed, ...
-bayes_factor_fits <- function(
-  x1,
-  x2,
-  log = FALSE,
-  density = bridgestan_density,
-  ...
-) {
-  model_name_1 <- rlang::as_label(rlang::enexpr(x1))
-  model_name_2 <- rlang::as_label(rlang::enexpr(x2))
-  bridge1 <- bridge_sampler_fit(x1, density = density, ...)
-  bridge2 <- bridge_sampler_fit(x2, density = density, ...)
-  out <- bridgesampling::bayes_factor(bridge1, bridge2, log = log)
+# bayes_factor.brmsfit() of brms, with `density`. brms:::name is a function
+# that brms does not export, so a new brms version can change it.
+bayes_factor <- function(x1, x2, log = FALSE, density = NULL, ...) {
+  model_name_1 <- brms:::deparse0(substitute(x1))
+  model_name_2 <- brms:::deparse0(substitute(x2))
+  if (inherits(x1, "brmsfit")) {
+    brms:::match_response(list(x1, x2))
+    bridge1 <- bridge_sampler_fit(x1, density = density, ...)
+    bridge2 <- bridge_sampler_fit(x2, density = density, ...)
+    out <- bridgesampling::bayes_factor(bridge1, bridge2, log = log)
+  } else {
+    # results of bridge sampling, and whatever else bridgesampling takes
+    out <- bridgesampling::bayes_factor(x1, x2, log = log, ...)
+  }
   attr(out, "model_names") <- c(model_name_1, model_name_2)
   out
 }
 
-# Bridge sampling for one brms fit, with the density of your choice
-bridge_sampler_fit <- function(samples, density = bridgestan_density, ...) {
-  if (!inherits(samples, "brmsfit")) {
-    cli::cli_abort("Both models must come from {.fn brms::brm}.")
-  }
-  # a fit that already has the result keeps it, as in brms
-  out <- samples$criteria$marglik
+# bridge_sampler.brmsfit() of brms, with `density`
+bridge_sampler_fit <- function(
+  samples,
+  recompile = FALSE,
+  density = NULL,
+  ...
+) {
+  out <- brms:::get_criterion(samples, "marglik")
   if (inherits(out, "bridge") && !is.na(out$logml)) {
+    # return precomputed criterion
     return(out)
   }
-  if (is.null(density)) {
-    return(brms::bridge_sampler(samples, ...))
+  samples <- brms::restructure(samples)
+  if (samples$version$brms <= "1.8.0") {
+    brms:::stop2(
+      "Models fitted with brms 1.8.0 or lower are not ",
+      "usable in method 'bridge_sampler'."
+    )
   }
-  bridgesampling::bridge_sampler(density(samples), ...)
+  if (!brms:::is_normalized(samples$model)) {
+    brms:::stop2(
+      "The Stan model has to be normalized to be ",
+      "usable in method 'bridge_sampler'."
+    )
+  }
+  if (!is.null(density)) {
+    return(bridgesampling::bridge_sampler(density(samples), ...))
+  }
+  # otherwise bridge_sampler may fail in a new R session or on another machine
+  samples <- brms:::update_misc_env(samples, recompile = recompile)
+  out <- try(bridgesampling::bridge_sampler(samples$fit, ...))
+  if (brms:::is_try_error(out)) {
+    brms:::stop2(
+      "Bridgesampling failed. Perhaps you did not set ",
+      "'save_pars = save_pars(all = TRUE)' when fitting your model? ",
+      "If you are running bridge sampling on another machine than the one ",
+      "used to fit the model, you may need to set recompile = TRUE."
+    )
+  }
+  out
 }
 
 # What bridge sampling needs from a fit: its log density and its draws. An

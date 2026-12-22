@@ -104,7 +104,7 @@ Version: 0.0.1
 
 ## Licence
 
-dmk as a whole is GPL-2, because `bayes_factor_fits()` is adapted from
+dmk as a whole is GPL-2, because `bayes_factor()` is adapted from
 [brms](https://CRAN.R-project.org/package=brms), which is GPL-2, and
 `parallel_analysis()` from [psych](https://CRAN.R-project.org/package=psych),
 which is GPL (>= 2). Copies of those two standalone files keep that licence.

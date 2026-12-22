@@ -51,7 +51,6 @@ expect_marginal_likelihood <- function(fit, reference) {
 
 test_that("bridgestan_density() refuses fits that have none", {
   skip_if_not_installed("brms")
-  expect_error(bayes_factor_fits(y ~ x1, y ~ x2), "must come from")
   expect_error(bridgestan_density(y ~ x1), "must be a model from")
   skip_without_stan()
   # empty = TRUE: everything but the compiled model and the draws
@@ -133,10 +132,13 @@ test_that("bridgestan_density() works for a multilevel model", {
   expect_marginal_likelihood(fit, log_density)
 
   not_kept <- suppressWarnings(sample_model(y ~ x1 + (1 | group)))
-  expect_error(bayes_factor_fits(not_kept, fit), "save_pars\\(all = TRUE\\)")
+  expect_error(
+    bayes_factor(not_kept, fit, density = bridgestan_density),
+    "save_pars\\(all = TRUE\\)"
+  )
 })
 
-test_that("bayes_factor_fits() works like brms, with a density to choose", {
+test_that("bayes_factor() works like brms, with a density to choose", {
   skip_without_stan()
   prior <- brms::set_prior("normal(0, 1)", class = "b")
   full <- sample_model(y ~ x1 + x2, prior = prior)
@@ -155,13 +157,19 @@ test_that("bayes_factor_fits() works like brms, with a density to choose", {
   bridge_small <- bridge(small, seed = 1)
   log_bf <- bridge_full$logml - bridge_small$logml
 
-  result <- bayes_factor_fits(full, small, log = TRUE, seed = 1)
+  result <- bayes_factor(
+    full,
+    small,
+    log = TRUE,
+    density = bridgestan_density,
+    seed = 1
+  )
   expect_equal(result$bf, log_bf)
   expect_output(print(result), "full over small")
 
-  # NULL is brms itself, with rstan
+  # the default is brms itself, with rstan
   with_rstan <- suppressMessages(
-    bayes_factor_fits(full, small, log = TRUE, density = NULL, silent = TRUE)
+    bayes_factor(full, small, log = TRUE, silent = TRUE)
   )
   expect_equal(with_rstan$bf, log_bf, tolerance = 0.05)
 
@@ -172,7 +180,7 @@ test_that("bayes_factor_fits() works like brms, with a density to choose", {
     asked <<- asked + 1
     bridgestan_density(fit)
   }
-  own_result <- bayes_factor_fits(full, small, TRUE, density = own, seed = 1)
+  own_result <- bayes_factor(full, small, TRUE, density = own, seed = 1)
   expect_equal(own_result$bf, log_bf)
   expect_equal(asked, 2)
 
@@ -182,11 +190,16 @@ test_that("bayes_factor_fits() works like brms, with a density to choose", {
   expect_equal(repeated$method, "warp3")
   expect_equal(mean(repeated$logml), bridge_full$logml, tolerance = 0.001)
 
+  # results of bridge sampling go in too
+  from_bridges <- bayes_factor(bridge_full, bridge_small, log = TRUE)
+  expect_equal(from_bridges$bf, log_bf)
+  expect_output(print(from_bridges), "bridge_full over bridge_small")
+
   # a fit that has its marginal likelihood keeps it
   full$criteria$marglik <- bridge_full
   small$criteria$marglik <- bridge_small
   nothing <- function(fit) stop("not needed")
-  kept <- bayes_factor_fits(full, small, log = TRUE, density = nothing)
+  kept <- bayes_factor(full, small, log = TRUE, density = nothing)
   expect_equal(kept$bf, log_bf)
 
   # a seed, or set.seed() beforehand, makes it reproducible
@@ -195,6 +208,42 @@ test_that("bayes_factor_fits() works like brms, with a density to choose", {
   first <- bridge(full)$logml
   set.seed(7)
   expect_identical(bridge(full)$logml, first)
+})
+
+# From brms 2.23.0 (GPL-2), tests/local/tests.models-1.R, "bridgesampling
+# methods work correctly". Changed: runs for both densities, and post_prob()
+# takes the results of bridge sampling
+test_that("bayes_factor() passes the test of brms", {
+  skip_without_stan()
+  fit_epilepsy <- function(formula) {
+    suppressWarnings(brms::brm(
+      formula,
+      data = brms::epilepsy,
+      family = brms::negbinomial(),
+      prior = brms::set_prior("normal(0, 1)", class = "b"),
+      save_pars = brms::save_pars(all = TRUE),
+      seed = 1,
+      refresh = 0,
+      backend = "rstan"
+    ))
+  }
+  # with and without the treatment effect
+  fit1 <- fit_epilepsy(count ~ zAge + zBase + Trt)
+  fit2 <- fit_epilepsy(count ~ zAge + zBase)
+
+  for (density in list(NULL, bridgestan_density)) {
+    expect_gt(bayes_factor(fit2, fit1, density = density, silent = TRUE)$bf, 1)
+    bridge1 <- bridge_sampler_fit(fit1, density = density, silent = TRUE)
+    bridge2 <- bridge_sampler_fit(fit2, density = density, silent = TRUE)
+    pp1 <- bridgesampling::post_prob(bridge2, bridge1)
+    expect_gt(pp1[1], pp1[2])
+    pp2 <- bridgesampling::post_prob(
+      bridge2,
+      bridge1,
+      prior_prob = c(0.8, 0.2)
+    )
+    expect_gt(pp2[1], pp1[1])
+  }
 })
 
 test_that("processes that start together build a file once", {

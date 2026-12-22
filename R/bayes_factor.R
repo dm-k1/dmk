@@ -5,10 +5,13 @@
 #'
 #' @description
 #' `brms::bayes_factor()`, with one argument more: `density` chooses what gives
-#' bridge sampling the log density of the models. brms always uses rstan, which
-#' compiles the models again. Here the default is BridgeStan, with
-#' [bridgestan_density()], which builds once per Stan code. See there for what
-#' to install.
+#' bridge sampling the log density of the models. The default is rstan, as in
+#' brms, which compiles models from cmdstanr again. [bridgestan_density()]
+#' avoids that: it builds once per Stan code.
+#'
+#' It has the same name on purpose, so attach dmk after brms. The brms one does
+#' not know `density` and ignores it without a warning. `dmk::bayes_factor()`
+#' always works. Results of `bridgesampling::bridge_sampler()` can go in too.
 #'
 #' It needs about ten times the draws of estimation, so fit with for example
 #' `iter = 11000, warmup = 1000`. A model with group-level effects also
@@ -18,23 +21,25 @@
 #' `brms::add_criterion(fit, "marglik")`) keeps it, and `density` and `...` do
 #' nothing for that fit.
 #'
-#' @param x1,x2 Models from `brms::brm()` for the same outcome.
+#' @param x1,x2 Models from `brms::brm()` for the same outcome, or two results
+#'   of `bridgesampling::bridge_sampler()`.
 #' @param log Return the log Bayes factor?
 #' @param density A function that takes a fit and returns an object that
-#'   `bridgesampling::bridge_sampler()` has a method for. `NULL` uses rstan, as
-#'   brms does.
+#'   `bridgesampling::bridge_sampler()` has a method for, such as
+#'   [bridgestan_density()]. `NULL`, the default, uses rstan, as brms does.
 #' @param ... Settings for `bridgesampling::bridge_sampler()`, such as
 #'   `method = "warp3"` (takes longer, helps when the posterior is skewed) or
-#'   `repetitions`. With [bridgestan_density()] also `seed`.
+#'   `repetitions`. With [bridgestan_density()] also `seed`, with rstan also
+#'   `recompile`, as in brms.
 #' @return The result of `bridgesampling::bayes_factor()`: `$bf` is the Bayes
 #'   factor for `x1` over `x2`.
 #' @source Adapted from `bayes_factor()` and `bridge_sampler()` in
 #'   [brms](https://CRAN.R-project.org/package=brms) by Paul-Christian Buerkner
 #'   (GPL-2).
 #' @family Bayes factors
-#' @name bayes_factor_fits
+#' @name bayes_factor
 #' @usage
-#' bayes_factor_fits(x1, x2, log = FALSE, density = bridgestan_density, ...)
+#' bayes_factor(x1, x2, log = FALSE, density = NULL, ...)
 #' @export
 #' @examples
 #' \dontrun{
@@ -43,8 +48,13 @@
 #'                    backend = "cmdstanr", iter = 11000, warmup = 1000)
 #' fit_b <- brms::brm(mpg ~ wt, data = mtcars, prior = prior,
 #'                    backend = "cmdstanr", iter = 11000, warmup = 1000)
-#' bayes_factor_fits(fit_a, fit_b)
-#' bayes_factor_fits(fit_a, fit_b, repetitions = 5, method = "warp3")
+#'
+#' # with rstan, as brms::bayes_factor()
+#' bayes_factor(fit_a, fit_b)
+#' bayes_factor(fit_a, fit_b, repetitions = 5, method = "warp3")
+#'
+#' # without compiling the models again
+#' bayes_factor(fit_a, fit_b, density = bridgestan_density)
 #' }
 NULL
 
@@ -53,9 +63,9 @@ NULL
 #' @description
 #' Bridge sampling needs two things from a model: its log density and its
 #' draws. This gives both for a brms fit, as an object that
-#' `bridgesampling::bridge_sampler()` takes. [bayes_factor_fits()] uses it; call
-#' it yourself to compare one fit with several others, so its part is
-#' calculated once.
+#' `bridgesampling::bridge_sampler()` takes. Give it to [bayes_factor()]
+#' as `density`, or call it yourself to compare one fit with several others, so
+#' its part is calculated once.
 #'
 #' The first time, it builds a file from the Stan code of the fit with
 #' BridgeStan (about 15 seconds). Every fit with the same Stan code uses that
@@ -91,7 +101,7 @@ NULL
 #'
 #' bridge_a <- bridgesampling::bridge_sampler(bridgestan_density(fit_a))
 #' bridge_b <- bridgesampling::bridge_sampler(bridgestan_density(fit_b))
-#' bridgesampling::bayes_factor(bridge_a, bridge_b)
+#' bayes_factor(bridge_a, bridge_b)
 #' bridgesampling::post_prob(bridge_a, bridge_b)
 #' }
 NULL

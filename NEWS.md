@@ -1,13 +1,15 @@
 # dmk (development version)
 
-* New `bayes_factor_fits()`, also as a standalone file,
+* New `bayes_factor()`, also as a standalone file,
   `standalone-bayes-factor.R`: `brms::bayes_factor()` with a `density` argument
-  that chooses what calculates the density of the models. brms always compiles
-  them again with rstan; the default here is the new `bridgestan_density()`,
-  which builds once per Stan code with BridgeStan, also when several R
-  processes start at the same time.
+  that chooses what calculates the density of the models. The default is rstan,
+  as in brms, which compiles models from cmdstanr again. It masks the brms
+  function, so attach dmk after brms.
+* New `bridgestan_density()`, for that argument: it calculates the density with
+  BridgeStan, which builds once per Stan code, also when several R processes
+  start at the same time.
 * dmk is now licensed GPL-2 instead of GPL (>= 2), because
-  `bayes_factor_fits()` is adapted from brms (GPL-2).
+  `bayes_factor()` is adapted from brms (GPL-2).
 * `cached()` hashes environments, R6 and reference class objects by their
   content instead of their address: a changed field now reruns the step, and
   a new R session no longer reruns it. The key holds the R version as

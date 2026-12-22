@@ -57,7 +57,7 @@ headers:
 | Copy with | Gives you | Licence |
 |----|----|----|
 | `usethis::use_standalone("dm-k1/dmk", "apa")` | `apa_number()`, `apa_p()`, `apa_ci()`, `apa_df()`, `apa_test()` | MIT |
-| `usethis::use_standalone("dm-k1/dmk", "bayes-factor")` | `bayes_factor_fits()`, `bridgestan_density()` | GPL-2 |
+| `usethis::use_standalone("dm-k1/dmk", "bayes-factor")` | `bayes_factor()`, `bridgestan_density()` | GPL-2 |
 | `usethis::use_standalone("dm-k1/dmk", "cache")` | `cached()`, `cached_info()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "parallel-analysis")` | `parallel_analysis()`, `scree_data()` | GPL (\>= 2) |
 | `usethis::use_standalone("dm-k1/dmk", "permutation")` | `permute_groups()`, `perm_p()` | MIT |
@@ -76,7 +76,7 @@ The files land in `R/`, and the packages they need go into
 
 ## Licence
 
-dmk as a whole is GPL-2, because `bayes_factor_fits()` is adapted from
+dmk as a whole is GPL-2, because `bayes_factor()` is adapted from
 [brms](https://CRAN.R-project.org/package=brms), which is GPL-2, and
 `parallel_analysis()` from
 [psych](https://CRAN.R-project.org/package=psych), which is GPL (\>= 2).
