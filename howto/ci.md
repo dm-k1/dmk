@@ -422,6 +422,27 @@ be required itself. Let `ci-ok` wait for it instead:
 Give `ci-ok` a `timeout-minutes` longer than that workflow takes, and
 `GH_TOKEN: ${{ github.token }}` with `actions: read`.
 
+### Wait for the result without asking over and over
+
+Asking GitHub every few seconds whether CI is done uses up the hourly call
+limit. `gh event listen` keeps one connection open instead, and GitHub sends an
+event when a CI run completes. [wait-for-ci.sh](wait-for-ci.sh) sleeps on that
+and prints which checks passed or failed:
+
+```bash
+~/github/packages/dmk/howto/wait-for-ci.sh https://github.com/dm-k1/dmk/pull/6
+```
+
+The exit code is 0 when all passed, 1 when a check failed and 2 when CI was not
+finished after 60 minutes (a second argument, such as `90m`, changes that). On
+a run of 13 minutes it read the checks 3 times.
+
+- Needs `jq` and a `gh` that has `gh event` (it is in 2.107.0). It is a preview,
+  so it can change, and an account needs access to it.
+- It works for pull requests, not for a push to `main`.
+- An event is lost when the connection drops at that moment. The longest wait
+  is there for that: the checks are read one last time when it ends.
+
 ## Not this
 
 - Finding changed comments with `grep '^#'` on the diff: a line that starts
@@ -432,3 +453,5 @@ Give `ci-ok` a `timeout-minutes` longer than that workflow takes, and
   not start never reports, which has the same problem.
 - Running the full check locally before every push: the pull request's CI is
   the check.
+- `gh pr checks --watch`, `gh run watch` or a loop with a short `sleep` to wait
+  for a pull request: they ask again every few seconds. Use `wait-for-ci.sh`.
