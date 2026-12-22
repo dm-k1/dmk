@@ -210,6 +210,35 @@ test_that("bayes_factor() works like brms, with a density to choose", {
   expect_identical(bridge(full)$logml, first)
 })
 
+test_that("bayes_factor() stops where brms does", {
+  skip_without_stan()
+  # empty = TRUE: everything but the compiled model and the draws
+  fit <- brms::brm(y ~ 1, example_data, empty = TRUE)
+
+  not_normalized <- brms::brm(
+    y ~ 1,
+    example_data,
+    normalize = FALSE,
+    empty = TRUE
+  )
+  expect_error(bayes_factor(not_normalized, fit), "has to be normalized")
+
+  old <- fit
+  old$version$brms <- package_version("1.8.0")
+  local_mocked_bindings(restructure = function(x, ...) x, .package = "brms")
+  expect_error(bayes_factor(old, fit), "1.8.0 or lower")
+
+  # without draws, bridge sampling itself fails
+  local_mocked_bindings(
+    update_misc_env = function(x, ...) x,
+    .package = "brms"
+  )
+  expect_error(
+    suppressWarnings(capture.output(bayes_factor(fit, fit), type = "message")),
+    "Bridgesampling failed"
+  )
+})
+
 # From brms 2.23.0 (GPL-2), tests/local/tests.models-1.R, "bridgesampling
 # methods work correctly". Changed: runs for both densities, and post_prob()
 # takes the results of bridge sampling
