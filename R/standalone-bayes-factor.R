@@ -61,8 +61,13 @@
 #
 # nocov start
 
-# bayes_factor.brmsfit() of brms, with `density`. brms:::name is a function
-# that brms does not export, so a new brms version can change it.
+# Part 1: from brms, with the `density` argument -------------------------------
+#
+# The code of brms. What is new is marked with "new:". brms:::name is a
+# function that brms does not export, so a new brms version can change it.
+
+# bayes_factor.brmsfit() of brms
+# new: the argument `density`, passed on to bridge_sampler_fit()
 bayes_factor <- function(x1, x2, log = FALSE, density = NULL, ...) {
   model_name_1 <- brms:::deparse0(substitute(x1))
   model_name_2 <- brms:::deparse0(substitute(x2))
@@ -72,14 +77,15 @@ bayes_factor <- function(x1, x2, log = FALSE, density = NULL, ...) {
     bridge2 <- bridge_sampler_fit(x2, density = density, ...)
     out <- bridgesampling::bayes_factor(bridge1, bridge2, log = log)
   } else {
-    # results of bridge sampling, and whatever else bridgesampling takes
+    # new: results of bridge sampling, and whatever else bridgesampling takes
     out <- bridgesampling::bayes_factor(x1, x2, log = log, ...)
   }
   attr(out, "model_names") <- c(model_name_1, model_name_2)
   out
 }
 
-# bridge_sampler.brmsfit() of brms, with `density`
+# bridge_sampler.brmsfit() of brms
+# new: the argument `density`
 bridge_sampler_fit <- function(
   samples,
   recompile = FALSE,
@@ -104,6 +110,7 @@ bridge_sampler_fit <- function(
       "usable in method 'bridge_sampler'."
     )
   }
+  # new: use the density that was asked for, instead of rstan
   if (!is.null(density)) {
     return(bridgesampling::bridge_sampler(density(samples), ...))
   }
@@ -120,6 +127,10 @@ bridge_sampler_fit <- function(
   }
   out
 }
+
+# Part 2: a density from BridgeStan --------------------------------------------
+#
+# Not from brms. One function to give to `density`, and what it needs.
 
 # What bridge sampling needs from a fit: its log density and its draws. An
 # object of its own class, so bridgesampling::bridge_sampler() takes it like
