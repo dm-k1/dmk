@@ -6,7 +6,7 @@ Authors@R:
     person("D.M.", "Kloppenburg", , "dm.kloppenburg@outlook.com", role = c("aut", "cre"))
 Description: A personal collection of small, reusable helper functions,
     grouped by topic, with optional dependencies checked at call time.
-License: GPL (>= 2)
+License: GPL-2
 URL: https://github.com/dm-k1/dmk, https://dm-k1.github.io/dmk/
 BugReports: https://github.com/dm-k1/dmk/issues
 Config/roxygen2/version: 8.1.0

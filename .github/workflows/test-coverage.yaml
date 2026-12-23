@@ -26,7 +26,9 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::covr, any::xml2
+          # rstan needs BH and RcppEigen to compile a model, and they do not
+          # come along with its binary
+          extra-packages: any::covr, any::xml2, any::BH, any::RcppEigen
           needs: coverage
 
       # The Bayes factor tests sample with CmdStan, and are skipped without it

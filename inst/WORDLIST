@@ -6,9 +6,11 @@ BridgeStan
 bridgestan
 brms
 brms's
+Buerkner
 callr
 centred
 CMD
+cmdstanr
 Codecov
 codetools
 colour
@@ -23,6 +25,7 @@ jsonlite
 Jupyter
 labelled
 Licence
+licence
 Lifecycle
 MCSE
 Okabe
