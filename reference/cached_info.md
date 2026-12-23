@@ -51,7 +51,7 @@ cached("mean_x", mean(x), dir = dir)
 #> [1] 5.5
 info <- cached_info("mean_x", dir = dir)
 info$computed
-#> [1] "2026-12-21 20:00:08 UTC"
+#> [1] "2026-12-23 03:32:48 UTC"
 info$parts
 #> [1] "the code"            "settings"            "random number state"
 #> [4] "package base"        "x"                   "extra"              
@@ -101,7 +101,7 @@ info$session
 #> [55] grid_4.6.2           cli_3.6.6            magrittr_2.0.5      
 #> [58] loo_2.10.1           withr_3.0.3          backports_1.5.1     
 #> [61] scales_1.4.0         rmarkdown_2.32       matrixStats_1.6.0   
-#> [64] otel_0.3.0           ragg_1.6.0           askpass_1.2.1       
+#> [64] otel_0.3.0           askpass_1.2.1        ragg_1.6.0          
 #> [67] memoise_2.0.1        coda_0.19-4.1        evaluate_1.0.5      
 #> [70] knitr_1.52           rstantools_2.7.1     rlang_1.3.0         
 #> [73] downlit_0.4.5        Rcpp_1.1.2           glue_1.8.1          

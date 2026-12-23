@@ -35,7 +35,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="dmk-development-version">dmk (development version)<a class="anchor" aria-label="anchor" href="#dmk-development-version"></a></h2>
-<ul><li>New <code><a href="../reference/bayes_factor_fits.html">bayes_factor_fits()</a></code>, also as a standalone file, <code>standalone-bayes-factor.R</code>: the Bayes factor for two brms fits in one call, without compiling the models again with rstan. <code><a href="../reference/add_marginal_likelihood.html">add_marginal_likelihood()</a></code> does the part for one fit, to reuse it over several comparisons. The log density comes from BridgeStan and is built once per Stan code, also when several R processes start at the same time.</li>
+<ul><li>New <code><a href="../reference/bayes_factor.html">bayes_factor()</a></code>, also as a standalone file, <code>standalone-bayes-factor.R</code>: <code><a href="https://rdrr.io/pkg/bridgesampling/man/bf.html" class="external-link">brms::bayes_factor()</a></code> with a <code>density</code> argument that chooses what calculates the density of the models. The default is rstan, as in brms, which compiles models from cmdstanr again. It masks the brms function, so attach dmk after brms.</li>
+<li>New <code><a href="../reference/bridgestan_density.html">bridgestan_density()</a></code>, for that argument: it calculates the density with BridgeStan, which builds once per Stan code, also when several R processes start at the same time.</li>
+<li>dmk is now licensed GPL-2 instead of GPL (&gt;= 2), because <code><a href="../reference/bayes_factor.html">bayes_factor()</a></code> is adapted from brms (GPL-2).</li>
 <li>
 <code><a href="../reference/cached.html">cached()</a></code> hashes environments, R6 and reference class objects by their content instead of their address: a changed field now reruns the step, and a new R session no longer reruns it. The key holds the R version as major.minor, so a patch update of R keeps the cache. Both change the key once, so existing caches rerun one time.</li>
 <li>

@@ -3,14 +3,21 @@
 ## dmk (development version)
 
 - New
-  [`bayes_factor_fits()`](https://dm-k1.github.io/dmk/reference/bayes_factor_fits.md),
-  also as a standalone file, `standalone-bayes-factor.R`: the Bayes
-  factor for two brms fits in one call, without compiling the models
-  again with rstan.
-  [`add_marginal_likelihood()`](https://dm-k1.github.io/dmk/reference/add_marginal_likelihood.md)
-  does the part for one fit, to reuse it over several comparisons. The
-  log density comes from BridgeStan and is built once per Stan code,
-  also when several R processes start at the same time.
+  [`bayes_factor()`](https://dm-k1.github.io/dmk/reference/bayes_factor.md),
+  also as a standalone file, `standalone-bayes-factor.R`:
+  [`brms::bayes_factor()`](https://rdrr.io/pkg/bridgesampling/man/bf.html)
+  with a `density` argument that chooses what calculates the density of
+  the models. The default is rstan, as in brms, which compiles models
+  from cmdstanr again. It masks the brms function, so attach dmk after
+  brms.
+- New
+  [`bridgestan_density()`](https://dm-k1.github.io/dmk/reference/bridgestan_density.md),
+  for that argument: it calculates the density with BridgeStan, which
+  builds once per Stan code, also when several R processes start at the
+  same time.
+- dmk is now licensed GPL-2 instead of GPL (\>= 2), because
+  [`bayes_factor()`](https://dm-k1.github.io/dmk/reference/bayes_factor.md)
+  is adapted from brms (GPL-2).
 - [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md) hashes
   environments, R6 and reference class objects by their content instead
   of their address: a changed field now reruns the step, and a new R

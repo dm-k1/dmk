@@ -16,10 +16,10 @@
 
 ## Bayes factors
 
-- [`add_marginal_likelihood()`](https://dm-k1.github.io/dmk/reference/add_marginal_likelihood.md)
-  : Add the marginal likelihood to a brms fit
-- [`bayes_factor_fits()`](https://dm-k1.github.io/dmk/reference/bayes_factor_fits.md)
+- [`bayes_factor()`](https://dm-k1.github.io/dmk/reference/bayes_factor.md)
   : Bayes factor for two brms fits
+- [`bridgestan_density()`](https://dm-k1.github.io/dmk/reference/bridgestan_density.md)
+  : The density of a brms fit, from BridgeStan
 
 ## Power analysis
 
