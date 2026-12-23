@@ -14,7 +14,7 @@ on one of these topics, so nothing has to be looked up or explained again.
 | [simulation.md](simulation.md) | Simulation studies: seeds, Monte Carlo error |
 | [power.md](power.md) | Power analysis: analytic, simulated, mediation, finding n |
 | [plotting.md](plotting.md) | ggplot2 setup, theme, colours, saving figures, paper figures, panels, notebook style and plot layers |
-| [jupyter.md](jupyter.md) | Analyses as Jupyter notebooks with R: setup, first cells, `dmk::cached()`, linting notebooks, outputs and participant data |
+| [jupyter.md](jupyter.md) | Analyses as Jupyter notebooks with R: setup, first cells, `cached::cached()`, linting notebooks, outputs and participant data |
 | [quarto.md](quarto.md) | APA papers with Quarto and apaquarto; `dmk::use_apa_paper()` |
 | [tables.md](tables.md) | APA tables (apa7, flextable) and numbers in text |
 | [ci.md](ci.md) | GitHub Actions: only the checks a change needs, the `ci-ok` job, protecting `main`, testing only the parts of a pipeline that changed, waiting for the result without polling |

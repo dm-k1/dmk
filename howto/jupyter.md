@@ -64,13 +64,22 @@ Version: 0.0.1
 Then copy the dmk code the notebooks need:
 
 ```r
-usethis::use_standalone("dm-k1/dmk", "cache")
 usethis::use_standalone("dm-k1/dmk", "plot-layers")   # brings standalone-theme.R
 usethis::use_standalone("dm-k1/dmk", "parallel-analysis")
 ```
 
 Rerun the same line to update a copy to dmk's newest version. It overwrites
 the file, so a fix belongs in dmk, not in the copy.
+
+`cached()`, for the slow steps, is not a copied file but a package of its own,
+[cached](https://github.com/dm-k1/cached), from R-universe:
+
+```r
+install.packages(
+  "cached",
+  repos = c("https://dm-k1.r-universe.dev", "https://cloud.r-project.org")
+)
+```
 
 ### .gitignore
 
@@ -94,11 +103,15 @@ the settings that change results, then the plot style.
 ```r
 # Packages used by this notebook and the files in R/ (versions in renv.lock).
 # Installs any that are missing; renv::restore() installs the recorded ones.
-packages <- c("ggplot2", "patchwork", "psych", "rlang", "codetools")
+packages <- c("cached", "ggplot2", "patchwork", "psych", "rlang")
 installed <- vapply(packages, requireNamespace, logical(1), quietly = TRUE)
 if (any(!installed)) {
-  install.packages(packages[!installed], repos = "https://cloud.r-project.org")
+  install.packages(
+    packages[!installed],
+    repos = c("https://dm-k1.r-universe.dev", "https://cloud.r-project.org")
+  )
 }
+library(cached)
 ```
 
 ```r
@@ -113,7 +126,7 @@ RNGkind("L'Ecuyer-CMRG")
 options(mc.cores = 7)
 
 # Cached results of this notebook (holds row-level data: keep it private)
-options(dmk.cache_dir = "cache/02_efa")
+options(cached.dir = "cache/02_efa")
 ```
 
 ```r
@@ -159,7 +172,7 @@ In a notebook this does more than save time:
 
 Rules:
 
-- One `dmk.cache_dir` per notebook (`cache/<notebook>`), and a unique `name`
+- One `cached.dir` per notebook (`cache/<notebook>`), and a unique `name`
   per step within it.
 - Plots are not cached: cache the numbers, draw the plot in the next cell.
   Changing a plot then never reruns the analysis.
