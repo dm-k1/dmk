@@ -4,23 +4,42 @@
 #' Bayes factor for two brms fits
 #'
 #' @description
-#' Calculates the marginal likelihood of both fits with
-#' [add_marginal_likelihood()] and divides them with `brms::bayes_factor()`.
-#' Nothing is compiled again with rstan. See [add_marginal_likelihood()] for
-#' how many draws to take and what to install.
+#' `brms::bayes_factor()`, with one argument more: `density` chooses what gives
+#' bridge sampling the log density of the models. The default is rstan, as in
+#' brms, which compiles models from cmdstanr again. [bridgestan_density()]
+#' avoids that: it builds once per Stan code.
 #'
-#' A fit that already has its marginal likelihood keeps it. To compare one fit
-#' with several others, add it to that fit first, so it is calculated once.
+#' It has the same name on purpose, so attach dmk after brms. The brms one does
+#' not know `density` and ignores it without a warning. `dmk::bayes_factor()`
+#' always works. Results of `bridgesampling::bridge_sampler()` can go in too.
 #'
-#' @param fit_a,fit_b Models from `brms::brm()` for the same outcome.
+#' It needs about ten times the draws of estimation, so fit with for example
+#' `iter = 11000, warmup = 1000`. A model with group-level effects also
+#' needs `save_pars = brms::save_pars(all = TRUE)`.
+#'
+#' As in brms, a fit that already has its marginal likelihood (from
+#' `brms::add_criterion(fit, "marglik")`) keeps it, and `density` and `...` do
+#' nothing for that fit.
+#'
+#' @param x1,x2 Models from `brms::brm()` for the same outcome, or two results
+#'   of `bridgesampling::bridge_sampler()`.
 #' @param log Return the log Bayes factor?
-#' @param ... `method`, `seed` or `dir` for [add_marginal_likelihood()]. Only
-#'   used for a fit that does not have its marginal likelihood yet.
-#' @return The result of `brms::bayes_factor()`: `$bf` is the Bayes factor for
-#'   `fit_a` over `fit_b`.
+#' @param density A function that takes a fit and returns an object that
+#'   `bridgesampling::bridge_sampler()` has a method for, such as
+#'   [bridgestan_density()]. `NULL`, the default, uses rstan, as brms does.
+#' @param ... Settings for `bridgesampling::bridge_sampler()`, such as
+#'   `method = "warp3"` (takes longer, helps when the posterior is skewed) or
+#'   `repetitions`. With [bridgestan_density()] also `seed`, with rstan also
+#'   `recompile`, as in brms.
+#' @return The result of `bridgesampling::bayes_factor()`: `$bf` is the Bayes
+#'   factor for `x1` over `x2`.
+#' @source Adapted from `bayes_factor()` and `bridge_sampler()` in
+#'   [brms](https://CRAN.R-project.org/package=brms) by Paul-Christian Buerkner
+#'   (GPL-2).
 #' @family Bayes factors
-#' @name bayes_factor_fits
-#' @usage bayes_factor_fits(fit_a, fit_b, log = FALSE, ...)
+#' @name bayes_factor
+#' @usage
+#' bayes_factor(x1, x2, log = FALSE, density = NULL, ...)
 #' @export
 #' @examples
 #' \dontrun{
@@ -29,21 +48,24 @@
 #'                    backend = "cmdstanr", iter = 11000, warmup = 1000)
 #' fit_b <- brms::brm(mpg ~ wt, data = mtcars, prior = prior,
 #'                    backend = "cmdstanr", iter = 11000, warmup = 1000)
-#' bayes_factor_fits(fit_a, fit_b)
+#'
+#' # with rstan, as brms::bayes_factor()
+#' bayes_factor(fit_a, fit_b)
+#' bayes_factor(fit_a, fit_b, repetitions = 5, method = "warp3")
+#'
+#' # without compiling the models again
+#' bayes_factor(fit_a, fit_b, density = bridgestan_density)
 #' }
 NULL
 
-#' Add the marginal likelihood to a brms fit
+#' The density of a brms fit, from BridgeStan
 #'
 #' @description
-#' A Bayes factor compares the marginal likelihoods of two models. Add it to
-#' both fits, and `brms::bayes_factor()` and `brms::post_prob()` use it,
-#' instead of compiling the models again with rstan. [bayes_factor_fits()] does
-#' all of this in one call.
-#'
-#' It needs about ten times the draws of estimation, so fit with for example
-#' `iter = 11000, warmup = 1000`. A model with group-level effects also
-#' needs `save_pars = brms::save_pars(all = TRUE)`.
+#' Bridge sampling needs two things from a model: its log density and its
+#' draws. This gives both for a brms fit, as an object that
+#' `bridgesampling::bridge_sampler()` takes. Give it to [bayes_factor()]
+#' as `density`, or call it yourself to compare one fit with several others, so
+#' its part is calculated once.
 #'
 #' The first time, it builds a file from the Stan code of the fit with
 #' BridgeStan (about 15 seconds). Every fit with the same Stan code uses that
@@ -51,33 +73,24 @@ NULL
 #' numbers from the outcome in the Stan code, so with those another dataset
 #' can need another file.
 #'
-#' [stats::update()] makes a new fit without the marginal likelihood, so add
-#' it again after that.
-#'
 #' Needs brms, bridgesampling, callr, jsonlite, posterior and bridgestan,
 #' which is not on CRAN: `install.packages("bridgestan", repos =
 #' "https://r-multiverse.r-universe.dev")`.
 #'
 #' @param fit A model from `brms::brm()`.
-#' @param method `"normal"` or `"warp3"`, the method of
-#'   `bridgesampling::bridge_sampler()`. `"warp3"` takes longer and helps
-#'   when the posterior is skewed.
-#' @param seed Seed for bridge sampling. The draws have brms's own seed.
 #' @param dir Folder for the built files. Parallel workers share them when
 #'   they share this folder.
-#' @return The fit, with the result of `bridgesampling::bridge_sampler()` in
-#'   `fit$criteria$marglik`. `bridgesampling::error_measures()` gives its
-#'   error.
+#' @return An object for `bridgesampling::bridge_sampler()`. That runs in an R
+#'   process of its own, and takes a `seed` next to its usual arguments.
 #' @family Bayes factors
-#' @name add_marginal_likelihood
+#' @name bridgestan_density
 #' @usage
-#' add_marginal_likelihood(
+#' bridgestan_density(
 #'   fit,
-#'   method = c("normal", "warp3"),
-#'   seed = sample.int(.Machine$integer.max, 1),
 #'   dir = getOption("dmk.bridgestan_dir", tools::R_user_dir("dmk", "cache"))
 #' )
 #' @export
+#' @rawNamespace S3method(bridgesampling::bridge_sampler,dmk_bridgestan_density)
 #' @examples
 #' \dontrun{
 #' prior <- brms::set_prior("normal(0, 5)", class = "b")
@@ -86,8 +99,9 @@ NULL
 #' fit_b <- brms::brm(mpg ~ wt, data = mtcars, prior = prior,
 #'                    backend = "cmdstanr", iter = 11000, warmup = 1000)
 #'
-#' fit_a <- add_marginal_likelihood(fit_a)
-#' fit_b <- add_marginal_likelihood(fit_b)
-#' brms::bayes_factor(fit_a, fit_b)
+#' bridge_a <- bridgesampling::bridge_sampler(bridgestan_density(fit_a))
+#' bridge_b <- bridgesampling::bridge_sampler(bridgestan_density(fit_b))
+#' bayes_factor(bridge_a, bridge_b)
+#' bridgesampling::post_prob(bridge_a, bridge_b)
 #' }
 NULL
