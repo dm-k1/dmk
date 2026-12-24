@@ -8,13 +8,14 @@ reanalysis.
 ## Install
 
 JupyterLab is Python: install it in a virtual environment per project, so the
-versions are recorded with the project.
+versions are recorded with the project. More on environments, VS Code and Data
+Wrangler: [python.md](python.md).
 
 ```sh
-python3 -m venv .venv
+uv venv --python 3.12
+uv pip install jupyterlab
+uv pip freeze > requirements-frozen.txt   # the versions, for later
 source .venv/bin/activate
-pip install jupyterlab
-pip freeze > requirements-frozen.txt   # the versions, for later
 ```
 
 The R kernel, once per R version, from a shell where the venv is active (so
