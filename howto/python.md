@@ -70,6 +70,19 @@ Then run **Developer: Reload Window** and pick `.venv` as the kernel.
 - Pythons listed in the setting `jupyter.kernels.excludePythonEnvironments`
   are hidden from the kernel picker.
 
+### Try something without a project
+
+Python with any package, without a folder or an environment to look after:
+
+```sh
+uv run --no-project --python 3.12 --with pandas --with matplotlib python
+```
+
+This opens Python with those packages; put `script.py` after `python` to run a
+script instead. Nothing is added to the global Python. The first run downloads
+the packages, later runs use uv's cache. For work worth keeping, make a
+project with its own `.venv`, so the versions are recorded.
+
 ### After moving or renaming a project
 
 An environment holds absolute paths, so it breaks when its folder moves. Make
