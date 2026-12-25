@@ -18,7 +18,7 @@ on one of these topics, so nothing has to be looked up or explained again.
 | [python.md](python.md) | Python environments with uv: one `.venv` per project, VS Code and Data Wrangler, after moving a project |
 | [quarto.md](quarto.md) | APA papers with Quarto and apaquarto; `dmk::use_apa_paper()` |
 | [tables.md](tables.md) | APA tables (apa7, flextable) and numbers in text |
-| [ci.md](ci.md) | GitHub Actions: only the checks a change needs, the `ci-ok` job, protecting `main`, testing only the parts of a pipeline that changed, waiting for the result without polling |
+| [ci.md](ci.md) | GitHub Actions: only the checks a change needs, the `ci-ok` job, protecting `main`, a smoke test for simulations, testing only the parts of a pipeline that changed, waiting for the result without polling |
 | [git.md](git.md) | Git workflow (branches, pull requests, identity, no AI files) and commands |
 | [shell.md](shell.md) | Shell commands |
 | [r-oneliners.md](r-oneliners.md) | Small R one-liners |
