@@ -1,4 +1,4 @@
-# dmk (development version)
+# dmk 0.6.0
 
 * Breaking change: `cached()` and `cached_info()` are removed from dmk,
   together with `standalone-cache.R`. They now live in their own package,
