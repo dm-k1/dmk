@@ -209,13 +209,50 @@ does not wait for checks outside `ci-ok`, such as `codecov/patch`: look at
 those before turning it on. It needs the ruleset above: without a required check there is nothing
 to wait for, and the pull request merges at once.
 
-### For a pipeline: test only the parts that changed
+### For a simulation or pipeline: one small run of everything
 
-A package's tests take minutes, so the file filters above are enough. A
-pipeline whose test of every part takes an hour needs a finer choice: test
-only the parts that changed. flatcor-simulation-studies does this
-(`ci/smoke_selection.sh`); the template below is the same idea for any repo
-with one folder per part (`studies/<part>/`).
+The tests of a package do not show whether a long pipeline still works from
+start to end. A smoke test does: the real script, on a design so small that
+everything runs once with real fits. flatcor-simulation-studies has this as
+`ci/smoke_test.R` (new in December 2026, not yet run on GitHub):
+
+1. Copy the code to `cache/smoke/`, so the test never touches real results.
+2. Make the plans there small: the smallest rows that together have every
+   method, every kind of data and every item, with a few datasets each.
+3. Run the real script (`run.R`), then check three things: every study is
+   finished and makes its tables, a second run has nothing left to do, and one
+   dataset per study gives the same numbers again.
+
+Run it with several workers, as in a real run: clashes over shared files only
+show then. On a small runner, pretend to have more cores with
+`R_PARALLELLY_AVAILABLECORES_SYSTEM=16`.
+
+It is slow, so skip it when only text or comments differ from `main`. This
+needs `fetch-depth: 0` at the checkout, R, and `changed_code.R` in `ci/`:
+
+```yaml
+      - name: Does the smoke test need to run?
+        id: smoke
+        run: |
+          base=$(git merge-base origin/main HEAD)
+          files=$(git diff --name-only "$base" HEAD -- . \
+            ':!*.R' ':!*.md' ':!.lintr' ':!air.toml' ':!.vscode' ':!.gitignore')
+          code=$(Rscript ci/changed_code.R "$base")
+          code=$(printf '%s\n' "$code" | sed -n '/^code/p')
+          if [ -n "$files$code" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Smoke test
+        if: steps.smoke.outputs.run == 'true'
+        run: Rscript ci/smoke_test.R
+```
+
+Start here. The next section is only for when even the small run takes too long.
+
+### For a slow pipeline: test only the parts that changed
+
+When a small run of everything still takes an hour, test only the parts that
+changed. flatcor-simulation-studies did this until December 2026, and then
+went back to one small run, because that is much simpler. The template below is for a repo with one folder per
+part (`studies/<part>/`).
 
 Two things make it safe:
 
@@ -228,8 +265,8 @@ Two things make it safe:
   file outside the part folders (shared code, the lockfile, the CI itself).
   A new branch has no passed run yet, so its first run tests everything.
 
-A changed comment is not a changed part. In flatcor one comment in shared code
-set off the test of every study, so the script asks `changed_code.R` (copy it
+A changed comment is not a changed part. One comment in shared code would set
+off the test of every part, so the script asks `changed_code.R` (copy it
 to `ci/`) which `.R` files have changed code. Other files, such as `.sh`,
 still count by file.
 
@@ -319,10 +356,10 @@ To leave out a folder in a pattern with a wildcard, end it with `/*`:
 `':!project_*/docs/*'` leaves them out. A plain name such as `':!docs'` works
 as it is.
 
-Extensions flatcor uses, when needed:
+Extensions, when needed:
 
 - a part that other parts use: after the list, add the parts that depend on
-  a changed one (flatcor reads that from the pipeline in `ci/smoke_studies.R`);
+  a changed one;
 - several projects with parts each: print `project part part` per line.
 
 ### For separate workflows: one shared "what changed?" job
@@ -405,10 +442,9 @@ it still counts by file.
 
 ### `ci-ok` when a test runs in another workflow
 
-Sometimes another workflow does the test for some commits (in flatcor, the
-image build smoke-tests the commit when the environment changed, and the
-smoke job then stops). That workflow only runs for some changes, so it cannot
-be required itself. Let `ci-ok` wait for it instead:
+Sometimes another workflow does the test for some commits, such as an image
+build that also tests the new image. That workflow only runs for some changes,
+so it cannot be required itself. Let `ci-ok` wait for it instead:
 
 ```yaml
       - name: The image build of this commit passed, if there is one
@@ -421,6 +457,10 @@ be required itself. Let `ci-ok` wait for it instead:
 
 Give `ci-ok` a `timeout-minutes` longer than that workflow takes, and
 `GH_TOKEN: ${{ github.token }}` with `actions: read`.
+
+When the other workflow only builds the image, let the test job itself wait for
+it and then test in the new image: `ci/wait_for_image.sh` in
+flatcor-simulation-studies.
 
 ### Wait for the result without asking over and over
 
