@@ -38,7 +38,22 @@ replication of the whole study.
 ```r
 mcse_prop <- function(p, n_reps) sqrt(p * (1 - p) / n_reps)   # rejection rate, coverage
 mcse_mean <- function(x) stats::sd(x) / sqrt(length(x))       # bias, mean estimate
+
+mcse_sd <- function(x) {                                      # an SD, also when not normal
+  kurtosis <- mean((x - mean(x))^4) / mean((x - mean(x))^2)^2
+  stats::sd(x) * sqrt((kurtosis - 1) / (4 * length(x)))
+}
+mcse_ratio <- function(a, b) {                                # mean(a) / mean(b), same datasets
+  ratio <- mean(a) / mean(b)
+  stats::sd(a - ratio * b) / sqrt(length(a)) / mean(b)
+}
+mcse_median <- function(x, times = 1000) {                    # by bootstrap
+  stats::sd(replicate(times, stats::median(sample(x, replace = TRUE))))
+}
 ```
+
+Compare methods on the same datasets and report the ratio: most of the noise
+cancels out, so it needs far fewer datasets than each method on its own.
 
 Report the MCSE next to every simulated power, coverage or bias value. Reps
 needed for a target MCSE on a proportion: `n_reps = p * (1 - p) / mcse^2`
@@ -49,6 +64,53 @@ Cross-check once against a package:
 ```r
 rsimsum::simsum(results, estvarname = "est", se = "se", true = 0.3, by = "n")
 ```
+
+### How many datasets: a target for the MCSE
+
+Do not pick a round number. Say beforehand how precise each result must be,
+measure that, and add datasets until it is reached:
+
+1. Choose the smallest deviation that should show, such as 10% of the expected
+   value. The target is that number / 1.96.
+2. Run a first round, with enough datasets to trust the measured MCSE (50 or
+   more; more for medians).
+3. If the MCSE is above the target, calculate how many datasets would reach it.
+   Half the MCSE takes four times the datasets.
+
+```r
+target <- 0.10 * 0.3 / 1.96 # 10% of an expected 0.3
+needed <- 50
+estimates <- numeric()
+repeat {
+  todo <- setdiff(seq_len(needed), seq_along(estimates))
+  estimates <- c(estimates, vapply(todo, function(rep) {
+    withr::with_seed(seed_from(n = 200, effect = 0.3, rep = rep), one_rep())
+  }, 1))
+  mcse <- mcse_mean(estimates)
+  if (mcse <= target) break
+  needed <- ceiling(length(estimates) * (mcse / target)^2)
+}
+```
+
+- The rule looks only at the MCSE, never at the result itself. Stopping because
+  a result looks good is optional stopping.
+- When only the direction matters ("it increases"), a looser target will do: an
+  MCSE of 10% of the slope puts it ten MCSEs from 0.
+- For a proportion near a known value the number follows beforehand: coverage of
+  .95 with an MCSE of 1% takes 475 datasets.
+- Write down per study where each number comes from: derived, or estimated from
+  a pilot. Example: `project_1_validation/plan/README.md` in
+  flatcor-simulation-studies.
+
+### Any single dataset again
+
+With a seed per dataset (above), one dataset can be made and analysed again, to
+look into a strange result. For that:
+
+- Keep a final table with a row per result, with the design and the dataset's
+  number, and save the raw results (estimate, SD, interval, true value). Bias,
+  coverage and the like can then be calculated later without running again.
+- Test it: run one dataset again and compare it with the table.
 
 ### Sample size for a target power
 
@@ -64,6 +126,12 @@ Searches for the N that gives the target power instead of running a full grid.
 `SimDesign::runSimulation(design, replications, generate, analyse, summarise,
 parallel = TRUE, seed = ...)` handles the design grid, seeds per cell, errors,
 saving and resuming. Use it for anything bigger than one script.
+
+When the cells need very different numbers of datasets, or a run takes days, a
+table of tasks works better: a CSV with a row per task (its design, the target
+and the first number of datasets), an R file per study, and a scheduler that
+gives batches to workers until every row is precise enough. Example:
+`scheduler/` in flatcor-simulation-studies.
 
 ## Not this
 
