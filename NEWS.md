@@ -1,5 +1,11 @@
 # dmk (development version)
 
+* Breaking change: `cached()` and `cached_info()` are removed from dmk,
+  together with `standalone-cache.R`. They now live in their own package,
+  [cached](https://github.com/dm-k1/cached). Install it with
+  `install.packages("cached", repos = c("https://dm-k1.r-universe.dev", "https://cloud.r-project.org"))`
+  and use `cached::cached()`. The option `dmk.cache_dir` is now called
+  `cached.dir`. Results saved with dmk 0.5.0 or older are computed again once.
 * New `bayes_factor()`, also as a standalone file,
   `standalone-bayes-factor.R`: `brms::bayes_factor()` with a `density` argument
   that chooses what calculates the density of the models. The default is rstan,

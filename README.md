@@ -58,7 +58,6 @@ headers:
 |----|----|----|
 | `usethis::use_standalone("dm-k1/dmk", "apa")` | `apa_number()`, `apa_p()`, `apa_ci()`, `apa_df()`, `apa_test()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "bayes-factor")` | `bayes_factor()`, `bridgestan_density()` | GPL-2 |
-| `usethis::use_standalone("dm-k1/dmk", "cache")` | `cached()`, `cached_info()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "parallel-analysis")` | `parallel_analysis()`, `scree_data()` | GPL (\>= 2) |
 | `usethis::use_standalone("dm-k1/dmk", "permutation")` | `permute_groups()`, `perm_p()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "plot-layers")` | `ref_line()`, `highlight_line()`, `y_from_zero()`, `group_dividers()`, `divider_lines()`, `right_labels()`, `label_room()`, `scale_fill_cor()`, `scale_likert()`, `hist_layers()`, `density_layers()`, `heatmap_layers()`, `line_point_layers()`, `dumbbell_layers()`, `dodged_point_layers()`, `dodged_estimate_layers()`, `estimate_layers()`, `share_bar_layers()`, `cor_layers()`, `scree_layers()`, `scree_plot()`, `perm_layers()`, `posterior_difference_layers()`, `bayes_factor_layers()`, `wrap_panels()` | MIT |
