@@ -1,12 +1,5 @@
 # Package index
 
-## Caching
-
-- [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md) : Cache
-  the result of a slow step
-- [`cached_info()`](https://dm-k1.github.io/dmk/reference/cached_info.md)
-  : What a cache file was computed with
-
 ## Permutation tests
 
 - [`perm_p()`](https://dm-k1.github.io/dmk/reference/perm_p.md) :

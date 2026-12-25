@@ -2,6 +2,12 @@
 
 ## dmk (development version)
 
+- Breaking change: `cached()` and `cached_info()` are removed from dmk,
+  together with `standalone-cache.R`. They now live in their own
+  package, [cached](https://github.com/dm-k1/cached). Install it with
+  `install.packages("cached", repos = c("https://dm-k1.r-universe.dev", "https://cloud.r-project.org"))`
+  and use `cached::cached()`. The option `dmk.cache_dir` is now called
+  `cached.dir`. Results saved with dmk 0.4.0 are computed again once.
 - New
   [`bayes_factor()`](https://dm-k1.github.io/dmk/reference/bayes_factor.md),
   also as a standalone file, `standalone-bayes-factor.R`:
@@ -18,26 +24,6 @@
 - dmk is now licensed GPL-2 instead of GPL (\>= 2), because
   [`bayes_factor()`](https://dm-k1.github.io/dmk/reference/bayes_factor.md)
   is adapted from brms (GPL-2).
-- [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md) hashes
-  environments, R6 and reference class objects by their content instead
-  of their address: a changed field now reruns the step, and a new R
-  session no longer reruns it. The key holds the R version as
-  major.minor, so a patch update of R keeps the cache. Both change the
-  key once, so existing caches rerun one time.
-- [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md) now
-  notices changes it used to miss, which loaded the old value: S3
-  methods (functions named `generic.class`), S4 methods, functions named
-  by a string (as in `do.call("f")`), and the variables of two closures
-  with the same code. Packages installed from GitHub count by their
-  commit, and a cache file that cannot be saved gives a warning. The
-  help page says which options to pass in `extra`.
-- [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md) saves
-  [`sessionInfo()`](https://rdrr.io/r/utils/sessionInfo.html) with each
-  value, as a record (not part of the key). New
-  [`cached_info()`](https://dm-k1.github.io/dmk/reference/cached_info.md)
-  reads a cache file without running it: when the value was computed,
-  how long it took, the parts of its key and the session (R, platform,
-  BLAS, package versions).
 - New plot layers in the style of
   [`theme_dmk()`](https://dm-k1.github.io/dmk/reference/theme_dmk.md),
   also as a standalone file, `standalone-plot-layers.R`: elements
@@ -66,8 +52,8 @@
 - `set_theme_dmk(geoms = TRUE)` also sets geom defaults.
 - New “Notebook style” section in `howto/plotting.md`.
 - New how-to `howto/jupyter.md`: analyses as Jupyter notebooks with R,
-  with [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md),
-  linting notebooks, and outputs that hold participant data.
+  with the cached package, linting notebooks, and outputs that hold
+  participant data.
 - New power analysis by simulation:
   [`power_sim()`](https://dm-k1.github.io/dmk/reference/power_sim.md)
   estimates power and joint power with Monte Carlo standard errors, the
@@ -115,8 +101,7 @@
 
 ## dmk 0.3.0
 
-- The code of
-  [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md),
+- The code of `cached()`,
   [`permute_groups()`](https://dm-k1.github.io/dmk/reference/permute_groups.md),
   [`perm_p()`](https://dm-k1.github.io/dmk/reference/perm_p.md),
   [`theme_dmk()`](https://dm-k1.github.io/dmk/reference/theme_dmk.md),
@@ -129,10 +114,9 @@
 
 ## dmk 0.2.0
 
-- New [`cached()`](https://dm-k1.github.io/dmk/reference/cached.md)
-  stores the result of a slow computation on disk and reruns it only
-  when its code, the variables and functions it uses, their packages or
-  the random number state change.
+- New `cached()` stores the result of a slow computation on disk and
+  reruns it only when its code, the variables and functions it uses,
+  their packages or the random number state change.
 - New
   [`permute_groups()`](https://dm-k1.github.io/dmk/reference/permute_groups.md)
   and [`perm_p()`](https://dm-k1.github.io/dmk/reference/perm_p.md) for
