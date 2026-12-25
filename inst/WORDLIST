@@ -12,10 +12,8 @@ centred
 CMD
 cmdstanr
 Codecov
-codetools
 colour
 colours
-depcache
 dplyr
 flextable
 ggplot
@@ -42,5 +40,3 @@ tibble
 tos
 vermillion
 Welch
-xfun's
-xfun’s

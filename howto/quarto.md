@@ -80,7 +80,7 @@ too late and does nothing. `ragg_png` gives clean text rendering; `fig.retina:
 Leave `execute: cache: true` on and do not add `cache-rebuild: true`. The two
 cancel out: every render rebuilds the cache, so you pay for caching and never
 get it. To force one rebuild, render with `quarto render --cache-refresh`.
-For slow steps (models, simulations) also see `dmk::cached()` and its use in
+For slow steps (models, simulations) also see `cached::cached()` and its use in
 [jupyter.md](jupyter.md).
 
 ### One bibliography per project
