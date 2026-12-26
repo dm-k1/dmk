@@ -77,7 +77,7 @@ In `DESCRIPTION`:
 
 ## Write code
 
-- One file in `R/` per topic. A file that fills a gap in another package is
+- One file in `R/` per topic, in a fixed order: see [Order the files](#order-the-files). A file that fills a gap in another package is
   called `<pkg>_ext.R` (for example `dplyr_ext.R`).
 - Tidyverse-style names: snake_case, a verb first for actions
   (`format_p()`, `save_figure()`), a shared prefix for families (`mcse_prop()`,
@@ -89,6 +89,44 @@ In `DESCRIPTION`:
 - Every exported function has roxygen docs with `@family`, `@examples` and at
   least one test in `tests/testthat/test-<file>.R`.
 - Deprecate with `lifecycle`, never by deleting a function outright.
+
+## Order the files
+
+R does not read subfolders of `R/`, so the order is in the file names: a number for
+the group and a letter for the place in it.
+
+| Group | What is in it | Order within it |
+| --- | --- | --- |
+| `1` | Interface: the functions people call | the order they use them in |
+| `2` | Engine: internal functions | the order a call goes through them |
+| `3` | Examples: example data and studies | |
+
+```text
+R/
+  1a_create_plan.R
+  1b_read_study.R
+  1c_run_plans.R
+  2a_plan_files.R
+  2b_tasks.R
+  2c_check_code.R
+  3a_example_study.R
+  SimScheduler-package.R
+```
+
+- Exported and internal functions are never in the same file. A small helper that
+  only one exported function uses may stay below it.
+- The most general function of a file comes first, its helpers below it.
+- Tests have the same names: `tests/testthat/test-1c_run_plans.R`.
+- Fixed names stay as they are: `<name>-package.R` and `standalone-<topic>.R`.
+- To insert a file, rename the ones after it with `git mv`, tests too, and run
+  `devtools::document()`: the help pages name their source file.
+- Only worth it from about five files. A package with three needs no numbers.
+- The numbers are for whoever reads the code. Users see the order of the reference
+  page, from `_pkgdown.yml`.
+
+[SimScheduler](https://github.com/dm-k1/SimScheduler) is an example. R loads the files
+in alphabetical order, which only matters for code that runs while the package is
+built.
 
 ## Daily loop
 
