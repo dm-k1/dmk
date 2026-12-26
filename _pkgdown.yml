@@ -23,6 +23,8 @@ reference:
     contents: has_concept("reporting")
   - title: dplyr extensions
     contents: has_concept("dplyr extensions")
+  - title: Checking code
+    contents: has_concept("code checks")
   - title: Templates
     contents: has_concept("templates")
   - title: Editor helpers

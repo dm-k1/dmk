@@ -1,3 +1,10 @@
+# dmk (development version)
+
+* New `missing_functions()`, also as a standalone file,
+  `standalone-missing-functions.R`: finds calls to functions that do not exist
+  in R scripts, without running them. `howto/ci.md` shows how to run it on
+  GitHub.
+
 # dmk 0.6.0
 
 * Breaking change: `cached()` and `cached_info()` are removed from dmk,

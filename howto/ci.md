@@ -209,12 +209,52 @@ does not wait for checks outside `ci-ok`, such as `codecov/patch`: look at
 those before turning it on. It needs the ruleset above: without a required check there is nothing
 to wait for, and the pull request merges at once.
 
+### For scripts: is every function there?
+
+A script with a typo such as `mutat()`, or with a function that was renamed
+elsewhere, only fails when that line runs. `missing_functions()` finds these in
+seconds, without running anything. For a package `R CMD check` does this; for a
+project of scripts, copy the function into it:
+
+```r
+usethis::use_standalone("dm-k1/dmk", "missing-functions")
+```
+
+or download `R/standalone-missing-functions.R` to `ci/`. Then `ci/static_check.R`:
+
+```r
+source("ci/standalone-missing-functions.R")
+files <- list.files(c("shared", "studies", "tests"), "[.]R$",
+  recursive = TRUE, full.names = TRUE
+)
+# testthat attaches itself, so no file says library(testthat)
+missing <- missing_functions(files, packages = "testthat")
+if (nrow(missing) > 0) {
+  print(missing)
+  quit(status = 1)
+}
+```
+
+Run it on your own computer before a push, and as a step on GitHub:
+
+```yaml
+      - name: Is every function there?
+        run: Rscript ci/static_check.R
+```
+
+- Give it all files that are used together, or it reports the functions of the
+  files you left out.
+- It looks in the packages themselves, so they must be installed where it runs.
+- It does not see a variable that does not exist: that looks the same as a
+  column name. The tests find those.
+
 ### For a simulation or pipeline: one small run of everything
 
 The tests of a package do not show whether a long pipeline still works from
 start to end. A smoke test does: the real script, on a design so small that
 everything runs once with real fits. flatcor-simulation-studies has this as
-`ci/smoke_test.R` (new in December 2026, not yet run on GitHub):
+`ci/smoke_test.R`. It takes an hour or more, so run it on GitHub, not on your
+own computer:
 
 1. Copy the code to `cache/smoke/`, so the test never touches real results.
 2. Make the plans there small: the smallest rows that together have every
