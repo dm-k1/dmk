@@ -11,14 +11,14 @@ on one of these topics, so nothing has to be looked up or explained again.
 | [setup.md](setup.md) | Setting up R on a new computer: base tools, packages by area, CmdStan, my own packages |
 | [packages.md](packages.md) | Making an R package: checklist of best practices, setup, badges, citation, AI statement, pkgdown, release |
 | [parallel.md](parallel.md) | Running R code over several cores, reproducibly |
-| [simulation.md](simulation.md) | Simulation studies: seeds, Monte Carlo error |
+| [simulation.md](simulation.md) | Simulation studies: seeds, Monte Carlo error, how many datasets, running one dataset again |
 | [power.md](power.md) | Power analysis: analytic, simulated, mediation, finding n |
 | [plotting.md](plotting.md) | ggplot2 setup, theme, colours, saving figures, paper figures, panels, notebook style and plot layers |
 | [jupyter.md](jupyter.md) | Analyses as Jupyter notebooks with R: setup, first cells, `cached::cached()`, linting notebooks, outputs and participant data |
 | [python.md](python.md) | Python environments with uv: one `.venv` per project, VS Code and Data Wrangler, after moving a project |
 | [quarto.md](quarto.md) | APA papers with Quarto and apaquarto; `dmk::use_apa_paper()` |
 | [tables.md](tables.md) | APA tables (apa7, flextable) and numbers in text |
-| [ci.md](ci.md) | GitHub Actions: only the checks a change needs, the `ci-ok` job, protecting `main`, testing only the parts of a pipeline that changed, waiting for the result without polling |
+| [ci.md](ci.md) | GitHub Actions: only the checks a change needs, the `ci-ok` job, protecting `main`, a smoke test for simulations, testing only the parts of a pipeline that changed, waiting for the result without polling |
 | [git.md](git.md) | Git workflow (branches, pull requests, identity, no AI files) and commands |
 | [shell.md](shell.md) | Shell commands |
 | [r-oneliners.md](r-oneliners.md) | Small R one-liners |

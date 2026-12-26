@@ -3,7 +3,7 @@
 ## Install
 
 ```r
-pak::pak(c("future.apply", "mirai"))   # only for the routes below that need them
+pak::pak(c("future.apply", "mirai", "crew"))   # only for the routes below that need them
 ```
 
 `parallel` ships with R.
@@ -23,6 +23,16 @@ set.seed(1)
   *worker*; for the same results on any core count, give each *task* its own
   stream (see Use).
 - Forking (`mclapply`) does not work on Windows: fall back to 1 core there.
+- One thread per worker for linear algebra too. Otherwise every worker uses all
+  cores and the computer gets overloaded. Set it before the workers start, so
+  they inherit it:
+
+  ```r
+  Sys.setenv(OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1", MKL_NUM_THREADS = "1")
+  ```
+
+- Count what a task uses itself: a Stan fit with four parallel chains keeps
+  four cores busy, so use (cores - 1) / 4 workers.
 - Inside a worker, set `options(mc.cores = 1L)`, or functions that fork
   themselves (such as `psych::polychoric`) start cores x cores processes.
 
@@ -34,6 +44,7 @@ Pick the route by what must stay reproducible:
 |---|---|
 | Quick, results may depend on core count | `mclapply` over `mc.cores` (first snippet) |
 | Same results whatever the core count | one RNG stream per task (next snippet), or `future.apply` / `mirai` |
+| Hours or days of work, where a worker may stop | `crew`, saving every batch (below) |
 | Work across machines or a cluster | `mirai` daemons, or crew.remote for SSH hosts |
 
 ### Same results on any number of cores (base R)
@@ -81,6 +92,30 @@ mirai::daemons(0)
 
 `daemons(seed =)` gives reproducible per-task streams.
 
+### Long runs with crew
+
+```r
+controller <- crew::crew_controller_local(workers = 3, crashes_max = 100)
+controller$start()
+for (i in seq_len(n_batches)) {
+  controller$push(one_batch(i), data = list(i = i, one_batch = one_batch), name = paste(i))
+}
+for (done in seq_len(n_batches)) {
+  while (is.null(batch <- controller$pop())) {
+    controller$wait(mode = "one", seconds_timeout = 60)
+  }
+  if (batch$status != "success") stop("Batch ", batch$name, ": ", batch$error)
+  saveRDS(batch$result[[1]], paste0("batch_", batch$name, ".rds"))
+}
+controller$terminate()
+```
+
+Each worker is a separate R process that is started again when it stops. Batches
+come back in any order, so give each its own seed ([simulation.md](simulation.md)).
+Saving every batch lets a run that stopped go on where it was: skip the numbers
+that have a file. A fuller version, which also runs lost batches again:
+`scheduler/` in flatcor-simulation-studies.
+
 ### Quick: run iterations over mc.cores
 
 ```r
@@ -122,6 +157,9 @@ For functions that run their own loop (such as `NetworkComparisonTest::NCT(it = 
 
 - `purrr::in_parallel()` (purrr >= 1.1): its seed handling is not documented;
   test that results repeat before relying on it.
+- `mclapply` with Stan models on a Mac: R crashed (segfault) in
+  flatcor-simulation-studies. Use separate processes: `crew`, `mirai` or
+  `future::multisession`.
 - `foreach` + `doParallel`: older and wordier than future.apply or mirai.
 - `set.seed()` inside each task with `i` as the seed: streams can overlap; use
   per-task L'Ecuyer streams instead.
