@@ -10,6 +10,7 @@ on one of these topics, so nothing has to be looked up or explained again.
 |---|---|
 | [setup.md](setup.md) | Setting up R on a new computer: base tools, packages by area, CmdStan, my own packages |
 | [packages.md](packages.md) | Making an R package: checklist of best practices, setup, badges, citation, AI statement, pkgdown, release |
+| [versioning.md](versioning.md) | Version numbers of a package: which one comes next, development versions, releasing, deprecating |
 | [parallel.md](parallel.md) | Running R code over several cores, reproducibly |
 | [simulation.md](simulation.md) | Simulation studies: seeds, Monte Carlo error, how many datasets, running one dataset again |
 | [power.md](power.md) | Power analysis: analytic, simulated, mediation, finding n |

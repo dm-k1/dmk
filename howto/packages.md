@@ -16,6 +16,7 @@ Every package of mine has all of these. The links say how and why.
 | Citation: `CITATION.cff`, `Date` in `DESCRIPTION`, a Citation section in the README | [Citation](#citation) | [cffr](https://docs.ropensci.org/cffr/), [GitHub citation files](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-citation-files) |
 | AI statement in the README | [AI statement](#ai-statement) | |
 | `NEWS.md`, one entry per change that users notice | `usethis::use_news_md()` | [R Packages: NEWS](https://r-pkgs.org/other-markdown.html#sec-news) |
+| Version numbers: `.9000` between releases, a tag and GitHub release for each one | `usethis::use_version()` | [versioning.md](versioning.md) |
 | Tests (testthat 3rd edition), one test file per `R/` file | `usethis::use_testthat(3)` | [R Packages: testing](https://r-pkgs.org/testing-basics.html) |
 | Coverage on Codecov, with or without a token | `test-coverage.yaml` | [ci.md](ci.md#set-up) |
 | Lint with lintr, format with Air, spell check | `.lintr`, `use_air()`, `use_spell_check()` | [lintr](https://lintr.r-lib.org), [Air](https://posit-dev.github.io/air/) |
@@ -228,16 +229,12 @@ branch and the site URL in `DESCRIPTION`. Then:
 
 ## Release
 
-```r
-usethis::use_version("minor")   # updates DESCRIPTION and NEWS.md
-desc::desc_set(Date = Sys.Date())   # the year citation() shows
-cffr::cff_write(dependencies = FALSE)   # new version and date in CITATION.cff
-```
+Which number comes next and the steps to release it: see
+[versioning.md](versioning.md#release).
 
-Then tag the merge commit on `main` (`vX.Y.Z`), after asking before pushing the
-tag. To appear on <https://dm-k1.r-universe.dev>, add the package to
+To appear on <https://dm-k1.r-universe.dev>, add the package to
 `packages.json` in the `dm-k1.r-universe.dev` repo. For a DOI, switch the repo
-on in [Zenodo](https://zenodo.org/account/settings/github/) before tagging;
+on in [Zenodo](https://zenodo.org/account/settings/github/) before releasing;
 each GitHub release then gets one.
 
 ## When work becomes its own package
