@@ -1,6 +1,7 @@
 # ---
 # repo: dm-k1/dmk
-# file: standalone-strings.R
+# file: standalone-dmk-strings.R
+# version: 0.6.0.9000
 # last-updated: 2026-12-09
 # license: https://opensource.org/license/mit
 # imports: rlang

@@ -1,6 +1,7 @@
 # ---
 # repo: dm-k1/dmk
-# file: standalone-bayes-factor.R
+# file: standalone-dmk-bayes-factor.R
+# version: 0.6.0.9000
 # last-updated: 2026-12-22
 # license: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 # imports: [bridgesampling, bridgestan, brms, callr, cli, jsonlite, posterior, rlang, tools, utils]
@@ -13,7 +14,7 @@
 # Changes and the rest of the file Copyright (c) 2026 D.M. Kloppenburg.
 # GPL-2, like brms: keep these notices in copies, and copies stay under GPL-2.
 #
-# Copy into a project with usethis::use_standalone("dm-k1/dmk", "bayes-factor"),
+# Copy into a project with usethis::use_standalone("dm-k1/dmk", "dmk-bayes-factor"),
 # or download the file into a script folder and source() it. Only
 # bridgestan_density() needs bridgestan, which is not on CRAN:
 # install.packages("bridgestan", repos = "https://r-multiverse.r-universe.dev")

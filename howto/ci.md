@@ -17,6 +17,9 @@ Copy `.github/workflows/` and `.github/scripts/` from dmk:
   `main`). It runs `changes` and `r-code`, then the checks that are needed,
   then `ci-ok`.
 - `changed_code.R` (in `scripts/`): tells a changed comment from changed code.
+- `standalone_headers.R` (in `scripts/`): `lint.yaml` runs it to check the name
+  and version of the standalone files ([versioning.md](versioning.md#standalone-files)).
+  It passes when a package has none.
 - `R-CMD-check.yaml`, `test-coverage.yaml`, `lint.yaml`, `format-check.yaml`,
   `pkgdown.yaml`: reusable workflows (`on: workflow_call`) that `ci.yaml`
   calls. They do not run on their own.
@@ -217,13 +220,13 @@ seconds, without running anything. For a package `R CMD check` does this; for a
 project of scripts, copy the function into it:
 
 ```r
-usethis::use_standalone("dm-k1/dmk", "missing-functions")
+usethis::use_standalone("dm-k1/dmk", "dmk-missing-functions")
 ```
 
-or download `R/standalone-missing-functions.R` to `ci/`. Then `ci/static_check.R`:
+or download `R/standalone-dmk-missing-functions.R` to `ci/`. Then `ci/static_check.R`:
 
 ```r
-source("ci/standalone-missing-functions.R")
+source("ci/standalone-dmk-missing-functions.R")
 files <- list.files(c("shared", "studies", "tests"), "[.]R$",
   recursive = TRUE, full.names = TRUE
 )

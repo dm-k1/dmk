@@ -1,15 +1,16 @@
 # ---
 # repo: dm-k1/dmk
-# file: standalone-power.R
+# file: standalone-dmk-power.R
+# version: 0.6.0.9000
 # last-updated: 2026-12-14
 # license: https://opensource.org/license/mit
 # imports: [cli, parallel, rlang, stats, utils]
-# dependencies: [standalone-checks.R]
+# dependencies: [standalone-dmk-checks.R]
 # ---
 #
 # Copyright (c) 2026 D.M. Kloppenburg. MIT licence: keep this notice in copies.
 #
-# Copy into a project with usethis::use_standalone("dm-k1/dmk", "power"),
+# Copy into a project with usethis::use_standalone("dm-k1/dmk", "dmk-power"),
 # or download the file into a script folder and source() it.
 #
 # ## Changelog

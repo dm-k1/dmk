@@ -49,6 +49,12 @@ number. Leave it at `.9000` for every later change; go to `.9001` only when
 another package needs to ask for that exact state. Source:
 <https://usethis.r-lib.org/reference/use_version.html>
 
+If the package has standalone files, put the new version in their headers too:
+
+```sh
+Rscript .github/scripts/standalone_headers.R --fix
+```
+
 ### With every change: a line in NEWS
 
 One bullet per change that users notice, under `(development version)`, in the
@@ -64,6 +70,10 @@ time these bullets tell which number comes next.
    desc::desc_set("Date", format(Sys.Date()))  # the year citation() shows
    cffr::cff_write(dependencies = FALSE)   # version and date in CITATION.cff
    devtools::build_readme()                # the citation in the README
+   ```
+
+   ```sh
+   Rscript .github/scripts/standalone_headers.R --fix   # version in standalone files
    ```
 
    `use_version()` also turns the `(development version)` heading in `NEWS.md`
@@ -114,6 +124,26 @@ pak::pak("dm-k1/dmk@v0.3.0")                           # install one release
 
 An analysis project records its versions with renv instead.
 
+### Standalone files
+
+A standalone file has the package in its name and the version in its header:
+`R/standalone-dmk-theme.R` with `# version: 0.5.0`. usethis saves it as
+`import-standalone-dmk-theme.R` and keeps the header, so a copy shows where it
+comes from and how old it is. The lint job fails when a name or version is wrong.
+
+Copy from a release when there is one; the link at the top of the copy then has
+the version too:
+
+```r
+usethis::use_standalone("dm-k1/dmk", "dmk-theme", ref = "v0.5.0")
+```
+
+A copy with a `.9000` version comes from `main` between releases; its
+`last-updated` date says more.
+
+Copies from before 0.5.0 have no `dmk` in the name. When updating one, delete
+the old file and change the lines that `source()` it, or both are loaded.
+
 ### What R-universe serves
 
 By default the latest `main`, so also development versions. That is why
@@ -128,5 +158,8 @@ then takes the latest GitHub release, so a tag alone is not enough. Source:
   in a version.
 - A new number for every pull request: collect changes under `.9000` and
   release when there is something worth installing.
+- The version in a file name (`standalone-dmk-theme-0.5.0.R`): every update
+  breaks the lines that `source()` it, and leaves the old file next to the new
+  one.
 - Dates as versions (`2026.12.1`): they do not say whether old code still works.
 - Editing `Version` by hand: `use_version()` keeps `NEWS.md` in step.

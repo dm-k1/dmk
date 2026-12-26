@@ -22,6 +22,9 @@ jobs:
           # bridgestan and cmdstanr are not on CRAN
           extra-repositories: https://r-multiverse.r-universe.dev
 
+      - name: Standalone files have the right name and version
+        run: Rscript .github/scripts/standalone_headers.R
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::lintr, local::.

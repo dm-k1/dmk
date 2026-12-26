@@ -1,4 +1,4 @@
-# Code: R/standalone-permutation.R (also copied into projects as a
+# Code: R/standalone-dmk-permutation.R (also copied into projects as a
 # standalone file). Documentation only here.
 
 #' Shuffle group labels and compute a statistic on each split

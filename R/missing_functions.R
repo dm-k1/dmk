@@ -1,4 +1,4 @@
-# Code: R/standalone-missing-functions.R (also copied into projects as a
+# Code: R/standalone-dmk-missing-functions.R (also copied into projects as a
 # standalone file). Documentation only here.
 
 #' Find calls to functions that do not exist

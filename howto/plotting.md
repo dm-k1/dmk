@@ -15,9 +15,9 @@ dmk::set_theme_dmk()   # theme_dmk() as the default for this session
 ```
 
 A project that should not depend on dmk copies the theme instead:
-`usethis::use_standalone("dm-k1/dmk", "theme")`. For the ready-made layers
+`usethis::use_standalone("dm-k1/dmk", "dmk-theme")`. For the ready-made layers
 (see "Notebook style" below) also copy
-`usethis::use_standalone("dm-k1/dmk", "plot-layers")`, which needs the theme.
+`usethis::use_standalone("dm-k1/dmk", "dmk-plot-layers")`, which needs the theme.
 
 ## Use
 

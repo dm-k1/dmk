@@ -1,4 +1,4 @@
-# Code: R/standalone-bayes-factor.R (also copied into projects as a
+# Code: R/standalone-dmk-bayes-factor.R (also copied into projects as a
 # standalone file). Documentation only here.
 
 #' Bayes factor for two brms fits

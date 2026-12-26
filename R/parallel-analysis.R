@@ -1,4 +1,4 @@
-# Code: R/standalone-parallel-analysis.R (also copied into projects as a
+# Code: R/standalone-dmk-parallel-analysis.R (also copied into projects as a
 # standalone file). Documentation only here.
 
 #' Parallel analysis with any correlation function

@@ -1,4 +1,4 @@
-# Code: R/standalone-power.R (also copied into projects as a standalone
+# Code: R/standalone-dmk-power.R (also copied into projects as a standalone
 # file). Documentation only here.
 
 #' Power by simulation

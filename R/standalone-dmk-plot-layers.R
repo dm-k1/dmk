@@ -1,16 +1,17 @@
 # ---
 # repo: dm-k1/dmk
-# file: standalone-plot-layers.R
+# file: standalone-dmk-plot-layers.R
+# version: 0.6.0.9000
 # last-updated: 2026-12-14
 # license: https://opensource.org/license/mit
 # imports: [ggplot2, rlang]
-# dependencies: [standalone-theme.R]
+# dependencies: [standalone-dmk-theme.R]
 # ---
 #
 # Copyright (c) 2026 D.M. Kloppenburg. MIT licence: keep this notice in copies.
 #
-# Copy into a project with usethis::use_standalone("dm-k1/dmk", "plot-layers"),
-# or download it with standalone-theme.R into a script folder and source()
+# Copy into a project with usethis::use_standalone("dm-k1/dmk", "dmk-plot-layers"),
+# or download it with standalone-dmk-theme.R into a script folder and source()
 # both, the theme first.
 #
 # Reusable ggplot2 layers, in levels: each level is built from the ones

@@ -1,6 +1,7 @@
 # ---
 # repo: dm-k1/dmk
-# file: standalone-checks.R
+# file: standalone-dmk-checks.R
+# version: 0.6.0.9000
 # last-updated: 2026-12-09
 # license: https://opensource.org/license/mit
 # imports: [cli, rlang]

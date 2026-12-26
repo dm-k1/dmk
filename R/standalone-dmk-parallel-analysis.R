@@ -1,10 +1,11 @@
 # ---
 # repo: dm-k1/dmk
-# file: standalone-parallel-analysis.R
+# file: standalone-dmk-parallel-analysis.R
+# version: 0.6.0.9000
 # last-updated: 2026-12-14
 # license: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 # imports: [cli, parallel, rlang]
-# dependencies: [standalone-checks.R]
+# dependencies: [standalone-dmk-checks.R]
 # ---
 #
 # Adapted from psych::fa.parallel (psych 2.6.5), Copyright (c) William Revelle.
@@ -13,7 +14,7 @@
 # (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html, or any later version).
 #
 # Copy into a project with
-# usethis::use_standalone("dm-k1/dmk", "parallel-analysis"),
+# usethis::use_standalone("dm-k1/dmk", "dmk-parallel-analysis"),
 # or download the file into a script folder and source() it.
 #
 # ## Changelog

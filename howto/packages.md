@@ -86,7 +86,7 @@ In `DESCRIPTION`:
 - Settings are visible arguments with defaults, never fixed inside a helper or
   read from global variables or environment variables.
 - Check inputs at the top with the internal `check_*()` helpers
-  (`standalone-checks.R`) and report errors with `cli::cli_abort()`.
+  (`standalone-dmk-checks.R`) and report errors with `cli::cli_abort()`.
 - Every exported function has roxygen docs with `@family`, `@examples` and at
   least one test in `tests/testthat/test-<file>.R`.
 - Deprecate with `lifecycle`, never by deleting a function outright.
@@ -118,7 +118,8 @@ R/
   only one exported function uses may stay below it.
 - The most general function of a file comes first, its helpers below it.
 - Tests have the same names: `tests/testthat/test-1c_run_plans.R`.
-- Fixed names stay as they are: `<name>-package.R` and `standalone-<topic>.R`.
+- Fixed names stay as they are: `<name>-package.R` and
+  `standalone-<name>-<topic>.R`.
 - To insert a file, rename the ones after it with `git mv`, tests too, and run
   `devtools::document()`: the help pages name their source file.
 - Only worth it from about five files. A package with three needs no numbers.
@@ -221,9 +222,11 @@ branch and the site URL in `DESCRIPTION`. Then:
 ## Share code between projects
 
 - Small helpers that a project should copy instead of depending on dmk go in
-  `R/standalone-<topic>.R` with the standard header (repo, file,
+  `R/standalone-dmk-<topic>.R` with the standard header (repo, file, version,
   last-updated, license, imports, changelog). A project copies one with
-  `usethis::use_standalone("dm-k1/dmk", "<topic>")`.
+  `usethis::use_standalone("dm-k1/dmk", "dmk-<topic>")`. The package is in the
+  name, so a copy shows where it comes from; the version is in the header
+  ([versioning.md](versioning.md#standalone-files)).
 - A project that is not a package needs a short `DESCRIPTION` first:
   `Type: project`, `Package`, `Title`, `Version`.
 

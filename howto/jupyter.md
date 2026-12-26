@@ -65,8 +65,8 @@ Version: 0.0.1
 Then copy the dmk code the notebooks need:
 
 ```r
-usethis::use_standalone("dm-k1/dmk", "plot-layers")   # brings standalone-theme.R
-usethis::use_standalone("dm-k1/dmk", "parallel-analysis")
+usethis::use_standalone("dm-k1/dmk", "dmk-plot-layers")   # brings standalone-dmk-theme.R
+usethis::use_standalone("dm-k1/dmk", "dmk-parallel-analysis")
 ```
 
 Rerun the same line to update a copy to dmk's newest version. It overwrites
@@ -197,7 +197,7 @@ or notebook needs it.
 ### Plots
 
 See "Notebook style" in [plotting.md](plotting.md): `set_theme_dmk(geoms =
-TRUE)`, the layers from `standalone-plot-layers.R`, and `wrap_panels()` for
+TRUE)`, the layers from `standalone-dmk-plot-layers.R`, and `wrap_panels()` for
 panels side by side. Change the size for one plot by setting
 `options(repr.plot.width = , repr.plot.height = )` at the top of its cell.
 

@@ -53,8 +53,8 @@ count_share(mtcars, cyl)
 ## Copying code into a project
 
 Some functions also come as standalone files, for projects that should not
-depend on dmk. Each copy keeps a header naming this repository and the date, so
-it can be updated later. This table is built from those headers:
+depend on dmk. Each copy has dmk in its file name, and a header with this
+repository, the version and the date, so it can be updated later. This table is built from those headers:
 
 ```{r standalone, echo = FALSE, results = "asis"}
 # Exported names defined in each R/standalone-*.R file, and the licence its

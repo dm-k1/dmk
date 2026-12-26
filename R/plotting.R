@@ -1,4 +1,4 @@
-# Code: R/standalone-theme.R (also copied into projects as a
+# Code: R/standalone-dmk-theme.R (also copied into projects as a
 # standalone file). Documentation only here.
 
 #' Okabe-Ito colour palette
@@ -83,7 +83,7 @@ NULL
 #' Map(ggplot2::update_geom_defaults, names(old$geoms), old$geoms)
 NULL
 
-# Code: R/standalone-plot-layers.R (also copied into projects as a
+# Code: R/standalone-dmk-plot-layers.R (also copied into projects as a
 # standalone file). Documentation only here.
 
 #' Plot elements: reference lines, dividers and labels

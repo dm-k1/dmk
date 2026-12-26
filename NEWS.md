@@ -1,7 +1,12 @@
 # dmk (development version)
 
+* Breaking change: the standalone files have dmk in their name, so a copy shows
+  where it comes from: `standalone-theme.R` is now `standalone-dmk-theme.R`,
+  copied with `usethis::use_standalone("dm-k1/dmk", "dmk-theme")`. Their headers
+  have a `version` line. Existing copies keep working; when updating one, delete
+  the old file and change the lines that `source()` it.
 * New `missing_functions()`, also as a standalone file,
-  `standalone-missing-functions.R`: finds calls to functions that do not exist
+  `standalone-dmk-missing-functions.R`: finds calls to functions that do not exist
   in R scripts, without running them. `howto/ci.md` shows how to run it on
   GitHub.
 

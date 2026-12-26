@@ -9,7 +9,7 @@ pak::pak("power4mome")         # cross-check for mediation models (uses lavaan)
 ```
 
 Or copy only the code into a project:
-`usethis::use_standalone("dm-k1/dmk", "power")` (also copies `standalone-checks.R`).
+`usethis::use_standalone("dm-k1/dmk", "dmk-power")` (also copies `standalone-dmk-checks.R`).
 
 ## Set up
 

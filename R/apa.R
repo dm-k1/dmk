@@ -1,4 +1,4 @@
-# Code: R/standalone-apa.R (also copied into projects as a
+# Code: R/standalone-dmk-apa.R (also copied into projects as a
 # standalone file). Documentation only here.
 
 #' Format numbers in APA style
