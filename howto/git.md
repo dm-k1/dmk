@@ -18,6 +18,32 @@
 echo "<file or folder>" >> .git/info/exclude
 ```
 
+## Notes folder
+
+Every repo has a `notes/` folder for my own notes, and those never go to the
+remote (GitHub). So GitHub is no backup for them.
+
+A repo without a remote needs nothing more: notes may be committed there. Before
+it gets a remote, take them out of the history, because a push sends all of it.
+
+In a repo with a remote, the easiest way is to let Git ignore the folder. Either
+only on this computer:
+
+```sh
+mkdir -p notes
+echo 'notes/' >> "$(git rev-parse --git-common-dir)/info/exclude"
+```
+
+or for every copy of the repo, with a line `notes/` in `.gitignore`.
+
+In a package, also keep it out of the package file:
+
+```sh
+grep -qxF '^notes$' .Rbuildignore || echo '^notes$' >> .Rbuildignore
+```
+
+Were notes pushed already? `git ls-files notes` lists the ones that are in Git.
+
 ## Commands
 
 ### Undo last commit, keep changes

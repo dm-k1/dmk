@@ -22,7 +22,8 @@ Copy `.github/workflows/` and `.github/scripts/` from dmk:
   It passes when a package has none.
 - `R-CMD-check.yaml`, `test-coverage.yaml`, `lint.yaml`, `format-check.yaml`,
   `pkgdown.yaml`: reusable workflows (`on: workflow_call`) that `ci.yaml`
-  calls. They do not run on their own.
+  calls. `R-CMD-check.yaml` and `test-coverage.yaml` also run every week
+  ([New versions of dependencies](#new-versions-of-dependencies)).
 
 Coverage works with or without a Codecov token:
 
@@ -505,6 +506,31 @@ When the other workflow only builds the image, let the test job itself wait for
 it and then test in the new image: `ci/wait_for_image.sh` in
 flatcor-simulation-studies.
 
+### New versions of dependencies
+
+Every Monday the tests run with the newest version of every dependency, even
+when nothing changed in the package. If that run fails and the last one passed,
+a dependency is the likely cause: compare "Session info" in the two logs. A
+badge in the README shows the result ([packages.md](packages.md#badges)).
+
+```yaml
+on:
+  workflow_call:
+  schedule:
+    - cron: "0 6 * * 1"  # weekly: catch breakage from dependency updates
+```
+
+- GitHub notifies whoever made the schedule, if Actions notifications are on in
+  the GitHub settings.
+- In a public repo the schedule stops after 60 days without activity. Turn it
+  on again with `gh workflow enable R-CMD-check.yaml`, and the same for
+  `test-coverage.yaml`.
+- Pull requests use a fixed CmdStan, the weekly run the newest (see
+  `test-coverage.yaml`). When a new one passes, raise the fixed number.
+- Schedules run only from `main`, so a new one starts after the merge.
+
+Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule>
+
 ### Wait for the result without asking over and over
 
 Asking GitHub every few seconds whether CI is done uses up the hourly call
@@ -528,6 +554,7 @@ a run of 13 minutes it read the checks 3 times.
 
 ## Not this
 
+- Dependabot or Renovate for new versions of R packages: neither supports R.
 - Finding changed comments with `grep '^#'` on the diff: a line that starts
   with `#` inside a string is code. Let R parse the file.
 - Requiring each check in branch protection: a skipped check then blocks the

@@ -40,3 +40,19 @@ jobs:
         with:
           upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
+
+      # Only on main: the list to attach to a release (howto/versioning.md)
+      - name: Record the versions tested with
+        if: github.event_name == 'push'
+        run: |
+          sessioninfo::session_info(
+            pkgs = "installed",
+            to_file = file.path(Sys.getenv("RUNNER_TEMP"), "versions.txt")
+          )
+        shell: Rscript {0}
+
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push'
+        with:
+          name: versions
+          path: ${{ runner.temp }}/versions.txt

@@ -97,6 +97,20 @@ time these bullets tell which number comes next.
    It is public straight away, so ask first; `publish = FALSE` makes a draft.
    Source: <https://usethis.r-lib.org/reference/use_github_release.html>
 
+4. When CI on `main` is green, attach the versions the release was tested with
+   (ask first: it is public):
+
+   ```sh
+   run=$(gh run list -w CI -b main -c "$(git rev-parse HEAD)" -s success -L 1 --json databaseId -q '.[0].databaseId')
+   gh run download "$run" -n versions
+   gh release upload vX.Y.Z versions.txt && rm versions.txt
+   ```
+
+   To go back to them, use the date in that file:
+   `options(repos = "https://packagemanager.posit.co/cran/YYYY-MM-DD")` has CRAN
+   as it was that day. Install a GitHub package by the commit in the file:
+   `pak::pak("owner/repo@commit")`.
+
 A released version never changes. A mistake in 0.5.0 is fixed in 0.5.1, not by
 moving the tag.
 

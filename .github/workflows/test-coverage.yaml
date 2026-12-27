@@ -3,6 +3,8 @@
 on:
   # Run by ci.yaml on pull requests and pushes to main, when needed
   workflow_call:
+  schedule:
+    - cron: "23 6 * * 1"  # weekly: the tests that need CmdStan, with the newest one
   workflow_dispatch:  # run by hand to refresh the coverage on Codecov
 
 name: test-coverage.yaml
@@ -31,17 +33,21 @@ jobs:
           extra-packages: any::covr, any::xml2, any::BH, any::RcppEigen
           needs: coverage
 
-      # The Bayes factor tests sample with CmdStan, and are skipped without it
+      # The Bayes factor tests sample with CmdStan, and are skipped without it.
+      # The weekly run installs the newest CmdStan, the others a fixed one
       - name: Cache CmdStan
         id: cmdstan
         uses: actions/cache@v5
         with:
           path: ~/.cmdstan
-          key: cmdstan-${{ runner.os }}-${{ runner.arch }}-2.40.0
+          key: cmdstan-${{ runner.os }}-${{ runner.arch }}-${{ github.event_name == 'schedule' && github.run_id || '2.40.0' }}
 
       - name: Install CmdStan
         if: steps.cmdstan.outputs.cache-hit != 'true'
-        run: cmdstanr::install_cmdstan(version = "2.40.0", cores = parallel::detectCores())
+        run: |
+          # NULL is the newest
+          version <- if (Sys.getenv("GITHUB_EVENT_NAME") != "schedule") "2.40.0"
+          cmdstanr::install_cmdstan(version = version, cores = parallel::detectCores())
         shell: Rscript {0}
 
       - name: Test coverage

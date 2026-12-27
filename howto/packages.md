@@ -23,6 +23,7 @@ Every package of mine has all of these. The links say how and why.
 | Docs with roxygen markdown; every export has `@family`, `@examples` | `usethis::use_roxygen_md()` | [R Packages: function docs](https://r-pkgs.org/man.html) |
 | pkgdown site on GitHub Pages | [pkgdown site](#pkgdown-site) | [pkgdown](https://pkgdown.r-lib.org) |
 | CI that runs only the checks a change needs, summed up by `ci-ok` | copy the workflows | [ci.md](ci.md) |
+| Dependencies tested weekly with their newest versions; the versions listed with each release | `R-CMD-check.yaml` | [ci.md](ci.md#new-versions-of-dependencies), [versioning.md](versioning.md#release) |
 | `main` protected; branches deleted after merge | the ruleset | [ci.md](ci.md#protect-main), [git.md](git.md#workflow) |
 | On R-universe | `packages.json` | [Release](#release) |
 
@@ -67,7 +68,8 @@ Then add the other [badges](#badges), the [citation](#citation) and
   in one `ci-ok` job that always reports; that job is the one branch protection
   requires (see [ci.md](ci.md)). It calls `R-CMD-check.yaml`, `test-coverage.yaml`, `lint.yaml`,
   `format-check.yaml` and `pkgdown.yaml`.
-- `.Rbuildignore` entries for `air.toml`, `.lintr`, `_pkgdown.yml`, `howto`, `.vscode`.
+- `.Rbuildignore` entries for `air.toml`, `.lintr`, `_pkgdown.yml`, `howto`, `.vscode`,
+  `notes` (see [git.md](git.md#notes-folder)).
 
 In `DESCRIPTION`:
 
@@ -75,6 +77,10 @@ In `DESCRIPTION`:
   never a personal one. Commits keep the noreply address (see `git.md`).
 - `Imports`: as few as possible. A package needed by one function goes in
   `Suggests`, and that function starts with `rlang::check_installed("pkg")`.
+- Minimum versions: only with a reason, such as a function that is new in that
+  version (see its NEWS) or an old version that gave an error:
+  `usethis::use_package("brms", min_version = "2.21.0")`. Old versions are not
+  tested, so no minimum does not mean that every version works.
 
 ## Write code
 
@@ -159,12 +165,15 @@ Between the `badges: start` and `badges: end` lines of `README.Rmd`:
 
 ```markdown
 [![CI](https://github.com/dm-k1/<name>/actions/workflows/ci.yaml/badge.svg)](https://github.com/dm-k1/<name>/actions/workflows/ci.yaml)
+[![Weekly check](https://github.com/dm-k1/<name>/actions/workflows/R-CMD-check.yaml/badge.svg?event=schedule)](https://github.com/dm-k1/<name>/actions/workflows/R-CMD-check.yaml?query=event%3Aschedule)
 [![Codecov test coverage](https://codecov.io/gh/dm-k1/<name>/graph/badge.svg)](https://app.codecov.io/gh/dm-k1/<name>)
 [![R-universe version](https://dm-k1.r-universe.dev/<name>/badges/version)](https://dm-k1.r-universe.dev/<name>)
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 ```
 
 - CI: the `ci.yaml` badge, because `ci-ok` sums up every check.
+- Weekly check: did the last weekly run, with the newest dependencies, pass?
+  Shows "no status" until the first one ([ci.md](ci.md#new-versions-of-dependencies)).
 - Coverage: shows a number only when the repo has a `CODECOV_TOKEN`
   ([ci.md](ci.md#set-up)).
 - R-universe: shows a version once the package is in `packages.json`.
@@ -248,6 +257,8 @@ links to it from the README shelf.
 
 ## Not this
 
+- `renv.lock` in a package: a package has to work with the versions its users
+  have. renv is for analysis projects, which need the same versions each time.
 - `styler`: Air replaces it.
 - `devtools::check()` before every commit: let CI do it.
 - Editing `README.md` or `man/*.Rd` by hand: both are generated.
