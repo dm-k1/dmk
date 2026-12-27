@@ -9,6 +9,10 @@
   `standalone-dmk-missing-functions.R`: finds calls to functions that do not exist
   in R scripts, without running them. `howto/ci.md` shows how to run it on
   GitHub.
+* New `script_problems()`, also as a standalone file,
+  `standalone-dmk-script-problems.R`: finds functions and variables that a script
+  uses before it makes them, and calls to its own functions with wrong or lacking
+  arguments, without running it.
 
 # dmk 0.6.0
 

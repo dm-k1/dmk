@@ -33,7 +33,8 @@ It does not see:
 \item a variable that does not exist, because that looks the same as a column
 name in, for example, \code{dplyr::filter()};
 \item a function that is called by its name as text, as in \code{do.call("f", ...)};
-\item whether the arguments are right.
+\item whether the arguments are right, or a function is made too late: see
+\code{\link[=script_problems]{script_problems()}}.
 }
 
 For the code of a package, use \verb{R CMD check}, which does this too.
@@ -46,5 +47,9 @@ writeLines(c(
   "stats::medain(1:3)"
 ), script)
 missing_functions(script)$missing
+}
+\seealso{
+Other code checks:
+\code{\link[=script_problems]{script_problems()}}
 }
 \concept{code checks}

@@ -65,6 +65,7 @@ This table is built from those headers:
 | `usethis::use_standalone("dm-k1/dmk", "dmk-permutation")` | `permute_groups()`, `perm_p()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "dmk-plot-layers")` | `ref_line()`, `highlight_line()`, `y_from_zero()`, `group_dividers()`, `divider_lines()`, `right_labels()`, `label_room()`, `scale_fill_cor()`, `scale_likert()`, `hist_layers()`, `density_layers()`, `heatmap_layers()`, `line_point_layers()`, `dumbbell_layers()`, `dodged_point_layers()`, `dodged_estimate_layers()`, `estimate_layers()`, `share_bar_layers()`, `cor_layers()`, `scree_layers()`, `scree_plot()`, `perm_layers()`, `posterior_difference_layers()`, `bayes_factor_layers()`, `wrap_panels()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "dmk-power")` | `power_sim()`, `power_find_n()`, `boot_sig()`, `path_model()`, `path_sim()` | MIT |
+| `usethis::use_standalone("dm-k1/dmk", "dmk-script-problems")` | `script_problems()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "dmk-theme")` | `okabe_ito`, `theme_dmk()`, `set_theme_dmk()` | MIT |
 
 The files land in `R/`, and the packages they need go into

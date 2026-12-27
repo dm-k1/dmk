@@ -248,6 +248,12 @@ Run it on your own computer before a push, and as a step on GitHub:
 
 - Give it all files that are used together, or it reports the functions of the
   files you left out.
+
+`script_problems(files)` does the same for the order and the arguments: something
+that is used before the line that makes it, or a call to one of your own functions
+with a wrong or lacking argument. Copy it with
+`usethis::use_standalone("dm-k1/dmk", "dmk-script-problems")`, and add it to
+`ci/static_check.R` in the same way.
 - It looks in the packages themselves, so they must be installed where it runs.
 - It does not see a variable that does not exist: that looks the same as a
   column name. The tests find those.

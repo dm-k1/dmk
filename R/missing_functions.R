@@ -19,7 +19,8 @@
 #' * a variable that does not exist, because that looks the same as a column
 #'   name in, for example, `dplyr::filter()`;
 #' * a function that is called by its name as text, as in `do.call("f", ...)`;
-#' * whether the arguments are right.
+#' * whether the arguments are right, or a function is made too late: see
+#'   [script_problems()].
 #'
 #' For the code of a package, use `R CMD check`, which does this too.
 #'
