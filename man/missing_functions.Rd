@@ -50,6 +50,7 @@ missing_functions(script)$missing
 }
 \seealso{
 Other code checks:
+\code{\link[=dry_run_script]{dry_run_script()}},
 \code{\link[=script_problems]{script_problems()}}
 }
 \concept{code checks}

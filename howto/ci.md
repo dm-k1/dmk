@@ -254,6 +254,15 @@ that is used before the line that makes it, or a call to one of your own functio
 with a wrong or lacking argument. Copy it with
 `usethis::use_standalone("dm-k1/dmk", "dmk-script-problems")`, and add it to
 `ci/static_check.R` in the same way.
+
+What these two cannot see, such as a wrong column name, `dry_run_script()` finds by
+running the script with quick stand-ins for its slow functions:
+
+```r
+dmk::dry_run_script("analysis.R", replace = list(slow_fit = readRDS("small_fit.rds")))
+```
+
+Do this on your own computer, before you start a long run.
 - It looks in the packages themselves, so they must be installed where it runs.
 - It does not see a variable that does not exist: that looks the same as a
   column name. The tests find those.

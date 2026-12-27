@@ -56,6 +56,7 @@ script_problems(script)[c("line", "problem")]
 }
 \seealso{
 Other code checks:
+\code{\link[=dry_run_script]{dry_run_script()}},
 \code{\link[=missing_functions]{missing_functions()}}
 }
 \concept{code checks}

@@ -60,6 +60,7 @@ This table is built from those headers:
 |----|----|----|
 | `usethis::use_standalone("dm-k1/dmk", "dmk-apa")` | `apa_number()`, `apa_p()`, `apa_ci()`, `apa_df()`, `apa_test()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "dmk-bayes-factor")` | `bayes_factor()`, `bridgestan_density()` | GPL-2 |
+| `usethis::use_standalone("dm-k1/dmk", "dmk-dry-run")` | `dry_run_script()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "dmk-missing-functions")` | `missing_functions()` | MIT |
 | `usethis::use_standalone("dm-k1/dmk", "dmk-parallel-analysis")` | `parallel_analysis()`, `scree_data()` | GPL (\>= 2) |
 | `usethis::use_standalone("dm-k1/dmk", "dmk-permutation")` | `permute_groups()`, `perm_p()` | MIT |

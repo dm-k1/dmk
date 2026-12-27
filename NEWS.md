@@ -13,6 +13,9 @@
   `standalone-dmk-script-problems.R`: finds functions and variables that a script
   uses before it makes them, and calls to its own functions with wrong or lacking
   arguments, without running it.
+* New `dry_run_script()`, also as a standalone file, `standalone-dmk-dry-run.R`:
+  runs a script in a temporary copy of its project, with quick stand-ins for its slow
+  functions, to find mistakes after a slow step in seconds.
 
 # dmk 0.6.0
 
