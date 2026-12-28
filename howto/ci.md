@@ -267,6 +267,34 @@ Do this on your own computer, before you start a long run.
 - It does not see a variable that does not exist: that looks the same as a
   column name. The tests find those.
 
+For shell scripts, use ShellCheck: see [shell.md](shell.md#check-a-script-for-mistakes-shellcheck).
+
+### Tests outside a package: use edition 3
+
+In a package, `DESCRIPTION` says that the tests use testthat's edition 3. A
+project of scripts has no such line, so its tests use edition 2. There,
+`tolerance` in `expect_equal()` is absolute, and a wrong small number can pass:
+
+```r
+expect_equal(0.0110, 0.0105, tolerance = 0.001) # 5% off: passes in edition 2
+```
+
+Put this in a helper file next to the tests, such as `tests/helper.R`:
+
+```r
+testthat::local_edition(3, .env = testthat::teardown_env())
+```
+
+In edition 3 the tolerance is relative, but only when the expected number is
+larger than the tolerance: `expect_equal(2e-4, 1e-4, tolerance = 0.001)` still
+passes. So compare small numbers as a ratio with 1:
+
+```r
+expect_equal(estimate / expected, 1, tolerance = 0.001)
+```
+
+Tried with testthat 3.3.2. Source: <https://testthat.r-lib.org/articles/third-edition.html>
+
 ### For a simulation or pipeline: one small run of everything
 
 The tests of a package do not show whether a long pipeline still works from
@@ -277,7 +305,10 @@ own computer:
 
 1. Copy the code to `cache/smoke/`, so the test never touches real results.
 2. Make the plans there small: the smallest rows that together have every
-   method, every kind of data and every item, with a few datasets each.
+   method, every kind of data and every item. 2 datasets per task are usually
+   enough, 3 when the kurtosis is needed. Take batches of 1, so that a task
+   still has several batches. In the studies this took 56 minutes instead of
+   about 95 with twice as many datasets (one run each).
 3. Run the real script (`run.R`), then check three things: every study is
    finished and makes its tables, a second run has nothing left to do, and one
    dataset per study gives the same numbers again.
@@ -286,7 +317,8 @@ Run it with several workers, as in a real run: clashes over shared files only
 show then. On a small runner, pretend to have more cores with
 `R_PARALLELLY_AVAILABLECORES_SYSTEM=16`.
 
-It is slow, so skip it when only text or comments differ from `main`. This
+It is slow, so skip it when only text, comments or tests differ from `main`:
+the tests have a step of their own, and the smoke test does not use them. This
 needs `fetch-depth: 0` at the checkout, R, and `changed_code.R` in `ci/`:
 
 ```yaml
@@ -297,7 +329,8 @@ needs `fetch-depth: 0` at the checkout, R, and `changed_code.R` in `ci/`:
           files=$(git diff --name-only "$base" HEAD -- . \
             ':!*.R' ':!*.md' ':!.lintr' ':!air.toml' ':!.vscode' ':!.gitignore')
           code=$(Rscript ci/changed_code.R "$base")
-          code=$(printf '%s\n' "$code" | sed -n '/^code/p')
+          # not the tests
+          code=$(printf '%s\n' "$code" | sed -n '\,[/[:space:]]tests/,d; /^code/p')
           if [ -n "$files$code" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; fi
       - name: Smoke test
         if: steps.smoke.outputs.run == 'true'
