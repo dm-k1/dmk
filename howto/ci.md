@@ -546,6 +546,45 @@ on:
 
 Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule>
 
+### When the website build cannot download a file
+
+Only for packages with a pkgdown website. While it builds the site, pkgdown
+downloads small files from outside servers (jsdelivr, cdnjs). Sometimes such a
+server refuses for a moment (`403 Forbidden`), and the check goes red while
+nothing is wrong with the package.
+
+This step downloads the files first, at most 3 times with 30 seconds in
+between. pkgdown keeps them, so the build does not need the server again. Put
+it in `pkgdown.yaml`, just before "Build site" (dmk's own file has it):
+
+```yaml
+      # An outside server sometimes refuses a file for a moment. pkgdown keeps what it downloaded,
+      # so the build below does not need the server again
+      - name: Download what the site needs, at most 3 tries
+        run: |
+          for (try in 1:3) {
+            problem <- tryCatch(
+              {
+                pkgdown::init_site(override = list(destination = tempfile("site-")))
+                NULL
+              },
+              error = identity
+            )
+            if (is.null(problem)) break
+            if (try == 3) stop(problem)
+            message("Try ", try, " failed: ", conditionMessage(problem))
+            unlink(tools::R_user_dir("pkgdown", "cache"), recursive = TRUE)
+            Sys.sleep(30)
+          }
+        shell: Rscript {0}
+```
+
+- A real mistake in the website still fails, at once in "Build site". Only a
+  `_pkgdown.yml` that cannot be read fails a minute later, after the 3 tries.
+- It does not help when a server is down for longer. Run the failed check again
+  later.
+- Tried with pkgdown 2.2.1.
+
 ### Wait for the result without asking over and over
 
 Asking GitHub every few seconds whether CI is done uses up the hourly call
