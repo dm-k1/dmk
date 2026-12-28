@@ -17,6 +17,8 @@ Copy `.github/workflows/` and `.github/scripts/` from dmk:
   `main`). It runs `changes` and `r-code`, then the checks that are needed,
   then `ci-ok`.
 - `changed_code.R` (in `scripts/`): tells a changed comment from changed code.
+- `passed_before_merge.sh` (in `scripts/`): says whether the files of a merge
+  already passed on the branch.
 - `standalone_headers.R` (in `scripts/`): `lint.yaml` runs it to check the name
   and version of the standalone files ([versioning.md](versioning.md#standalone-files)).
   It passes when a package has none.
@@ -101,13 +103,19 @@ files in `R/` and `tests/`:
 | roxygen comments (`#'`) | yes | yes: they make the help pages | no |
 | other comments, layout | yes | no | no |
 
+It does the same for `DESCRIPTION`: a new version, date, title, description,
+author or link does not start the test coverage, any other line does. R CMD
+check, lint and pkgdown run for every change in it. The lines are in
+`not_tested` in the script. If a test reads one of them, such as the version,
+take it out of that list.
+
 `.github/scripts/changed_code.R` decides. It parses the file before and after
 and compares the code without comments, so a `#` inside a string still counts
 as code. When unsure (a new or deleted file, one that does not parse, an
 unknown earlier commit) it says `code`. Try it on the last commit:
 
 ```sh
-Rscript .github/scripts/changed_code.R HEAD~1 R tests
+Rscript .github/scripts/changed_code.R HEAD~1 R tests DESCRIPTION
 ```
 
 It prints `code`, `docs` or `comments` for each changed file. In `ci.yaml`:
@@ -129,6 +137,9 @@ It prints `code`, `docs` or `comments` for each changed file. In `ci.yaml`:
 - `r-code` is in the `needs` of `ci-ok`, so if it fails, `ci-ok` does too.
 - On a pull request it compares with `HEAD^1`: GitHub checks out the pull
   request merged into the base branch, so the first parent is that branch.
+- **`inst/` starts the tests too**, except the word list: apps, Stan models and
+  examples there are often what the tests use. Without it, 31 of the 73 changes
+  to `inst/` in reprokit would not have started the coverage.
 - **A file read as text keeps counting by file.** If a test or the docs read
   a source file as text, its comments matter: in flatcor the README shows
   `inst/examples/quick_start.R`, and in reprokit
@@ -137,6 +148,41 @@ It prints `code`, `docs` or `comments` for each changed file. In `ci.yaml`:
   `readLines`, `readChar` or `parse` on source files and leave those files
   out. In dmk only `README.Rmd` reads the standalone files (their license
   headers), and the README is not built in CI.
+
+### Not again after a merge
+
+A merge usually gives `main` exactly the files that just passed on the branch,
+so the same checks would run twice. `passed_before_merge.sh` prints `true` when
+
+- the push is one merge commit,
+- its files are the same as those of the merged branch, and
+- `ci-ok` passed on that branch.
+
+Then only pkgdown runs, because it publishes the website from `main`. In every
+other case, also after a squash merge, the checks run as usual. In `ci.yaml`, the
+`changes` job needs `checks: read` and `fetch-depth: 2`, and passes the answer on:
+
+```yaml
+      - id: merged
+        name: Did these files already pass on the branch?
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: echo "passed=$(.github/scripts/passed_before_merge.sh "$BEFORE")" >> "$GITHUB_OUTPUT"
+```
+
+The other checks then start with
+`if: needs.changes.outputs.passed != 'true' && ...`.
+
+The second run can only find something outside the files, such as a new version of
+a dependency or a package that is missing on GitHub. From November to December 2026
+that happened in 1 of 44 merges. The weekly runs are there for this, so do not
+leave those out.
+
+Codecov gets no new report from such a merge. It compares with an earlier commit
+instead, and the weekly run on `main` brings the number up to date. To do that
+sooner: `gh workflow run test-coverage.yaml`.
 
 ### One check that sums them up: `ci-ok`
 

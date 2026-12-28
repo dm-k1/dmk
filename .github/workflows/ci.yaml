@@ -4,6 +4,8 @@
 # A check that is not needed is skipped, and a skipped check counts as passed.
 # In R files the tests look at the code: a changed comment runs lint and
 # format, not the tests.
+# After a merge, only the website runs when main has exactly the files that
+# passed on the branch.
 on:
   push:
     branches: [main, master]
@@ -20,7 +22,9 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      checks: read   # did ci-ok pass on the merged branch?
     outputs:
+      passed: ${{ steps.merged.outputs.passed }}
       r_files: ${{ steps.filter.outputs.r_files }}
       r_check: ${{ steps.filter.outputs.r_check }}
       coverage: ${{ steps.filter.outputs.coverage }}
@@ -29,13 +33,24 @@ jobs:
       pkgdown: ${{ steps.filter.outputs.pkgdown }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2   # a merge and its two parents
+
+      - id: merged
+        name: Did these files already pass on the branch?
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: echo "passed=$(.github/scripts/passed_before_merge.sh "$BEFORE")" >> "$GITHUB_OUTPUT"
 
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           filters: |
-            # .R files in R/ and tests/, which the r-code job looks into
+            # .R files in R/ and tests/, and DESCRIPTION: the r-code job looks into them
             r_files:
+              - 'DESCRIPTION'
               - 'R/**/*.R'
               - 'tests/**/*.R'
             # The other files, per check
@@ -56,8 +71,9 @@ jobs:
             coverage:
               - 'R/**/!(*.R)'
               - 'tests/**/!(*.R)'
+              - 'inst/!(WORDLIST)'   # the tests use these files too
+              - 'inst/*/**'
               - 'src/**'
-              - 'DESCRIPTION'
               - 'NAMESPACE'
               - '.github/workflows/test-coverage.yaml'
               - 'codecov.yml'
@@ -90,8 +106,9 @@ jobs:
               - '.github/workflows/ci.yaml'
 
   # What changed in the .R files: code, roxygen comments or other comments?
+  # In DESCRIPTION: a line the tests may depend on (code), or not (docs)?
   # A job of its own, so lint and format need not wait for R. It always runs
-  # (without steps when no .R file changed), because a skipped job would also
+  # (without steps when none of these files changed), because a skipped job would also
   # skip the checks that need it.
   r-code:
     needs: changes
@@ -115,7 +132,7 @@ jobs:
           # first parent is that branch
           BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         run: |
-          Rscript .github/scripts/changed_code.R "$BASE" R tests > "$RUNNER_TEMP/kinds"
+          Rscript .github/scripts/changed_code.R "$BASE" R tests DESCRIPTION > "$RUNNER_TEMP/kinds"
           cat "$RUNNER_TEMP/kinds"
           for kind in code docs; do
             if grep -q "^$kind" "$RUNNER_TEMP/kinds"; then
@@ -127,27 +144,31 @@ jobs:
     needs: [changes, r-code]
     # also for roxygen comments: they make the help pages and the examples
     if: >-
-      needs.changes.outputs.r_check == 'true' ||
-      needs.r-code.outputs.code == 'true' ||
-      needs.r-code.outputs.docs == 'true'
+      needs.changes.outputs.passed != 'true' && (
+        needs.changes.outputs.r_check == 'true' ||
+        needs.r-code.outputs.code == 'true' ||
+        needs.r-code.outputs.docs == 'true'
+      )
     uses: ./.github/workflows/R-CMD-check.yaml
 
   test-coverage:
     needs: [changes, r-code]
     if: >-
-      needs.changes.outputs.coverage == 'true' ||
-      needs.r-code.outputs.code == 'true'
+      needs.changes.outputs.passed != 'true' && (
+        needs.changes.outputs.coverage == 'true' ||
+        needs.r-code.outputs.code == 'true'
+      )
     uses: ./.github/workflows/test-coverage.yaml
     secrets: inherit
 
   format-check:
     needs: changes
-    if: needs.changes.outputs.format == 'true'
+    if: needs.changes.outputs.passed != 'true' && needs.changes.outputs.format == 'true'
     uses: ./.github/workflows/format-check.yaml
 
   lint:
     needs: changes
-    if: needs.changes.outputs.lint == 'true'
+    if: needs.changes.outputs.passed != 'true' && needs.changes.outputs.lint == 'true'
     uses: ./.github/workflows/lint.yaml
 
   pkgdown:
