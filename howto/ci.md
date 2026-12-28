@@ -17,6 +17,8 @@ Copy `.github/workflows/` and `.github/scripts/` from dmk:
   `main`). It runs `changes` and `r-code`, then the checks that are needed,
   then `ci-ok`.
 - `changed_code.R` (in `scripts/`): tells a changed comment from changed code.
+- `passed_before_merge.sh` (in `scripts/`): says whether the files of a merge
+  already passed on the branch.
 - `standalone_headers.R` (in `scripts/`): `lint.yaml` runs it to check the name
   and version of the standalone files ([versioning.md](versioning.md#standalone-files)).
   It passes when a package has none.
@@ -101,13 +103,19 @@ files in `R/` and `tests/`:
 | roxygen comments (`#'`) | yes | yes: they make the help pages | no |
 | other comments, layout | yes | no | no |
 
+It does the same for `DESCRIPTION`: a new version, date, title, description,
+author or link does not start the test coverage, any other line does. R CMD
+check, lint and pkgdown run for every change in it. The lines are in
+`not_tested` in the script. If a test reads one of them, such as the version,
+take it out of that list.
+
 `.github/scripts/changed_code.R` decides. It parses the file before and after
 and compares the code without comments, so a `#` inside a string still counts
 as code. When unsure (a new or deleted file, one that does not parse, an
 unknown earlier commit) it says `code`. Try it on the last commit:
 
 ```sh
-Rscript .github/scripts/changed_code.R HEAD~1 R tests
+Rscript .github/scripts/changed_code.R HEAD~1 R tests DESCRIPTION
 ```
 
 It prints `code`, `docs` or `comments` for each changed file. In `ci.yaml`:
@@ -129,6 +137,9 @@ It prints `code`, `docs` or `comments` for each changed file. In `ci.yaml`:
 - `r-code` is in the `needs` of `ci-ok`, so if it fails, `ci-ok` does too.
 - On a pull request it compares with `HEAD^1`: GitHub checks out the pull
   request merged into the base branch, so the first parent is that branch.
+- **`inst/` starts the tests too**, except the word list: apps, Stan models and
+  examples there are often what the tests use. Without it, 31 of the 73 changes
+  to `inst/` in reprokit would not have started the coverage.
 - **A file read as text keeps counting by file.** If a test or the docs read
   a source file as text, its comments matter: in flatcor the README shows
   `inst/examples/quick_start.R`, and in reprokit
@@ -137,6 +148,41 @@ It prints `code`, `docs` or `comments` for each changed file. In `ci.yaml`:
   `readLines`, `readChar` or `parse` on source files and leave those files
   out. In dmk only `README.Rmd` reads the standalone files (their license
   headers), and the README is not built in CI.
+
+### Not again after a merge
+
+A merge usually gives `main` exactly the files that just passed on the branch,
+so the same checks would run twice. `passed_before_merge.sh` prints `true` when
+
+- the push is one merge commit,
+- its files are the same as those of the merged branch, and
+- `ci-ok` passed on that branch.
+
+Then only pkgdown runs, because it publishes the website from `main`. In every
+other case, also after a squash merge, the checks run as usual. In `ci.yaml`, the
+`changes` job needs `checks: read` and `fetch-depth: 2`, and passes the answer on:
+
+```yaml
+      - id: merged
+        name: Did these files already pass on the branch?
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: echo "passed=$(.github/scripts/passed_before_merge.sh "$BEFORE")" >> "$GITHUB_OUTPUT"
+```
+
+The other checks then start with
+`if: needs.changes.outputs.passed != 'true' && ...`.
+
+The second run can only find something outside the files, such as a new version of
+a dependency or a package that is missing on GitHub. From November to December 2026
+that happened in 1 of 44 merges. The weekly runs are there for this, so do not
+leave those out.
+
+Codecov gets no new report from such a merge. It compares with an earlier commit
+instead, and the weekly run on `main` brings the number up to date. To do that
+sooner: `gh workflow run test-coverage.yaml`.
 
 ### One check that sums them up: `ci-ok`
 
@@ -267,6 +313,34 @@ Do this on your own computer, before you start a long run.
 - It does not see a variable that does not exist: that looks the same as a
   column name. The tests find those.
 
+For shell scripts, use ShellCheck: see [shell.md](shell.md#check-a-script-for-mistakes-shellcheck).
+
+### Tests outside a package: use edition 3
+
+In a package, `DESCRIPTION` says that the tests use testthat's edition 3. A
+project of scripts has no such line, so its tests use edition 2. There,
+`tolerance` in `expect_equal()` is absolute, and a wrong small number can pass:
+
+```r
+expect_equal(0.0110, 0.0105, tolerance = 0.001) # 5% off: passes in edition 2
+```
+
+Put this in a helper file next to the tests, such as `tests/helper.R`:
+
+```r
+testthat::local_edition(3, .env = testthat::teardown_env())
+```
+
+In edition 3 the tolerance is relative, but only when the expected number is
+larger than the tolerance: `expect_equal(2e-4, 1e-4, tolerance = 0.001)` still
+passes. So compare small numbers as a ratio with 1:
+
+```r
+expect_equal(estimate / expected, 1, tolerance = 0.001)
+```
+
+Tried with testthat 3.3.2. Source: <https://testthat.r-lib.org/articles/third-edition.html>
+
 ### For a simulation or pipeline: one small run of everything
 
 The tests of a package do not show whether a long pipeline still works from
@@ -277,7 +351,10 @@ own computer:
 
 1. Copy the code to `cache/smoke/`, so the test never touches real results.
 2. Make the plans there small: the smallest rows that together have every
-   method, every kind of data and every item, with a few datasets each.
+   method, every kind of data and every item. 2 datasets per task are usually
+   enough, 3 when the kurtosis is needed. Take batches of 1, so that a task
+   still has several batches. In the studies this took 56 minutes instead of
+   about 95 with twice as many datasets (one run each).
 3. Run the real script (`run.R`), then check three things: every study is
    finished and makes its tables, a second run has nothing left to do, and one
    dataset per study gives the same numbers again.
@@ -286,7 +363,8 @@ Run it with several workers, as in a real run: clashes over shared files only
 show then. On a small runner, pretend to have more cores with
 `R_PARALLELLY_AVAILABLECORES_SYSTEM=16`.
 
-It is slow, so skip it when only text or comments differ from `main`. This
+It is slow, so skip it when only text, comments or tests differ from `main`:
+the tests have a step of their own, and the smoke test does not use them. This
 needs `fetch-depth: 0` at the checkout, R, and `changed_code.R` in `ci/`:
 
 ```yaml
@@ -297,7 +375,8 @@ needs `fetch-depth: 0` at the checkout, R, and `changed_code.R` in `ci/`:
           files=$(git diff --name-only "$base" HEAD -- . \
             ':!*.R' ':!*.md' ':!.lintr' ':!air.toml' ':!.vscode' ':!.gitignore')
           code=$(Rscript ci/changed_code.R "$base")
-          code=$(printf '%s\n' "$code" | sed -n '/^code/p')
+          # not the tests
+          code=$(printf '%s\n' "$code" | sed -n '\,[/[:space:]]tests/,d; /^code/p')
           if [ -n "$files$code" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; fi
       - name: Smoke test
         if: steps.smoke.outputs.run == 'true'
@@ -545,6 +624,45 @@ on:
 - Schedules run only from `main`, so a new one starts after the merge.
 
 Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule>
+
+### When the website build cannot download a file
+
+Only for packages with a pkgdown website. While it builds the site, pkgdown
+downloads small files from outside servers (jsdelivr, cdnjs). Sometimes such a
+server refuses for a moment (`403 Forbidden`), and the check goes red while
+nothing is wrong with the package.
+
+This step downloads the files first, at most 3 times with 30 seconds in
+between. pkgdown keeps them, so the build does not need the server again. Put
+it in `pkgdown.yaml`, just before "Build site" (dmk's own file has it):
+
+```yaml
+      # An outside server sometimes refuses a file for a moment. pkgdown keeps what it downloaded,
+      # so the build below does not need the server again
+      - name: Download what the site needs, at most 3 tries
+        run: |
+          for (try in 1:3) {
+            problem <- tryCatch(
+              {
+                pkgdown::init_site(override = list(destination = tempfile("site-")))
+                NULL
+              },
+              error = identity
+            )
+            if (is.null(problem)) break
+            if (try == 3) stop(problem)
+            message("Try ", try, " failed: ", conditionMessage(problem))
+            unlink(tools::R_user_dir("pkgdown", "cache"), recursive = TRUE)
+            Sys.sleep(30)
+          }
+        shell: Rscript {0}
+```
+
+- A real mistake in the website still fails, at once in "Build site". Only a
+  `_pkgdown.yml` that cannot be read fails a minute later, after the 3 tries.
+- It does not help when a server is down for longer. Run the failed check again
+  later.
+- Tried with pkgdown 2.2.1.
 
 ### Wait for the result without asking over and over
 

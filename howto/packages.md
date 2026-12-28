@@ -221,6 +221,8 @@ branch and the site URL in `DESCRIPTION`. Then:
 
 - `pkgdown.yaml` (called by `ci.yaml`) builds the site on pull requests and
   deploys it on pushes to `main`.
+- If the build fails because a server refuses a download, see
+  [ci.md](ci.md#when-the-website-build-cannot-download-a-file).
 - GitHub Pages serves private repos only on a paid plan: a private package
   gets its site once it is public.
 - In `_pkgdown.yml`: `template: bootstrap: 5`, the shelf link to
