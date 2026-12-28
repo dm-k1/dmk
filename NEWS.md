@@ -1,4 +1,4 @@
-# dmk (development version)
+# dmk 0.7.0
 
 * Breaking change: the standalone files have dmk in their name, so a copy shows
   where it comes from: `standalone-theme.R` is now `standalone-dmk-theme.R`,

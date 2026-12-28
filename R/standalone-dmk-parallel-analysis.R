@@ -1,7 +1,7 @@
 # ---
 # repo: dm-k1/dmk
 # file: standalone-dmk-parallel-analysis.R
-# version: 0.6.0.9000
+# version: 0.7.0
 # last-updated: 2026-12-14
 # license: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 # imports: [cli, parallel, rlang]
