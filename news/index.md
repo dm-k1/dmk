@@ -8,6 +8,9 @@
 - `howto/simulation.md`: `seed_from()` gives the same seed for `200` and
   `200L`, in any order. This changes the seeds it makes, so keep the old
   one in a study with results.
+- New how-to `howto/containers.md`: when a study needs a container
+  image, what goes in it, and how to know later which image made a
+  result.
 - New how-to `howto/mise.md`: `mise run preview` shows which checks
   GitHub will run, and why, before a push.
 - New how-to `howto/restructuring.md`: restructuring a project without
