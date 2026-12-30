@@ -28,13 +28,16 @@
 #'   10000, about .004.
 #' @param seed A whole number. Defaults to one drawn from the current
 #'   random-number state, so `set.seed()` before the call also works.
-#' @param cores Number of cores. Runs in parallel with
-#'   [parallel::mclapply()]; on Windows always on one core.
+#' @param cores Number of cores, by default the option `mc.cores`, or 1. Runs in
+#'   parallel with [parallel::mclapply()]; on Windows always on one core.
 #' @return A data frame with one row per sample size and effect: `n`,
 #'   `effect`, `power`, `mcse` and `n_sims` (the simulations that did not
 #'   fail). The effect `"all"` is joint power: every effect significant in
 #'   the same simulation. Simulations where `generate` or `analyse` fails are
-#'   dropped with a warning.
+#'   dropped with a warning. So are missing results: the power of an effect is
+#'   over the simulations where it has a result, joint power over those where
+#'   every effect has one. If missing means "not significant" to you, let
+#'   `analyse` return `FALSE`.
 #' @seealso [power_find_n()] to search for the sample size that reaches a
 #'   target power; [boot_sig()] for bootstrap tests inside `analyse`;
 #'   [path_model()] to simulate path and mediation models.
@@ -47,7 +50,7 @@
 #'   n,
 #'   n_sims = 1000,
 #'   seed = NULL,
-#'   cores = 1L
+#'   cores = getOption("mc.cores", 1L)
 #' )
 #' @export
 #' @examples
@@ -84,7 +87,7 @@ NULL
 #'   multiples of 5 above `lower`.
 #' @param n_sims Number of simulations per sample size.
 #' @param seed A whole number, used at every sample size.
-#' @param cores Number of cores.
+#' @param cores Number of cores, by default the option `mc.cores`, or 1.
 #' @param checkpoint Optional path to a CSV file. Results are written there
 #'   after every step, and a rerun with the same `seed` and `n_sims` reuses
 #'   them, so a long search can stop and resume. Delete the file when you
@@ -105,7 +108,7 @@ NULL
 #'   by = 1,
 #'   n_sims = 1000,
 #'   seed = NULL,
-#'   cores = 1L,
+#'   cores = getOption("mc.cores", 1L),
 #'   checkpoint = NULL
 #' )
 #' @export
@@ -164,8 +167,11 @@ NULL
 #'   a named numeric vector of the coefficients of its predictors, such as
 #'   `list(m = c(x = 0.3), y = c(x = 0.1, m = 0.3))`. Predictors that are
 #'   never an outcome are exogenous.
-#' @param var Named variances of variables that should not have variance 1.
-#'   For a 50/50 binary predictor use `c(x = 0.25)`.
+#' @param var Named variances of variables in `paths` that should not have
+#'   variance 1.
+#'   For a 50/50 binary predictor use `c(x = 0.25)`. A coefficient is then the
+#'   change in the outcome for one unit of `x`, here the difference between the
+#'   two groups. The correlation is that times the SD of `x`: 0.5 gives 0.25.
 #' @param cor Named total correlations, such as `c("m1 ~~ m2" = -0.3)`.
 #' @return `path_model()` returns a list with `paths`, `vars` (all variables
 #'   in causal order), `exogenous`, `residual_cov` (the covariance matrix of
@@ -199,8 +205,10 @@ NULL
 #' @param n Number of rows to draw.
 #' @param exogenous Optional named list of functions of `n` that draw an
 #'   exogenous variable instead of a normal one, such as
-#'   `list(x = ~ rbinom(.x, 1, 0.5))`. Its variance should match `var`, and it
-#'   cannot be in `cor`.
+#'   `list(x = ~ rbinom(.x, 1, 0.5))`. It cannot be in `cor`, and its variance
+#'   must be the one in `var`. `path_sim()` checks that with 10,000 extra
+#'   values, which do not change your random numbers. It cannot check a function
+#'   that only works for `n`.
 #' @return `path_sim()` returns a data frame with one column per variable.
 #'   Residuals are normal and intercepts are 0.
 #' @usage

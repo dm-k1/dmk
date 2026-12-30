@@ -10,7 +10,7 @@ power_sim(
   n,
   n_sims = 1000,
   seed = NULL,
-  cores = 1L
+  cores = getOption("mc.cores", 1L)
 )
 }
 \arguments{
@@ -31,15 +31,18 @@ Carlo standard error (MCSE) of a power near .80 is about .013; with
 \item{seed}{A whole number. Defaults to one drawn from the current
 random-number state, so \code{set.seed()} before the call also works.}
 
-\item{cores}{Number of cores. Runs in parallel with
-\code{\link[parallel:mclapply]{parallel::mclapply()}}; on Windows always on one core.}
+\item{cores}{Number of cores, by default the option \code{mc.cores}, or 1. Runs in
+parallel with \code{\link[parallel:mclapply]{parallel::mclapply()}}; on Windows always on one core.}
 }
 \value{
 A data frame with one row per sample size and effect: \code{n},
 \code{effect}, \code{power}, \code{mcse} and \code{n_sims} (the simulations that did not
 fail). The effect \code{"all"} is joint power: every effect significant in
 the same simulation. Simulations where \code{generate} or \code{analyse} fails are
-dropped with a warning.
+dropped with a warning. So are missing results: the power of an effect is
+over the simulations where it has a result, joint power over those where
+every effect has one. If missing means "not significant" to you, let
+\code{analyse} return \code{FALSE}.
 }
 \description{
 Estimates power by simulation: draw a data set of size \code{n} with

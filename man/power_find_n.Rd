@@ -14,7 +14,7 @@ power_find_n(
   by = 1,
   n_sims = 1000,
   seed = NULL,
-  cores = 1L,
+  cores = getOption("mc.cores", 1L),
   checkpoint = NULL
 )
 }
@@ -38,7 +38,7 @@ multiples of 5 above \code{lower}.}
 
 \item{seed}{A whole number, used at every sample size.}
 
-\item{cores}{Number of cores.}
+\item{cores}{Number of cores, by default the option \code{mc.cores}, or 1.}
 
 \item{checkpoint}{Optional path to a CSV file. Results are written there
 after every step, and a rerun with the same \code{seed} and \code{n_sims} reuses
