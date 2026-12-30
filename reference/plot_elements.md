@@ -25,7 +25,8 @@ plot.
 - `scale_fill_cor()`: a purple-white-green fill scale from `-limit` to
   `limit`, for correlations and differences.
 
-- `scale_likert()`: an x or y scale with a break at every scale point.
+- `scale_likert()`: an x or y scale with a break at every scale point,
+  and room for a bar at the first and the last one.
 
 ## Usage
 
@@ -74,7 +75,8 @@ scale_likert(aesthetics = c("x", "y"), points = 7, ...)
 
 - limit:
 
-  The largest absolute value on the scale.
+  The largest absolute value on the scale. Larger ones get the same
+  colour.
 
 - aesthetics:
 

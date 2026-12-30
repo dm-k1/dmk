@@ -41,7 +41,8 @@ bayes_factor_layers(room = 0.6, colour = okabe_ito[["blue"]])
 
 - limit:
 
-  The largest absolute correlation on the fill scale.
+  The largest absolute correlation on the fill scale. Larger ones get
+  the same colour.
 
 - label_size:
 

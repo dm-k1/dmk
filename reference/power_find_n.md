@@ -25,7 +25,7 @@ power_find_n(
   by = 1,
   n_sims = 1000,
   seed = NULL,
-  cores = 1L,
+  cores = getOption("mc.cores", 1L),
   checkpoint = NULL
 )
 ```
@@ -69,7 +69,7 @@ power_find_n(
 
 - cores:
 
-  Number of cores.
+  Number of cores, by default the option `mc.cores`, or 1.
 
 - checkpoint:
 

@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">dmk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,7 +37,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://dm-k1.r-universe.dev">My packages</a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://dm-k1.r-universe.dev">R-universe</a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/dm-k1/dmk/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
@@ -51,7 +51,52 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>dmk is my personal toolbox of small, reusable R functions, grouped by topic. See the <a href="https://dm-k1.github.io/dmk/">package site</a> for the full reference.</p>
+<p>dmk is a toolbox for work in R: how-to guides, small functions, and files to copy into a project. The larger tools are packages of their own.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>I want to</th>
+<th>Go to</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>make a package, tests, plots, a simulation study or checks on GitHub</td>
+<td>the <a href="https://github.com/dm-k1/dmk/tree/main/howto" class="external-link">how-tos</a>
+</td>
+</tr>
+<tr>
+<td>write functions that are easy to use, read and test</td>
+<td>
+<a href="https://github.com/dm-k1/dmk/blob/main/howto/code.md" class="external-link">code.md</a> and <a href="https://github.com/dm-k1/dmk/blob/main/howto/testing.md" class="external-link">testing.md</a>
+</td>
+</tr>
+<tr>
+<td>use a function for permutation tests, power, parallel analysis, APA text, plots</td>
+<td>the <a href="https://dm-k1.github.io/dmk/reference/">reference</a>
+</td>
+</tr>
+<tr>
+<td>use such a function without installing dmk</td>
+<td><a href="#copying-code-into-a-project">Copying code into a project</a></td>
+</tr>
+<tr>
+<td>not run a slow step again when nothing changed</td>
+<td><a href="https://github.com/dm-k1/cached" class="external-link">cached</a></td>
+</tr>
+<tr>
+<td>run a simulation study until every result is precise enough</td>
+<td><a href="https://github.com/dm-k1/SimScheduler" class="external-link">SimScheduler</a></td>
+</tr>
+<tr>
+<td>fit a Bayesian regression in brms with a flat prior on the correlations or on R²</td>
+<td><a href="https://github.com/dm-k1/flatcor" class="external-link">flatcor</a></td>
+</tr>
+</tbody>
+</table>
+<p>None of these packages needs dmk.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -69,13 +114,17 @@
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
+<p>Do cars with a manual gearbox go further on a gallon? A permutation test, for a statistic that you write yourself:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/dm-k1/dmk" class="external-link">dmk</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/count_share.html">count_share</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="va">cyl</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   cyl  n   share</span></span>
-<span><span class="co">#&gt; 1   4 11 0.34375</span></span>
-<span><span class="co">#&gt; 2   6  7 0.21875</span></span>
-<span><span class="co">#&gt; 3   8 14 0.43750</span></span></code></pre></div>
+<span></span>
+<span><span class="va">mean_gap</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">first</span>, <span class="va">second</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">second</span><span class="op">$</span><span class="va">mpg</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">first</span><span class="op">$</span><span class="va">mpg</span><span class="op">)</span></span>
+<span><span class="va">observed</span> <span class="op">&lt;-</span> <span class="fu">mean_gap</span><span class="op">(</span><span class="va">mtcars</span><span class="op">[</span><span class="va">mtcars</span><span class="op">$</span><span class="va">am</span> <span class="op">==</span> <span class="fl">0</span>, <span class="op">]</span>, <span class="va">mtcars</span><span class="op">[</span><span class="va">mtcars</span><span class="op">$</span><span class="va">am</span> <span class="op">==</span> <span class="fl">1</span>, <span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">permuted</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/permute_groups.html">permute_groups</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="st">"am"</span>, <span class="va">mean_gap</span>, n_perm <span class="op">=</span> <span class="fl">999</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/perm_p.html">perm_p</a></span><span class="op">(</span><span class="va">observed</span>, <span class="va">permuted</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.002</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="copying-code-into-a-project">Copying code into a project<a class="anchor" aria-label="anchor" href="#copying-code-into-a-project"></a>
@@ -182,18 +231,17 @@
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>To cite package <span class="st">'dmk'</span> <span class="cf">in</span> publications use<span class="sc">:</span></span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
 <span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  Kloppenburg <span class="fu">D</span> (<span class="dv">2026</span>). _dmk<span class="sc">:</span> Personal Toolbox of Reusable R</span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  Functions_. R package version <span class="dv">0</span>.<span class="dv">7</span>.<span class="fl">0.9000</span>,</span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="sc">&lt;</span>https<span class="sc">:</span><span class="er">//</span>github.com<span class="sc">/</span>dm<span class="sc">-</span>k1<span class="sc">/</span>dmk<span class="sc">&gt;</span>.</span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>A BibTeX entry <span class="cf">for</span> LaTeX users is</span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a></span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  <span class="sc">@</span>Manual{,</span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>    title <span class="ot">=</span> {dmk<span class="sc">:</span> Personal Toolbox of Reusable R Functions},</span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>    author <span class="ot">=</span> {D.M. Kloppenburg},</span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>    year <span class="ot">=</span> {<span class="dv">2026</span>},</span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>    note <span class="ot">=</span> {R package version <span class="dv">0</span>.<span class="dv">7</span>.<span class="fl">0.9000</span>},</span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>    url <span class="ot">=</span> {https<span class="sc">:</span><span class="er">//</span>github.com<span class="sc">/</span>dm<span class="sc">-</span>k1<span class="sc">/</span>dmk},</span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>  }</span></code></pre></div>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  Functions_. R package version <span class="dv">0</span>.<span class="fl">8.0</span>, <span class="sc">&lt;</span>https<span class="sc">:</span><span class="er">//</span>github.com<span class="sc">/</span>dm<span class="sc">-</span>k1<span class="sc">/</span>dmk<span class="sc">&gt;</span>.</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>A BibTeX entry <span class="cf">for</span> LaTeX users is</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="sc">@</span>Manual{,</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>    title <span class="ot">=</span> {dmk<span class="sc">:</span> Personal Toolbox of Reusable R Functions},</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>    author <span class="ot">=</span> {D.M. Kloppenburg},</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>    year <span class="ot">=</span> {<span class="dv">2026</span>},</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>    note <span class="ot">=</span> {R package version <span class="dv">0</span>.<span class="fl">8.0</span>},</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>    url <span class="ot">=</span> {https<span class="sc">:</span><span class="er">//</span>github.com<span class="sc">/</span>dm<span class="sc">-</span>k1<span class="sc">/</span>dmk},</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  }</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="ai-statement">AI statement<a class="anchor" aria-label="anchor" href="#ai-statement"></a>

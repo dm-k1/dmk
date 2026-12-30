@@ -2,7 +2,7 @@
 
 Builds the text for a test result, such as `*t*(58) = 2.31, *p* = .025`,
 with italics in markdown. Vectorised over `value`, `p` and the degrees
-of freedom.
+of freedom, which have the same length or length 1.
 
 ## Usage
 
@@ -50,7 +50,8 @@ apa_test(statistic = c("t", "F", "chi2", "r", "z"), value, p,
 
 - na:
 
-  String for results where `value` or `p` is missing.
+  String for results where `value`, `p` or the degrees of freedom are
+  missing.
 
 ## Value
 

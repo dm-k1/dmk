@@ -1,4 +1,4 @@
-# List my packages on R-universe
+# List the packages in an R-universe
 
 Queries the R-universe API for the packages published there.
 

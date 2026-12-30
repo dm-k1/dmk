@@ -3,17 +3,15 @@
 in group are shuffled n_perm times, and each time the data are split
 into the rows labelled with the first and the second level, and
 statistic(first, second, ...) is computed on the two parts.
-The permutations run in parallel over getOption(&quot;mc.cores&quot;) cores with
-parallel::mclapply() (one core on Windows). For reproducible results
-in parallel, use RNGkind(&quot;L'Ecuyer-CMRG&quot;) and set.seed() before the
-call."><meta property="og:description" content="Builds a permutation distribution for a two-group comparison. The labels
+The permutations run in parallel over cores cores with
+parallel::mclapply() (one core on Windows). With set.seed() before the
+call, the results are the same on any number of cores."><meta property="og:description" content="Builds a permutation distribution for a two-group comparison. The labels
 in group are shuffled n_perm times, and each time the data are split
 into the rows labelled with the first and the second level, and
 statistic(first, second, ...) is computed on the two parts.
-The permutations run in parallel over getOption(&quot;mc.cores&quot;) cores with
-parallel::mclapply() (one core on Windows). For reproducible results
-in parallel, use RNGkind(&quot;L'Ecuyer-CMRG&quot;) and set.seed() before the
-call."></head><body>
+The permutations run in parallel over cores cores with
+parallel::mclapply() (one core on Windows). With set.seed() before the
+call, the results are the same on any number of cores."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -21,7 +19,7 @@ call."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">dmk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +31,7 @@ call."></head><body>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://dm-k1.r-universe.dev">My packages</a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://dm-k1.r-universe.dev">R-universe</a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/dm-k1/dmk/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
@@ -53,10 +51,9 @@ call."></head><body>
 in <code>group</code> are shuffled <code>n_perm</code> times, and each time the data are split
 into the rows labelled with the first and the second level, and
 <code>statistic(first, second, ...)</code> is computed on the two parts.</p>
-<p>The permutations run in parallel over <code>getOption("mc.cores")</code> cores with
-<code><a href="https://rdrr.io/r/parallel/mclapply.html" class="external-link">parallel::mclapply()</a></code> (one core on Windows). For reproducible results
-in parallel, use <code>RNGkind("L'Ecuyer-CMRG")</code> and <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the
-call.</p>
+<p>The permutations run in parallel over <code>cores</code> cores with
+<code><a href="https://rdrr.io/r/parallel/mclapply.html" class="external-link">parallel::mclapply()</a></code> (one core on Windows). With <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the
+call, the results are the same on any number of cores.</p>
     </div>
 
     <div class="section level2">
@@ -68,7 +65,8 @@ call.</p>
 <span>  <span class="va">...</span>,</span>
 <span>  n_perm <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>  strata <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  levels <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  levels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  cores <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"mc.cores"</span>, <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -81,7 +79,8 @@ call.</p>
 
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
-<dd><p>Name of the column with the group labels.</p></dd>
+<dd><p>Name of the column with the group labels. It must not have
+missing values.</p></dd>
 
 
 <dt id="arg-statistic">statistic<a class="anchor" aria-label="anchor" href="#arg-statistic"></a></dt>
@@ -101,12 +100,17 @@ value per statistic).</p></dd>
 <dt id="arg-strata">strata<a class="anchor" aria-label="anchor" href="#arg-strata"></a></dt>
 <dd><p>Optional name of a column. If given, labels are shuffled
 only within each of its groups, so every split keeps the observed
-number of rows per label in each stratum.</p></dd>
+number of rows per label in each stratum. It must not have missing values.</p></dd>
 
 
 <dt id="arg-levels">levels<a class="anchor" aria-label="anchor" href="#arg-levels"></a></dt>
 <dd><p>The two labels to compare, in order. Defaults to the levels
-of <code>group</code> if it is a factor, otherwise its sorted unique values.</p></dd>
+of <code>group</code> if it is a factor, otherwise its sorted unique values. Rows
+of other groups are left out.</p></dd>
+
+
+<dt id="arg-cores">cores<a class="anchor" aria-label="anchor" href="#arg-cores"></a></dt>
+<dd><p>Number of cores. Defaults to the <code>mc.cores</code> option, or 1.</p></dd>
 
 </dl></div>
     <div class="section level2">

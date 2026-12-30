@@ -26,8 +26,11 @@ path_sim(model, n, exogenous = list())
 
 - var:
 
-  Named variances of variables that should not have variance 1. For a
-  50/50 binary predictor use `c(x = 0.25)`.
+  Named variances of variables in `paths` that should not have
+  variance 1. For a 50/50 binary predictor use `c(x = 0.25)`. A
+  coefficient is then the change in the outcome for one unit of `x`,
+  here the difference between the two groups. The correlation is that
+  times the SD of `x`: 0.5 gives 0.25.
 
 - cor:
 
@@ -45,8 +48,10 @@ path_sim(model, n, exogenous = list())
 
   Optional named list of functions of `n` that draw an exogenous
   variable instead of a normal one, such as
-  `list(x = ~ rbinom(.x, 1, 0.5))`. Its variance should match `var`, and
-  it cannot be in `cor`.
+  `list(x = ~ rbinom(.x, 1, 0.5))`. It cannot be in `cor`, and its
+  variance must be the one in `var`. `path_sim()` checks that with
+  10,000 extra values, which do not change your random numbers. It
+  cannot check a function that only works for `n`.
 
 ## Value
 

@@ -1,6 +1,6 @@
-# Install my packages from R-universe
+# Install packages from an R-universe
 
-Install my packages from R-universe
+Install packages from an R-universe
 
 ## Usage
 

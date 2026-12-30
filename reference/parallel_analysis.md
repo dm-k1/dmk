@@ -14,14 +14,12 @@ data sets, in which each column is drawn with replacement on its own, so
 the columns are unrelated but keep their own distribution. A resampled
 data set whose correlations have missing values is drawn again.
 
-The resampling runs in parallel over `getOption("mc.cores")` cores with
-[`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html) (one
-core on Windows); inside the workers `mc.cores` is set to 1, so a
-correlation function that forks itself does not fork again. For
-reproducible results in parallel, use `RNGkind("L'Ecuyer-CMRG")` and
-[`set.seed()`](https://rdrr.io/r/base/Random.html) before the call. On
-one core and with the same seed, the result equals
-[`psych::fa.parallel()`](https://rdrr.io/pkg/psych/man/fa.parallel.html)'s.
+With [`set.seed()`](https://rdrr.io/r/base/Random.html) before the call,
+the result is the same on any number of cores, and equals that of
+[`psych::fa.parallel()`](https://rdrr.io/pkg/psych/man/fa.parallel.html)
+when no data set is drawn again. That is for a `cor` that does not use
+random numbers itself. The option `mc.cores` is 1 inside the workers, so
+a correlation function that forks itself does not fork again.
 
 Adapted from psych 2.6.5 (William Revelle), so this function and its
 standalone file are GPL (\>= 2).
@@ -34,7 +32,8 @@ parallel_analysis(
   cor = stats::cor,
   n_iter = 20,
   quant = 0.95,
-  max_tries = 100
+  max_tries = 100,
+  cores = getOption("mc.cores", 1L)
 )
 ```
 
@@ -63,6 +62,12 @@ parallel_analysis(
 
   How often a resampled data set is drawn again when its correlations
   have missing values, before giving up.
+
+- cores:
+
+  Number of cores. Runs in parallel with
+  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html); on
+  Windows always on one core.
 
 ## Value
 

@@ -25,7 +25,7 @@ left as it was."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">dmk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,7 +37,7 @@ left as it was."></head><body>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://dm-k1.r-universe.dev">My packages</a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://dm-k1.r-universe.dev">R-universe</a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/dm-k1/dmk/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
@@ -73,7 +73,7 @@ left as it was.</p>
 <span>  <span class="va">n</span>,</span>
 <span>  n_sims <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  cores <span class="op">=</span> <span class="fl">1L</span></span>
+<span>  cores <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"mc.cores"</span>, <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -109,8 +109,8 @@ random-number state, so <code><a href="https://rdrr.io/r/base/Random.html" class
 
 
 <dt id="arg-cores">cores<a class="anchor" aria-label="anchor" href="#arg-cores"></a></dt>
-<dd><p>Number of cores. Runs in parallel with
-<code><a href="https://rdrr.io/r/parallel/mclapply.html" class="external-link">parallel::mclapply()</a></code>; on Windows always on one core.</p></dd>
+<dd><p>Number of cores, by default the option <code>mc.cores</code>, or 1. Runs in
+parallel with <code><a href="https://rdrr.io/r/parallel/mclapply.html" class="external-link">parallel::mclapply()</a></code>; on Windows always on one core.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -119,7 +119,10 @@ random-number state, so <code><a href="https://rdrr.io/r/base/Random.html" class
 <code>effect</code>, <code>power</code>, <code>mcse</code> and <code>n_sims</code> (the simulations that did not
 fail). The effect <code>"all"</code> is joint power: every effect significant in
 the same simulation. Simulations where <code>generate</code> or <code>analyse</code> fails are
-dropped with a warning.</p>
+dropped with a warning. So are missing results: the power of an effect is
+over the simulations where it has a result, joint power over those where
+every effect has one. If missing means "not significant" to you, let
+<code>analyse</code> return <code>FALSE</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

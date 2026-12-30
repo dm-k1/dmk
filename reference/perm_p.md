@@ -4,7 +4,8 @@ Computes p-values from a permutation distribution as \\(k + 1) / (n +
 1)\\, where \\k\\ is the number of permuted values at least as extreme
 as the observed one and \\n\\ the number of permutations (Phipson &
 Smyth, 2010). Counting the observed data as one of the permutations
-keeps the p-value above zero.
+keeps the p-value above zero. Values that differ only by a rounding
+error count as equal.
 
 ## Usage
 
@@ -37,7 +38,8 @@ perm_p(observed, permuted, lower = FALSE)
 
 ## Value
 
-A numeric vector of p-values, named like `observed`.
+A numeric vector of p-values, named like `observed`; `NA` where
+`observed` is missing.
 
 ## References
 

@@ -1,8 +1,20 @@
 # dmk
 
-dmk is my personal toolbox of small, reusable R functions, grouped by
-topic. See the [package site](https://dm-k1.github.io/dmk/) for the full
-reference.
+dmk is a toolbox for work in R: how-to guides, small functions, and
+files to copy into a project. The larger tools are packages of their
+own.
+
+| I want to | Go to |
+|----|----|
+| make a package, tests, plots, a simulation study or checks on GitHub | the [how-tos](https://github.com/dm-k1/dmk/tree/main/howto) |
+| write functions that are easy to use, read and test | [code.md](https://github.com/dm-k1/dmk/blob/main/howto/code.md) and [testing.md](https://github.com/dm-k1/dmk/blob/main/howto/testing.md) |
+| use a function for permutation tests, power, parallel analysis, APA text, plots | the [reference](https://dm-k1.github.io/dmk/reference/) |
+| use such a function without installing dmk | [Copying code into a project](#copying-code-into-a-project) |
+| not run a slow step again when nothing changed | [cached](https://github.com/dm-k1/cached) |
+| run a simulation study until every result is precise enough | [SimScheduler](https://github.com/dm-k1/SimScheduler) |
+| fit a Bayesian regression in brms with a flat prior on the correlations or on R² | [flatcor](https://github.com/dm-k1/flatcor) |
+
+None of these packages needs dmk.
 
 ## Installation
 
@@ -26,14 +38,20 @@ pak::pak("dm-k1/dmk")
 
 ## Example
 
+Do cars with a manual gearbox go further on a gallon? A permutation
+test, for a statistic that you write yourself:
+
 ``` r
 
 library(dmk)
-count_share(mtcars, cyl)
-#>   cyl  n   share
-#> 1   4 11 0.34375
-#> 2   6  7 0.21875
-#> 3   8 14 0.43750
+
+mean_gap <- function(first, second) mean(second$mpg) - mean(first$mpg)
+observed <- mean_gap(mtcars[mtcars$am == 0, ], mtcars[mtcars$am == 1, ])
+
+set.seed(1)
+permuted <- permute_groups(mtcars, "am", mean_gap, n_perm = 999)
+perm_p(observed, permuted)
+#> [1] 0.002
 ```
 
 ## Copying code into a project
@@ -96,8 +114,7 @@ citation("dmk")
 To cite package 'dmk' in publications use:
 
   Kloppenburg D (2026). _dmk: Personal Toolbox of Reusable R
-  Functions_. R package version 0.7.0.9000,
-  <https://github.com/dm-k1/dmk>.
+  Functions_. R package version 0.8.0, <https://github.com/dm-k1/dmk>.
 
 A BibTeX entry for LaTeX users is
 
@@ -105,7 +122,7 @@ A BibTeX entry for LaTeX users is
     title = {dmk: Personal Toolbox of Reusable R Functions},
     author = {D.M. Kloppenburg},
     year = {2026},
-    note = {R package version 0.7.0.9000},
+    note = {R package version 0.8.0},
     url = {https://github.com/dm-k1/dmk},
   }
 ```

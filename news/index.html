@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dmk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,7 +19,7 @@
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://dm-k1.r-universe.dev">My packages</a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://dm-k1.r-universe.dev">R-universe</a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/dm-k1/dmk/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
@@ -34,8 +34,46 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="dmk-development-version">dmk (development version)<a class="anchor" aria-label="anchor" href="#dmk-development-version"></a></h2>
-<ul><li>The setup steps of the CI jobs stop after 10 minutes, for when a download stalls. <code>howto/ci.md</code> says what to do then, and how to see the results on R-devel.</li>
+<h2 class="pkg-version" data-toc-text="0.8.0" id="dmk-080">dmk 0.8.0<a class="anchor" aria-label="anchor" href="#dmk-080"></a></h2>
+<ul><li>Breaking change: <code>count_share()</code> and <code>install_snippets()</code> are removed. In place of <code>count_share(data, x)</code>: <code>dplyr::count(data, x) |&gt; dplyr::mutate(share = n / sum(n))</code>.</li>
+<li>
+<code><a href="../reference/perm_p.html">perm_p()</a></code> counts a permutation that equals the observed value but for a rounding error. The p-value could be too low, mostly for small groups and scores with decimals.</li>
+<li>
+<code><a href="../reference/permute_groups.html">permute_groups()</a></code> and <code><a href="../reference/parallel_analysis.html">parallel_analysis()</a></code> give the same results for the same seed on any number of cores, without <code>RNGkind("L'Ecuyer-CMRG")</code>. On one core the numbers stay as they were, unless <code>statistic</code> uses random numbers or a resample is drawn again.</li>
+<li>
+<code><a href="../reference/path_model.html">path_sim()</a></code> stops when your own generator has another variance than the model, or gives another number of values than <code>n</code>. Before, the effects were not the ones you asked for.</li>
+<li>
+<code><a href="../reference/plot_elements.html">scale_likert()</a></code> keeps the bars at the first and the last scale point, which ggplot2 dropped. The axis is half a point longer on both sides.</li>
+<li>
+<code><a href="../reference/plot_elements.html">scale_fill_cor()</a></code> and <code><a href="../reference/statistic_plots.html">cor_layers()</a></code> give a correlation beyond <code>limit</code> the end colour. It was white, as if there was no correlation.</li>
+<li>
+<code><a href="../reference/statistic_plots.html">perm_layers()</a></code> shows <code>p &lt; 0.001</code> and not <code>p = 0.000</code>.</li>
+<li>
+<code><a href="../reference/parallel_analysis.html">parallel_analysis()</a></code> has <code>cores</code>, as the other functions that run in parallel. It stops when one of the parallel processes is lost; before, that resample was left out without a word.</li>
+<li>
+<code><a href="../reference/dry_run_script.html">dry_run_script()</a></code> says that a path is outside the project also when that folder starts with the name of the project, such as <code>proj_old</code> next to <code>proj</code>.</li>
+<li>
+<code><a href="../reference/path_model.html">path_model()</a></code> stops at a name in <code>var</code> that is not in <code>paths</code>. A misspelled name added a variable, and the one that was meant kept variance 1.</li>
+<li>
+<code><a href="../reference/apa_test.html">apa_test()</a></code> stops when its values have different lengths, and gives <code>na</code> when the degrees of freedom are missing. The <code>apa_*()</code> functions give no text for no values, and <code><a href="../reference/apa_df.html">apa_df()</a></code> accepts <code>Inf</code>.</li>
+<li>
+<code><a href="../reference/power_sim.html">power_sim()</a></code> and <code><a href="../reference/power_find_n.html">power_find_n()</a></code> use the option <code>mc.cores</code> when you do not give <code>cores</code>, as the other functions do. It was 1 core. The results stay the same.</li>
+<li>
+<code><a href="../reference/power_sim.html">power_sim()</a></code> and <code><a href="../reference/power_find_n.html">power_find_n()</a></code>: joint power counts only simulations where every effect has a result. It was too low when <code>analyse</code> sometimes gave a missing result. There is now a warning when that happens. Without missing results, nothing changes.</li>
+<li>
+<code><a href="../reference/permute_groups.html">permute_groups()</a></code> leaves out rows of other groups. With <code>levels</code>, their values ended up in the two groups that were compared, so the p-values could be wrong. Data with exactly two groups and no missing values give the same results as before.</li>
+<li>
+<code><a href="../reference/permute_groups.html">permute_groups()</a></code> stops when <code>group</code> or <code>strata</code> has a missing value, or when <code>levels</code> has a group that is not in the data. Before, it gave results that could be wrong.</li>
+<li>
+<code><a href="../reference/perm_p.html">perm_p()</a></code> gives <code>NA</code> for a missing observed value. It gave the smallest possible p-value.</li>
+<li>
+<code><a href="../reference/permute_groups.html">permute_groups()</a></code> has an argument <code>cores</code>; the default is still the <code>mc.cores</code> option.</li>
+<li>The README starts with what you can do, and names the other packages. The how-tos are written for any reader, and no longer about one set of projects.</li>
+<li>
+<code>howto/code.md</code> starts with using a function or package yourself, and has new parts on names that the user chose and on what you save. <code>howto/testing.md</code> says how to choose a case where a mistake shows. New <code>snippets/plant_mistakes.R</code> tests whether the tests notice a mistake.</li>
+<li>
+<code>howto/simulation.md</code> and <code>howto/parallel.md</code> point to SimScheduler.</li>
+<li>The setup steps of the CI jobs stop after 10 minutes, for when a download stalls. <code>howto/ci.md</code> says what to do then, and how to see the results on R-devel.</li>
 <li>
 <code>howto/simulation.md</code>: <code>seed_from()</code> gives the same seed for <code>200</code> and <code>200L</code>, in any order. This changes the seeds it makes, so keep the old one in a study with results.</li>
 <li>New how-to <code>howto/containers.md</code>: when a study needs a container image, what goes in it, and how to know later which image made a result.</li>

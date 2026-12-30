@@ -21,7 +21,7 @@ power_sim(
   n,
   n_sims = 1000,
   seed = NULL,
-  cores = 1L
+  cores = getOption("mc.cores", 1L)
 )
 ```
 
@@ -57,7 +57,8 @@ power_sim(
 
 - cores:
 
-  Number of cores. Runs in parallel with
+  Number of cores, by default the option `mc.cores`, or 1. Runs in
+  parallel with
   [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html); on
   Windows always on one core.
 
@@ -67,7 +68,10 @@ A data frame with one row per sample size and effect: `n`, `effect`,
 `power`, `mcse` and `n_sims` (the simulations that did not fail). The
 effect `"all"` is joint power: every effect significant in the same
 simulation. Simulations where `generate` or `analyse` fails are dropped
-with a warning.
+with a warning. So are missing results: the power of an effect is over
+the simulations where it has a result, joint power over those where
+every effect has one. If missing means "not significant" to you, let
+`analyse` return `FALSE`.
 
 ## See also
 

@@ -84,11 +84,6 @@
 - [`apa_test()`](https://dm-k1.github.io/dmk/reference/apa_test.md) :
   Format a test result in APA style
 
-## dplyr extensions
-
-- [`count_share()`](https://dm-k1.github.io/dmk/reference/count_share.md)
-  : Count rows per group and add each group's share
-
 ## Checking code
 
 - [`dry_run_script()`](https://dm-k1.github.io/dmk/reference/dry_run_script.md)
@@ -103,17 +98,12 @@
 - [`use_apa_paper()`](https://dm-k1.github.io/dmk/reference/use_apa_paper.md)
   : Start an APA paper with Quarto
 
-## Editor helpers
-
-- [`install_snippets()`](https://dm-k1.github.io/dmk/reference/install_snippets.md)
-  : Install the dmk RStudio snippets
-
-## My packages (the shelf)
+## Packages on R-universe
 
 - [`install_my_packages()`](https://dm-k1.github.io/dmk/reference/install_my_packages.md)
-  : Install my packages from R-universe
+  : Install packages from an R-universe
 - [`my_packages()`](https://dm-k1.github.io/dmk/reference/my_packages.md)
-  : List my packages on R-universe
+  : List the packages in an R-universe
 
 ## Package
 
