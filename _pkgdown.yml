@@ -6,7 +6,7 @@ navbar:
     right: [search, shelf, github]
   components:
     shelf:
-      text: My packages
+      text: R-universe
       href: https://dm-k1.r-universe.dev
 reference:
   - title: Permutation tests
@@ -21,15 +21,11 @@ reference:
     contents: has_concept("plotting")
   - title: APA reporting
     contents: has_concept("reporting")
-  - title: dplyr extensions
-    contents: has_concept("dplyr extensions")
   - title: Checking code
     contents: has_concept("code checks")
   - title: Templates
     contents: has_concept("templates")
-  - title: Editor helpers
-    contents: has_concept("editor helpers")
-  - title: My packages (the shelf)
+  - title: Packages on R-universe
     contents: has_concept("shelf")
   - title: Package
     contents: dmk-package
