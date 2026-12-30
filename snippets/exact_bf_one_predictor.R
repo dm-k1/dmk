@@ -1,17 +1,18 @@
 # Exact Bayes factors for one predictor, against the intercept-only model.
 #
 # Model: y = alpha + b x + e, e ~ N(0, sigma^2); flat prior on alpha, 1/sigma
-# on sigma (the reference priors, shared by both models). The flatcor prior
-# with shape a: R^2 ~ Beta(a, 1) with a random sign, so R has density
-# a |R|^(2a - 1) on (-1, 1). flat_r is a = 1/2, flat_r_squared is a = 1 (with
-# one predictor, joint_partial_r is the same prior as flat_r).
+# on sigma (the reference priors, shared by both models). The prior
+# with shape a, as in the package flatcor: R^2 ~ Beta(a, 1) with a random sign,
+# so R has density a |R|^(2a - 1) on (-1, 1). flat_r is a = 1/2, flat_r_squared
+# is a = 1 (with one predictor, joint_partial_r is the same prior as flat_r).
 # R is turned into b by b = sigma * f / sd(x), with f = R / sqrt(1 - R^2) and
-# sd(x) the population-style SD of x (divided by N), as in flatcor's to_b().
+# sd(x) the population-style SD of x (divided by N).
 #
 # Three ways to the same number, written independently of each other:
-#   exact_log_bf10()     alpha and sigma integrated out by hand, then R by integrate()
+#   exact_log_bf10()     alpha and sigma integrated out by hand, then R by
+#                        integrate()
 #   brute_log_bf10()     alpha by hand, then sigma and R both by integrate()
-#   appendix_log_bf10()  the 1F1 formula of the paper's appendix A, section 7, step 4
+#   appendix_log_bf10()  a closed formula with the hypergeometric function 1F1
 
 # log of the integral over v > 0 of v^(N-2) exp(-v^2/2 + t v)
 log_v_integral <- function(t, N) {
@@ -130,7 +131,8 @@ log_1F1 <- function(A, B, z) {
   top + log(sum(exp(terms - top)))
 }
 
-# The appendix formula: BF = int_0^inf exp(-N f^2/2) 1F1((N-1)/2; k/2; N R^2 f^2/2) p_a(f) df,
+# The appendix formula:
+#   BF = int_0^inf exp(-N f^2/2) 1F1((N-1)/2; k/2; N R^2 f^2/2) p_a(f) df,
 # with p_a(f) = 2a f^(2a-1) / (1 + f^2)^(a+1); here k = 1 and R^2 = r^2.
 appendix_log_bf10 <- function(r, N, a) {
   log_term <- function(f) {
