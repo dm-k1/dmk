@@ -2,7 +2,7 @@
 # repo: dm-k1/dmk
 # file: standalone-dmk-apa.R
 # version: 0.7.0
-# last-updated: 2026-12-14
+# last-updated: 2026-12-29
 # license: https://opensource.org/license/mit
 # imports: [cli, rlang]
 # ---
@@ -13,6 +13,11 @@
 # or download the file into a script folder and source() it.
 #
 # ## Changelog
+#
+# 2026-12-29:
+# * apa_test() stops when its values have different lengths, and gives `na` when
+#   the degrees of freedom are missing.
+# * No text for no values, and apa_df() accepts Inf.
 #
 # 2026-12-14:
 # * First release: apa_number(), apa_p(), apa_ci(), apa_df(), apa_test().
@@ -41,7 +46,8 @@ apa_number <- function(
     out <- sub("^0\\.", ".", out)
   }
   negative <- !is.na(rounded) & rounded < 0
-  # paste0() rather than sub(): sub() mangles a non-ASCII replacement in a C locale
+  # paste0() rather than sub(): sub() mangles a non-ASCII replacement in a C
+  # locale
   out[negative] <- paste0(minus, out[negative])
   out[is.na(x)] <- na
   out
@@ -84,7 +90,8 @@ apa_ci <- function(
     apa_number(lower, digits, leading_zero, minus = minus),
     ", ",
     apa_number(upper, digits, leading_zero, minus = minus),
-    "]"
+    "]",
+    recycle0 = TRUE # no intervals, no text
   )
   out[is.na(lower) | is.na(upper)] <- na
   out
@@ -92,7 +99,7 @@ apa_ci <- function(
 
 apa_df <- function(df, digits = 2, na = "") {
   apa_check_numeric(df, "df")
-  whole <- !is.na(df) & abs(df - round(df)) < 1e-8
+  whole <- is.finite(df) & abs(df - round(df)) < 1e-8
   out <- apa_number(df, digits = digits, big_mark = "", na = na)
   out[whole] <- apa_number(df[whole], digits = 0, big_mark = "")
   out
@@ -117,6 +124,18 @@ apa_test <- function(
   if (statistic == "F" && is.null(df2)) {
     cli::cli_abort("An {.val F} test needs {.arg df2}.")
   }
+  # an argument that is not needed is NULL, with length 0
+  sizes <- c(
+    length(value),
+    length(p),
+    if (needs_df1) length(df1),
+    if (statistic == "F") length(df2)
+  )
+  if (length(unique(sizes[sizes != 1])) > 1) {
+    cli::cli_abort(
+      "{.arg value}, {.arg p} and the degrees of freedom must have the same length, or length 1."
+    )
+  }
   italic <- if (markdown) function(s) paste0("*", s, "*") else identity
   label <- switch(
     statistic,
@@ -139,9 +158,17 @@ apa_test <- function(
     ", ",
     italic("p"),
     " ",
-    p_part
+    p_part,
+    recycle0 = TRUE # no results, no text
   )
-  out[is.na(value) | is.na(p)] <- na
+  missing <- is.na(value) | is.na(p)
+  if (needs_df1) {
+    missing <- missing | is.na(df1)
+  }
+  if (statistic == "F") {
+    missing <- missing | is.na(df2)
+  }
+  out[missing] <- na
   out
 }
 
@@ -155,7 +182,7 @@ apa_check_digits <- function(digits, call = rlang::caller_env()) {
   if (
     !is.numeric(digits) ||
       length(digits) != 1 ||
-      is.na(digits) ||
+      !is.finite(digits) ||
       digits < 0 ||
       digits %% 1 != 0
   ) {

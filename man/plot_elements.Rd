@@ -39,7 +39,8 @@ scale_likert(aesthetics = c("x", "y"), points = 7, ...)
 
 \item{room, left}{Room on the right and the left, as a share of the range.}
 
-\item{limit}{The largest absolute value on the scale.}
+\item{limit}{The largest absolute value on the scale. Larger ones get the
+same colour.}
 
 \item{aesthetics}{\code{"x"} or \code{"y"}.}
 
@@ -67,7 +68,8 @@ discrete y axis, for \code{divider_lines()}.
 \item \code{label_room()}: an x expansion with room on the right for labels.
 \item \code{scale_fill_cor()}: a purple-white-green fill scale from \code{-limit} to
 \code{limit}, for correlations and differences.
-\item \code{scale_likert()}: an x or y scale with a break at every scale point.
+\item \code{scale_likert()}: an x or y scale with a break at every scale point, and
+room for a bar at the first and the last one.
 }
 }
 \examples{

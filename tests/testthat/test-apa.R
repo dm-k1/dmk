@@ -30,6 +30,7 @@ test_that("apa_number() checks its input", {
   expect_error(apa_number("a"), "numeric")
   expect_error(apa_number(1, digits = 1.5), "whole number")
   expect_error(apa_number(1, digits = -1), "whole number")
+  expect_error(apa_number(1, digits = Inf), "whole number")
 })
 
 test_that("apa_p() follows APA cut-offs", {
@@ -89,6 +90,32 @@ test_that("apa_test() is vectorised and returns `na` for missing results", {
     apa_test("t", c(2, NA), c(0.04, 0.5), df1 = c(10, 12.5), markdown = FALSE),
     c("t(10) = 2.00, p = .040", "")
   )
+})
+
+test_that("no values give no text", {
+  none <- numeric()
+  expect_equal(apa_number(none), character())
+  expect_equal(apa_p(none, with_sign = TRUE), character())
+  expect_equal(apa_ci(none, none), character())
+  expect_equal(apa_df(none), character())
+  expect_equal(apa_test("t", none, none, df1 = none), character())
+  expect_equal(apa_test("t", none, none, df1 = 5), character())
+})
+
+test_that("apa_df() accepts infinite degrees of freedom", {
+  expect_equal(apa_df(c(Inf, 5, 6.5)), c("Inf", "5", "6.50"))
+})
+
+test_that("apa_test() returns `na` when the degrees of freedom are missing", {
+  out <- apa_test("t", c(2, 3), 0.04, df1 = c(NA, 9), na = "-")
+  expect_equal(out, c("-", "*t*(9) = 3.00, *p* = .040"))
+  expect_equal(apa_test("F", 2, 0.04, df1 = 1, df2 = NA, na = "-"), "-")
+})
+
+test_that("apa_test() does not mix values of different lengths", {
+  expect_error(apa_test("z", c(1, 2, 3, 4), c(0.1, 0.2)), "same length")
+  expect_error(apa_test("t", c(1, 2), 0.1, df1 = 1:3), "same length")
+  expect_length(apa_test("F", c(1, 2), 0.1, df1 = 1, df2 = 1:2), 2)
 })
 
 test_that("apa_test() asks for the degrees of freedom it needs", {

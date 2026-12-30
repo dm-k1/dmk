@@ -2,17 +2,18 @@
 # repo: dm-k1/dmk
 # file: standalone-dmk-plot-layers.R
 # version: 0.7.0
-# last-updated: 2026-12-14
+# last-updated: 2026-12-29
 # license: https://opensource.org/license/mit
-# imports: [ggplot2, rlang]
+# imports: [cli, ggplot2, rlang]
 # dependencies: [standalone-dmk-theme.R]
 # ---
 #
 # Copyright (c) 2026 D.M. Kloppenburg. MIT licence: keep this notice in copies.
 #
-# Copy into a project with usethis::use_standalone("dm-k1/dmk", "dmk-plot-layers"),
-# or download it with standalone-dmk-theme.R into a script folder and source()
-# both, the theme first.
+# Copy into a project with
+# usethis::use_standalone("dm-k1/dmk", "dmk-plot-layers"), or download it with
+# standalone-dmk-theme.R into a script folder and source() both, the theme
+# first.
 #
 # Reusable ggplot2 layers, in levels: each level is built from the ones
 # above it.
@@ -25,6 +26,14 @@
 # made with, call set_theme_dmk(geoms = TRUE) first.
 #
 # ## Changelog
+#
+# 2026-12-29:
+# * scale_fill_cor() gives values beyond `limit` the end colour. They were
+#   white, as 0 is.
+# * perm_layers() shows "p < 0.001" and not "p = 0.000".
+# * scale_likert() keeps the bars at the first and the last point. ggplot2
+#   dropped them.
+# * scree_plot() says what is wrong when `pa` is not from parallel_analysis().
 #
 # 2026-12-14:
 # * First release.
@@ -92,6 +101,8 @@ scale_fill_cor <- function(limit = 1, ...) {
     mid = "white",
     high = "#1B7837",
     limits = c(-limit, limit),
+    # beyond the limit: the end colour, because white means no correlation
+    oob = function(x, range) pmin(pmax(x, range[1]), range[2]),
     na.value = "white",
     guide = "none",
     ...
@@ -105,7 +116,8 @@ scale_likert <- function(aesthetics = c("x", "y"), points = 7, ...) {
     x = ggplot2::scale_x_continuous,
     y = ggplot2::scale_y_continuous
   )
-  scale(limits = c(1, points), breaks = seq_len(points), ...)
+  # half a point extra on both sides: ggplot2 drops a bar that ends outside
+  scale(limits = c(0.5, points + 0.5), breaks = seq_len(points), ...)
 }
 
 # ==== 2. Plot types ====
@@ -243,8 +255,16 @@ scree_layers <- function(colour = okabe_ito[["blue"]], top = NA) {
 }
 
 scree_plot <- function(pa, colours = NULL, title = NULL) {
-  if (all(c("pc.values", "pc.simr.ci") %in% names(pa))) {
+  is_result <- function(x) {
+    is.list(x) && all(c("pc.values", "pc.simr.ci", "ncomp") %in% names(x))
+  }
+  if (is_result(pa)) {
     pa <- list(pa)
+  }
+  if (!is.list(pa) || length(pa) == 0 || !all(vapply(pa, is_result, NA))) {
+    cli::cli_abort(
+      "{.arg pa} must be the result of {.fn parallel_analysis}, or a list of them."
+    )
   }
   # as scree_data() does, without depending on the GPL standalone
   data <- lapply(pa, function(x) {
@@ -277,11 +297,12 @@ scree_plot <- function(pa, colours = NULL, title = NULL) {
 }
 
 perm_layers <- function(observed, p, bins = 40, fill = "grey80") {
+  p_text <- if (isTRUE(p < 0.001)) "p < 0.001" else sprintf("p = %.3f", p)
   list(
     hist_layers(bins = bins, fill = fill, colour = "white"),
     highlight_line(observed),
     ggplot2::labs(
-      subtitle = sprintf("observed = %.2f, p = %.3f", observed, p),
+      subtitle = sprintf("observed = %.2f, %s", observed, p_text),
       x = NULL,
       y = "Permutations"
     )

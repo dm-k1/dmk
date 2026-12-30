@@ -93,7 +93,7 @@ NULL
 #'
 #' Builds the text for a test result, such as `*t*(58) = 2.31, *p* = .025`,
 #' with italics in markdown. Vectorised over `value`, `p` and the degrees of
-#' freedom.
+#' freedom, which have the same length or length 1.
 #'
 #' @param statistic The test statistic: `"t"`, `"F"`, `"chi2"`, `"r"` or `"z"`.
 #'   A correlation (`"r"`) prints without the leading zero.
@@ -104,7 +104,8 @@ NULL
 #' @param digits Decimals for the statistic.
 #' @param p_digits Decimals for the p-value, as in [apa_p()].
 #' @param markdown Put the symbols in markdown italics (`*t*`)?
-#' @param na String for results where `value` or `p` is missing.
+#' @param na String for results where `value`, `p` or the degrees of freedom are
+#'   missing.
 #' @return A character vector.
 #' @family reporting
 #' @name apa_test

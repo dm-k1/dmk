@@ -19,7 +19,8 @@ posterior_difference_layers(interval, rope = NULL,
 bayes_factor_layers(room = 0.6, colour = okabe_ito[["blue"]])
 }
 \arguments{
-\item{limit}{The largest absolute correlation on the fill scale.}
+\item{limit}{The largest absolute correlation on the fill scale. Larger ones
+get the same colour.}
 
 \item{label_size}{Text size, in mm.}
 

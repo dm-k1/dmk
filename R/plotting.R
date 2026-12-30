@@ -104,7 +104,8 @@ NULL
 #' * `label_room()`: an x expansion with room on the right for labels.
 #' * `scale_fill_cor()`: a purple-white-green fill scale from `-limit` to
 #'   `limit`, for correlations and differences.
-#' * `scale_likert()`: an x or y scale with a break at every scale point.
+#' * `scale_likert()`: an x or y scale with a break at every scale point, and
+#'   room for a bar at the first and the last one.
 #'
 #' @param xintercept Where to draw the vertical line(s).
 #' @param linetype,colour Line type and colour.
@@ -113,7 +114,8 @@ NULL
 #' @param at Y positions of the lines. With none, no layer.
 #' @param size Text size, in mm.
 #' @param room,left Room on the right and the left, as a share of the range.
-#' @param limit The largest absolute value on the scale.
+#' @param limit The largest absolute value on the scale. Larger ones get the
+#'   same colour.
 #' @param aesthetics `"x"` or `"y"`.
 #' @param points The number of scale points.
 #' @param ... Further arguments passed to the underlying ggplot2 function.
@@ -121,7 +123,8 @@ NULL
 #'   numeric vector and `divider_lines()` `NULL` when `at` is empty.
 #' @family plotting
 #' @name plot_elements
-#' @aliases ref_line highlight_line y_from_zero group_dividers divider_lines right_labels label_room scale_fill_cor scale_likert
+#' @aliases ref_line highlight_line y_from_zero group_dividers divider_lines
+#'   right_labels label_room scale_fill_cor scale_likert
 #' @usage
 #' ref_line(xintercept, linetype = "solid", colour = "grey70")
 #' highlight_line(xintercept, colour = okabe_ito[["vermillion"]],
@@ -181,7 +184,9 @@ NULL
 #' @return A list of ggplot2 layers.
 #' @family plotting
 #' @name plot_types
-#' @aliases hist_layers density_layers heatmap_layers line_point_layers dumbbell_layers dodged_point_layers dodged_estimate_layers estimate_layers share_bar_layers
+#' @aliases hist_layers density_layers heatmap_layers line_point_layers
+#'   dumbbell_layers dodged_point_layers dodged_estimate_layers estimate_layers
+#'   share_bar_layers
 #' @usage
 #' hist_layers(...)
 #' density_layers(...)
@@ -232,7 +237,8 @@ NULL
 #' * `bayes_factor_layers()`: Bayes factors on a log scale with lines at
 #'   1/3, 1 and 3 and labels at the right; map `x`, `y` and `label`.
 #'
-#' @param limit The largest absolute correlation on the fill scale.
+#' @param limit The largest absolute correlation on the fill scale. Larger ones
+#'   get the same colour.
 #' @param label_size Text size, in mm.
 #' @param colour,colours Line and point colour; for `scree_plot()` one per
 #'   panel (by default the [okabe_ito] colours in order).
@@ -249,7 +255,8 @@ NULL
 #' @return A list of ggplot2 layers; `scree_plot()` returns a plot.
 #' @family plotting
 #' @name statistic_plots
-#' @aliases cor_layers scree_layers scree_plot perm_layers posterior_difference_layers bayes_factor_layers
+#' @aliases cor_layers scree_layers scree_plot perm_layers
+#'   posterior_difference_layers bayes_factor_layers
 #' @usage
 #' cor_layers(limit = 1, label_size = 3.5)
 #' scree_layers(colour = okabe_ito[["blue"]], top = NA)

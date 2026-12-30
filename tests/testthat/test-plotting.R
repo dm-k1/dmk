@@ -4,8 +4,9 @@ test_that("okabe_ito has eight named hex colours", {
   expect_false(anyNA(names(okabe_ito)))
 })
 
+skip_if_not_installed("ggplot2")
+
 test_that("theme_dmk() is a complete theme with bold titles", {
-  skip_if_not_installed("ggplot2")
   theme <- theme_dmk(base_size = 11)
   expect_true(ggplot2::is_theme(theme))
   expect_true(attr(theme, "complete"))
@@ -14,7 +15,6 @@ test_that("theme_dmk() is a complete theme with bold titles", {
 })
 
 test_that("set_theme_dmk() sets the defaults and returns the old ones", {
-  skip_if_not_installed("ggplot2")
   withr::defer(ggplot2::theme_set(ggplot2::theme_grey()))
   withr::local_options(
     ggplot2.discrete.colour = NULL,
@@ -33,7 +33,6 @@ test_that("set_theme_dmk() sets the defaults and returns the old ones", {
 })
 
 test_that("set_theme_dmk(geoms = TRUE) sets geom defaults and can undo", {
-  skip_if_not_installed("ggplot2")
   withr::defer(ggplot2::theme_set(ggplot2::theme_grey()))
   withr::local_options(
     ggplot2.discrete.colour = NULL,
@@ -58,14 +57,12 @@ test_that("set_theme_dmk(geoms = TRUE) sets geom defaults and can undo", {
 built <- function(plot) ggplot2::ggplot_build(plot)$data
 
 test_that("plot elements build", {
-  skip_if_not_installed("ggplot2")
   expect_equal(group_dividers(c("a", "a", "b", "b", "c")), c(1.5, 3.5))
   expect_equal(group_dividers(c("a", "a")), numeric(0))
   expect_null(divider_lines(numeric(0)))
   expect_equal(label_room(0.5, 0.1), ggplot2::expansion(mult = c(0.1, 0.5)))
   expect_equal(scale_fill_cor(0.5)$limits, c(-0.5, 0.5))
-  expect_equal(scale_likert("y", points = 5)$limits, c(1, 5))
-  expect_error(scale_likert("z"))
+  expect_error(scale_likert("z"), "aesthetics")
 
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg)) +
     ggplot2::geom_histogram(bins = 10) +
@@ -77,8 +74,28 @@ test_that("plot elements build", {
   expect_equal(data[[3]]$colour, okabe_ito[["vermillion"]])
 })
 
+test_that("scale_likert() keeps the bars at the ends", {
+  plot_items <- function(item) {
+    ggplot2::ggplot(data.frame(item = item), ggplot2::aes(item))
+  }
+  p <- plot_items(rep(1:5, times = 1:5))
+  for (bars in list(
+    ggplot2::geom_bar(),
+    ggplot2::geom_histogram(binwidth = 1)
+  )) {
+    expect_no_warning(data <- built(p + bars + scale_likert(points = 5))[[1]])
+    data <- data[data$count > 0, ]
+    expect_equal(data$x, 1:5)
+    expect_equal(data$count, 1:5)
+    expect_false(anyNA(data[c("xmin", "xmax")]))
+  }
+  expect_equal(scale_likert("y", points = 5)$breaks, 1:5)
+  # a value that is not on the scale is still left out, with ggplot2's warning
+  off <- plot_items(c(1:5, 9)) + ggplot2::geom_bar() + scale_likert(points = 5)
+  expect_warning(built(off), "Removed 1 row")
+})
+
 test_that("plot types build", {
-  skip_if_not_installed("ggplot2")
   ggplot <- ggplot2::ggplot
   aes <- ggplot2::aes
 
@@ -125,10 +142,9 @@ test_that("plot types build", {
 })
 
 test_that("statistic plots build", {
-  skip_if_not_installed("ggplot2")
   ggplot <- ggplot2::ggplot
   aes <- ggplot2::aes
-  set.seed(1)
+  withr::local_seed(1)
   pa <- parallel_analysis(mtcars, n_iter = 10)
 
   p <- ggplot(scree_data(pa), aes(k)) + scree_layers(top = 10)
@@ -157,10 +173,33 @@ test_that("statistic plots build", {
   expect_length(built(p), 4)
 })
 
+test_that("a correlation beyond the limit does not look like none", {
+  cors <- data.frame(x = letters[1:5], y = "y", r = c(0.6, 0.5, -0.9, 0, NA))
+  p <- ggplot2::ggplot(cors, ggplot2::aes(x, y, fill = r, label = r)) +
+    cor_layers(limit = 0.5)
+  fill <- built(p)[[1]]$fill
+  expect_equal(fill[1], fill[2])
+  expect_false(fill[3] == fill[4])
+  expect_equal(fill[4:5], c("#FFFFFF", "white"))
+})
+
+test_that("perm_layers() does not show a p value of zero", {
+  subtitle <- function(p) {
+    plot <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg)) + perm_layers(1, p)
+    plot$labels$subtitle
+  }
+  expect_equal(subtitle(0.0002), "observed = 1.00, p < 0.001")
+  expect_equal(subtitle(0.001), "observed = 1.00, p = 0.001")
+})
+
+test_that("scree_plot() stops at something else than a parallel analysis", {
+  expect_error(scree_plot(list(a = 1)), "parallel_analysis")
+  expect_error(scree_plot(list()), "parallel_analysis")
+})
+
 test_that("scree_plot() and wrap_panels() combine panels", {
-  skip_if_not_installed("ggplot2")
   skip_if_not_installed("patchwork")
-  set.seed(1)
+  withr::local_seed(1)
   pa <- parallel_analysis(mtcars, n_iter = 10)
   panels <- scree_plot(list(A = pa, B = pa), colours = "red", title = "Both")
   expect_s3_class(panels, "patchwork")

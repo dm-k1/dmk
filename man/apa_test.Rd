@@ -26,7 +26,8 @@ A correlation (\code{"r"}) prints without the leading zero.}
 
 \item{markdown}{Put the symbols in markdown italics (\verb{*t*})?}
 
-\item{na}{String for results where \code{value} or \code{p} is missing.}
+\item{na}{String for results where \code{value}, \code{p} or the degrees of freedom are
+missing.}
 }
 \value{
 A character vector.
@@ -34,7 +35,7 @@ A character vector.
 \description{
 Builds the text for a test result, such as \verb{*t*(58) = 2.31, *p* = .025},
 with italics in markdown. Vectorised over \code{value}, \code{p} and the degrees of
-freedom.
+freedom, which have the same length or length 1.
 }
 \examples{
 apa_test("t", 2.314, 0.025, df1 = 58)
