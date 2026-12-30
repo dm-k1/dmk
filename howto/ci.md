@@ -1,49 +1,88 @@
 # CI on GitHub Actions
 
-How my repos run their checks: only the checks a change needs, one job
-(`ci-ok`) that sums them up, and a protected `main` that needs `ci-ok` to be
-green before a pull request can merge.
+How to set up checks on GitHub: only the checks a change needs, one job
+(`ci-ok`) that sums them up, and a protected `main` that only takes work on which
+`ci-ok` is green. Work gets there from a [`try/` branch](try-branches.md), or with a pull request.
+
+This page is for every repo. What to check depends on the kind of repo:
+
+| Repo | Its checks |
+|---|---|
+| an R package | [ci-packages.md](ci-packages.md): R CMD check, tests, lint, website |
+| a simulation study, or a paper | [ci-studies.md](ci-studies.md): a small run from start to end, the same versions as the real run |
+
+## Find what you need
+
+| I want to | Section |
+|---|---|
+| know if a repo needs CI at all | [Does it need CI?](#does-a-repo-need-ci) |
+| set this up in a repo | [Set up](#set-up) |
+| get my work on `main` without a pull request | [try-branches.md](try-branches.md) |
+| see before a push which checks will run | [mise.md](mise.md) |
+| add, change or remove a check | [Run only the checks a change needs](#run-only-the-checks-a-change-needs) |
+| know why a check ran, or did not | [Why did a check run?](#why-did-a-check-run) |
+| be sure that new rules choose the right checks | [Test new CI rules](#test-new-ci-rules-before-trusting-them) |
+| not run everything again on `main` | [On main](#on-main-skip-checks-that-already-passed) |
+| stop the old run when I push again | [Stop older runs](#stop-older-runs-of-a-branch) |
+| merge two pull requests after each other | [On main](#on-main-skip-checks-that-already-passed) |
+| keep red work off `main` | [`ci-ok`](#one-check-that-sums-them-up-ci-ok), [Protect main](#protect-main) |
+| let a pull request merge once it is green | [Merge by itself](#merge-by-itself-once-green) |
+| know when CI is done | [Wait for the result](#wait-for-the-result-without-asking-over-and-over) |
+| stop a job that hangs while installing R or packages | [A job that hangs](#a-job-that-hangs-while-installing) |
+| not run the tests for a comment or a new version number | [ci-packages.md](ci-packages.md#skip-the-slow-tests-when-no-code-changed) |
+| test on Windows, Mac and other versions of R | [ci-packages.md](ci-packages.md#r-cmd-check-on-windows-mac-and-other-versions-of-r) |
+| notice that a new version of a package breaks mine | [ci-packages.md](ci-packages.md#new-versions-of-dependencies) |
+
+## Does a repo need CI?
+
+| What is in the repo | CI |
+|---|---|
+| code that others use, or that results depend on | yes, the full checks |
+| a paper or a study | yes, see [ci-studies.md](ci-studies.md) |
+| only text with links, such as a profile or an overview | at most a link check once a week, nothing before `main` |
+| a list or settings that something else checks, such as an R-universe registry | no |
+| finished and quiet | no, until work on it starts again |
 
 ## Install
 
-Nothing to install locally. The workflows use `dorny/paths-filter` (pinned to
+Nothing to install locally, except for the preview ([mise.md](mise.md)). The workflows use `dorny/paths-filter` (pinned to
 a commit) and the r-lib actions. `gh` is needed for the ruleset below.
 
 ## Set up
 
-Copy `.github/workflows/` and `.github/scripts/` from dmk:
+1. The checks themselves: copy the files from [`ci-files/`](ci-files), for
+   [a package](ci-packages.md#set-up), or for [a study or a paper](ci-studies.md#set-up).
+2. Once CI has run on GitHub: [protect main](#protect-main).
+3. If you use pull requests: allow them to [merge by themselves](#merge-by-itself-once-green).
 
-- `ci.yaml`: the only workflow with triggers (pull requests and pushes to
-  `main`). It runs `changes` and `r-code`, then the checks that are needed,
-  then `ci-ok`.
-- `changed_code.R` (in `scripts/`): tells a changed comment from changed code.
-- `passed_before_merge.sh` (in `scripts/`): says whether the files of a merge
-  already passed on the branch.
-- `standalone_headers.R` (in `scripts/`): `lint.yaml` runs it to check the name
-  and version of the standalone files ([versioning.md](versioning.md#standalone-files)).
-  It passes when a package has none.
-- `R-CMD-check.yaml`, `test-coverage.yaml`, `lint.yaml`, `format-check.yaml`,
-  `pkgdown.yaml`: reusable workflows (`on: workflow_call`) that `ci.yaml`
-  calls. `R-CMD-check.yaml` and `test-coverage.yaml` also run every week
-  ([New versions of dependencies](#new-versions-of-dependencies)).
+There are two ways to choose the checks. A repo uses one of them, never both: two lists
+would start to differ.
 
-Coverage works with or without a Codecov token:
+| | The list of files per check is in | Preview on your own computer |
+|---|---|---|
+| `paths-filter`, on this page | `ci.yaml` | no |
+| mise: [mise.md](mise.md) | `mise.toml` | yes |
 
-- **Without a token:** the tests still run and must pass, but Codecov refuses
-  the upload ("Token required - not valid tokenless upload"), so there is no
-  coverage report. The upload error does not fail the check.
-- **With a token:** get one at codecov.io (log in with GitHub, add the repo)
-  and add it as the repo secret `CODECOV_TOKEN` (Settings → Secrets and
-  variables → Actions, or `gh secret set CODECOV_TOKEN`). Then reports appear
-  and an upload error fails the check. Private repos always need the token.
+Everything else on this page is the same for both.
 
 ## Use
 
 ### Run only the checks a change needs
 
 The `changes` job lists, per check, the files that can make it fail. A check
-runs only when one of its files changed; on a pull request the change is
-compared with the base branch, on a push with the previous commit.
+runs only when one of its files changed. What the change is compared with, says
+`.github/scripts/compare_with.sh`:
+
+| Push to | Compared with |
+|---|---|
+| a branch `try/<name>` | the commit where it left `main` |
+| a pull request | the base branch |
+| `main` | `main` before the push |
+
+Never compare a branch with its previous push (`github.event.before`): a new branch has none, and
+after a rewrite it is another version of the same work, so checks would be skipped that `main` needs.
+
+Shortened, for a repo that only has pull requests and `main`:
 
 ```yaml
 jobs:
@@ -85,87 +124,97 @@ jobs:
     uses: ./.github/workflows/lint.yaml
 ```
 
-The full list (also `coverage`, `format` and `pkgdown`) is in dmk's
-`ci.yaml`. To add a check: a reusable workflow, a filter with its files, an
+The full list (also `coverage`, `format` and `pkgdown`) is in
+[`ci-files/package`](ci-files/package/.github/workflows/ci.yaml). To add a check: a reusable workflow, a filter with its files, an
 output, a job, and the job's name in the `needs` of `ci-ok`. Every filter
 lists its own workflow file and `ci.yaml`, so a change to CI runs the checks
 it touches.
 
-### Run the tests only when the code changed
+### Why did a check run?
 
-The filters above see files, not what changed inside them, so one changed
-comment would run every test. In dmk the `r-code` job looks inside the `.R`
-files in `R/` and `tests/`:
+With mise, the run's summary page on GitHub shows the table with reasons. With
+`paths-filter`, open the run and look in two jobs:
 
-| Changed in an `.R` file | lint, format | R CMD check, pkgdown | test coverage |
-|---|---|---|---|
-| the code | yes | yes (pkgdown: only for `R/`) | yes |
-| roxygen comments (`#'`) | yes | yes: they make the help pages | no |
-| other comments, layout | yes | no | no |
+- **`changes`**, step `dorny/paths-filter`: for every check `Filter lint = true` or
+  `false`, with the files that matched.
+- **`r-code`**: `code`, `docs` or `comments` for each R file and `DESCRIPTION`, and below that
+  the files that can affect a slow test.
 
-It does the same for `DESCRIPTION`: a new version, date, title, description,
-author or link does not start the test coverage, any other line does. R CMD
-check, lint and pkgdown run for every change in it. The lines are in
-`not_tested` in the script. If a test reads one of them, such as the version,
-take it out of that list.
+If a check ran for a file that cannot make it fail, take that file out of the
+check's filter in `ci.yaml`. A change to `ci.yaml` itself runs every check.
 
-`.github/scripts/changed_code.R` decides. It parses the file before and after
-and compares the code without comments, so a `#` inside a string still counts
-as code. When unsure (a new or deleted file, one that does not parse, an
-unknown earlier commit) it says `code`. Try it on the last commit:
+### Test new CI rules before trusting them
+
+**Problem.** A mistake in the rules is easy to miss: a check that should run is skipped, and
+everything stays green.
+
+**1. Old commits.** Let the old and the new rules choose for changes of the past, and explain
+every difference. Commit the new rules first, then run this in the repo (it needs uv, and works in
+temporary copies):
 
 ```sh
-Rscript .github/scripts/changed_code.R HEAD~1 R tests DESCRIPTION
+uv run path/to/dmk/snippets/replay_ci_choices.py origin/main HEAD 30
 ```
 
-It prints `code`, `docs` or `comments` for each changed file. In `ci.yaml`:
+`DIFFER` means that the old and new rules choose differently, `DISAGREE` that `paths-filter` and
+mise do.
 
-- The checks' own filters list the other files only: `'R/**/!(*.R)'` instead
-  of `'R/**'`. The check runs when its filter or `r-code` says so:
+**2. Made-up changes,** for what history does not have. Say beforehand what should run:
 
-  ```yaml
-    test-coverage:
-      needs: [changes, r-code]
-      if: >-
-        needs.changes.outputs.coverage == 'true' ||
-        needs.r-code.outputs.code == 'true'
-  ```
+- only a comment, only a test, only a new version number;
+- an unknown file, a deleted file, a function that moved to another file;
+- only the file with the rules itself;
+- an earlier commit that is gone, or a program that is not installed.
 
-- `r-code` is a separate job because installing R takes about half a minute;
-  lint and format do not wait for it. Its steps have the `if`, not the job: a
-  skipped job also skips the jobs that need it.
-- `r-code` is in the `needs` of `ci-ok`, so if it fails, `ci-ok` does too.
-- On a pull request it compares with `HEAD^1`: GitHub checks out the pull
-  request merged into the base branch, so the first parent is that branch.
-- **`inst/` starts the tests too**, except the word list: apps, Stan models and
-  examples there are often what the tests use. Without it, 31 of the 73 changes
-  to `inst/` in reprokit would not have started the coverage.
-- **A file read as text keeps counting by file.** If a test or the docs read
-  a source file as text, its comments matter: in flatcor the README shows
-  `inst/examples/quick_start.R`, and in reprokit
-  `tests/testthat/test-app-text.R` reads the app's source, so `inst/**` there
-  must never get this rule. Before using it in a repo, search the tests for
-  `readLines`, `readChar` or `parse` on source files and leave those files
-  out. In dmk only `README.Rmd` reads the standalone files (their license
-  headers), and the README is not built in CI.
+**3. Mistakes on purpose.** Leave a check out of one list, or make a typo in a mark: that must
+give an error.
 
-### Not again after a merge
+**4. Windows line endings.** Windows ends a line with two characters, which can break a script
+that reads files. Try it in a copy, because the setting changes every file:
 
-A merge usually gives `main` exactly the files that just passed on the branch,
-so the same checks would run twice. `passed_before_merge.sh` prints `true` when
+```sh
+git clone -c core.autocrlf=true . /tmp/crlf
+cd /tmp/crlf
+Rscript -e 'devtools::test()'
+```
 
-- the push is one merge commit,
-- its files are the same as those of the merged branch, and
-- `ci-ok` passed on that branch.
+Shell scripts do not run in that copy, and that is not a mistake: in CI they run on Linux.
 
-Then only pkgdown runs, because it publishes the website from `main`. In every
-other case, also after a squash merge, the checks run as usual. In `ci.yaml`, the
-`changes` job needs `checks: read` and `fetch-depth: 2`, and passes the answer on:
+**What this does not show:** whether the jobs themselves work on GitHub. That needs a push to a
+`try/` branch, or a pull request.
+
+### On main: skip checks that already passed
+
+**Problem.** `main` usually gets exactly the files that just passed on the
+branch, so the same checks would run twice.
+
+**How it works.** `.github/scripts/passed_before_merge.sh` says `true` in two cases:
+
+- **From a `try/` branch:** CI passed on exactly this commit, on that branch.
+- **From a pull request:** the push is one merge commit, `main` now has the same files as the
+  merged branch, and `ci-ok` passed on that branch.
+
+Then only pkgdown runs, because it publishes the website from `main`. In every other
+case, also after a squash merge or when GitHub does not answer, the checks run as usual.
+
+**Keep a pull request up to date with `main`.** If `main` got other changes in the
+meantime, the merge gives a combination that was never tested, so everything runs
+again, as it should. With two pull requests open: merge the first, bring `main` into
+the second, let CI pass there, and then merge it:
+
+```sh
+git fetch
+git merge origin/main
+git push
+```
+
+**In `ci.yaml`.** The `changes` job needs `actions: read`, `checks: read` and `fetch-depth: 0`,
+and passes the answer on:
 
 ```yaml
       - id: merged
         name: Did these files already pass on the branch?
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
@@ -175,14 +224,54 @@ other case, also after a squash merge, the checks run as usual. In `ci.yaml`, th
 The other checks then start with
 `if: needs.changes.outputs.passed != 'true' && ...`.
 
-The second run can only find something outside the files, such as a new version of
-a dependency or a package that is missing on GitHub. From November to December 2026
-that happened in 1 of 44 merges. The weekly runs are there for this, so do not
-leave those out.
+**Watch out:**
 
-Codecov gets no new report from such a merge. It compares with an earlier commit
-instead, and the weekly run on `main` brings the number up to date. To do that
-sooner: `gh workflow run test-coverage.yaml`.
+- **Keep the weekly runs** ([New versions of dependencies](ci-packages.md#new-versions-of-dependencies)).
+  A second run can only find something outside the files, such as a new version of a
+  dependency or a package that is missing on GitHub. That is rare, and the weekly runs are there for it.
+- **Codecov gets no new report** from such a push to `main`. It compares with an earlier
+  commit instead, and the weekly run on `main` brings the number up to date. To do
+  that sooner: `gh workflow run test-coverage.yaml`.
+
+### Stop older runs of a branch
+
+**Problem.** After a new push to a pull request or a `try/` branch, the run of the previous push goes on, although
+nobody needs its result any more.
+
+**How it works.** GitHub runs one workflow run at a time per `group`. In `ci.yaml`, above `jobs:`:
+
+```yaml
+concurrency:
+  group: ci-${{ github.event.pull_request.number || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/try/') && github.ref) || github.run_id }}
+  cancel-in-progress: true
+```
+
+- The runs of one pull request share a group, and so do the pushes to one `try/` branch. A new push
+  stops the old run.
+- Every other run (a push to `main`, a weekly run, one started by hand) has its own number as
+  group, so nothing stops it.
+- `wait-for-ci.sh` can keep waiting: it looks at the newest commit only.
+
+**Watch out:** do not use `github.ref` as the group for everything. All pushes to `main` then share one, and with
+three merges shortly after each other GitHub cancels the run that waits in the middle, also with
+`cancel-in-progress: false`.
+
+**Jobs that must take turns**, such as publishing a website, do need one group for all of `main`.
+Give that job `queue: max`: up to 100 runs then wait for their turn, and none is cancelled. GitHub does
+not allow it together with `cancel-in-progress: true`. The website job has it, in `pkgdown.yaml`:
+
+```yaml
+    concurrency:
+      group: pkgdown-${{ github.ref == 'refs/heads/main' || github.run_id }}
+      queue: max
+```
+
+**What only `main` may do**, such as publishing the website, gets `if: github.ref == 'refs/heads/main'`.
+Not `github.event_name != 'pull_request'`: a push to a `try/` branch would publish untested pages.
+
+`actionlint` 1.7.12 does not know `queue` yet and calls it an unexpected key. That is not a mistake.
+
+Source: <https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency>
 
 ### One check that sums them up: `ci-ok`
 
@@ -207,12 +296,16 @@ or was cancelled; a skipped check counts as passed.
 ### Protect main
 
 Once the repo is on GitHub and `ci.yaml` has run at least once, add the
-ruleset "Protect main" (as on dmk and cached). It blocks direct pushes, force
-pushes and deleting `main`, and a pull request merges only when `ci-ok` is
-green. No review is required, because I am the only author.
+ruleset "Protect main". GitHub then refuses:
+
+- a commit on which `ci-ok` did not pass, or is still busy;
+- a force push, so also a commit that is not on top of the newest `main`;
+- deleting `main`.
+
+So work gets there from a [`try/` branch](try-branches.md), or with a pull request that is green.
 
 ```sh
-repo=dm-k1/<name>
+repo=<owner>/<name>
 gh repo edit "$repo" --delete-branch-on-merge
 gh api --method POST "repos/$repo/rulesets" --input - <<'EOF'
 {
@@ -223,14 +316,6 @@ gh api --method POST "repos/$repo/rulesets" --input - <<'EOF'
   "rules": [
     {"type": "deletion"},
     {"type": "non_fast_forward"},
-    {"type": "pull_request", "parameters": {
-      "required_approving_review_count": 0,
-      "dismiss_stale_reviews_on_push": false,
-      "require_code_owner_review": false,
-      "require_last_push_approval": false,
-      "required_review_thread_resolution": false,
-      "allowed_merge_methods": ["merge", "squash", "rebase"]
-    }},
     {"type": "required_status_checks", "parameters": {
       "strict_required_status_checks_policy": false,
       "required_status_checks": [{"context": "ci-ok", "integration_id": 15368}]
@@ -244,10 +329,13 @@ EOF
 Actions counts. Check the result with `gh api "repos/$repo/rulesets"`, or on
 GitHub under Settings → Rules → Rulesets.
 
+**Pull requests only.** Where every change has to go through one, also turn on "Require a pull request
+before merging" there. GitHub then refuses `try/` branches. A repo that has it and wants to use
+`try/` branches turns it off, after the new CI files are on its `main`.
+
 ### Merge by itself once green
 
-Allow it once per repo, then turn it on per pull request, after I say it may
-merge:
+Allow it once per repo, then turn it on per pull request that may merge:
 
 ```sh
 gh repo edit "$repo" --enable-auto-merge
@@ -259,254 +347,79 @@ does not wait for checks outside `ci-ok`, such as `codecov/patch`: look at
 those before turning it on. It needs the ruleset above: without a required check there is nothing
 to wait for, and the pull request merges at once.
 
-### For scripts: is every function there?
+### Wait for the result without asking over and over
 
-A script with a typo such as `mutat()`, or with a function that was renamed
-elsewhere, only fails when that line runs. `missing_functions()` finds these in
-seconds, without running anything. For a package `R CMD check` does this; for a
-project of scripts, copy the function into it:
+Asking GitHub every few seconds whether CI is done uses up the hourly call
+limit. `gh event listen` keeps one connection open instead, and GitHub sends an
+event when a CI run completes. [wait-for-ci.sh](wait-for-ci.sh) sleeps on that
+and prints which checks passed or failed:
 
-```r
-usethis::use_standalone("dm-k1/dmk", "dmk-missing-functions")
+```bash
+path/to/dmk/howto/wait-for-ci.sh https://github.com/<owner>/<repo>/pull/6
 ```
 
-or download `R/standalone-dmk-missing-functions.R` to `ci/`. Then `ci/static_check.R`:
+For a [`try/` branch](try-branches.md), or `main`, give the name in the folder of the repo, or a link:
 
-```r
-source("ci/standalone-dmk-missing-functions.R")
-files <- list.files(c("shared", "studies", "tests"), "[.]R$",
-  recursive = TRUE, full.names = TRUE
-)
-# testthat attaches itself, so no file says library(testthat)
-missing <- missing_functions(files, packages = "testthat")
-if (nrow(missing) > 0) {
-  print(missing)
-  quit(status = 1)
-}
+```bash
+path/to/dmk/howto/wait-for-ci.sh try/slow-tests
+path/to/dmk/howto/wait-for-ci.sh https://github.com/<owner>/<repo>/tree/main
 ```
 
-Run it on your own computer before a push, and as a step on GitHub:
+GitHub sends no events for a branch. The script then sleeps as long as the last 5 runs that passed
+normally took, and after that looks once every 2 minutes.
+
+The exit code is 0 when all passed, 1 when a check failed and 2 when CI was not
+finished after 60 minutes (a second argument, such as `90m`, changes that). On
+a run of 13 minutes it read the checks 3 times.
+
+- Needs `jq` and a `gh` that has `gh event` (it is in 2.107.0). It is a preview,
+  so it can change, and an account needs access to it.
+- **Exit code 2 is not a failure**, although a program that runs the script can show it as
+  one. The script then lists the checks that have not passed yet.
+- It finishes only when every CI run of the pull request has. So it can also be started right
+  after `gh run rerun --failed`, when the list of checks is not complete yet.
+- Runs started by hand do not count.
+- The runs of a `try/` branch are deleted afterwards. Without earlier runs to go by, it looks every
+  2 minutes from the start: a few questions for a run of 10 minutes.
+- For a pull request, an event is lost when the connection drops at that moment. The longest wait
+  is there for that: the checks are read one last time when it ends.
+
+### A job that hangs while installing
+
+**Problem.** Installing R and the packages takes about a minute, but sometimes the server
+that Ubuntu's files come from stalls, and the step takes ten times as long or more. Without a limit
+GitHub lets a job run for 6 hours, and `ci-ok` waits for it.
+
+**How it works.** Both setup steps have a limit. When it is reached, the check fails:
 
 ```yaml
-      - name: Is every function there?
-        run: Rscript ci/static_check.R
+- uses: r-lib/actions/setup-r@v2
+  timeout-minutes: 10  # a stalled download, normally 1 minute
+- uses: r-lib/actions/setup-r-dependencies@v2
+  timeout-minutes: 10
 ```
 
-- Give it all files that are used together, or it reports the functions of the
-  files you left out.
-
-`script_problems(files)` does the same for the order and the arguments: something
-that is used before the line that makes it, or a call to one of your own functions
-with a wrong or lacking argument. Copy it with
-`usethis::use_standalone("dm-k1/dmk", "dmk-script-problems")`, and add it to
-`ci/static_check.R` in the same way.
-
-What these two cannot see, such as a wrong column name, `dry_run_script()` finds by
-running the script with quick stand-ins for its slow functions:
-
-```r
-dmk::dry_run_script("analysis.R", replace = list(slow_fit = readRDS("small_fit.rds")))
-```
-
-Do this on your own computer, before you start a long run.
-- It looks in the packages themselves, so they must be installed where it runs.
-- It does not see a variable that does not exist: that looks the same as a
-  column name. The tests find those.
-
-For shell scripts, use ShellCheck: see [shell.md](shell.md#check-a-script-for-mistakes-shellcheck).
-
-### Tests outside a package: use edition 3
-
-In a package, `DESCRIPTION` says that the tests use testthat's edition 3. A
-project of scripts has no such line, so its tests use edition 2. There,
-`tolerance` in `expect_equal()` is absolute, and a wrong small number can pass:
-
-```r
-expect_equal(0.0110, 0.0105, tolerance = 0.001) # 5% off: passes in edition 2
-```
-
-Put this in a helper file next to the tests, such as `tests/helper.R`:
-
-```r
-testthat::local_edition(3, .env = testthat::teardown_env())
-```
-
-In edition 3 the tolerance is relative, but only when the expected number is
-larger than the tolerance: `expect_equal(2e-4, 1e-4, tolerance = 0.001)` still
-passes. So compare small numbers as a ratio with 1:
-
-```r
-expect_equal(estimate / expected, 1, tolerance = 0.001)
-```
-
-Tried with testthat 3.3.2. Source: <https://testthat.r-lib.org/articles/third-edition.html>
-
-### For a simulation or pipeline: one small run of everything
-
-The tests of a package do not show whether a long pipeline still works from
-start to end. A smoke test does: the real script, on a design so small that
-everything runs once with real fits. flatcor-simulation-studies has this as
-`ci/smoke_test.R`. It takes an hour or more, so run it on GitHub, not on your
-own computer:
-
-1. Copy the code to `cache/smoke/`, so the test never touches real results.
-2. Make the plans there small: the smallest rows that together have every
-   method, every kind of data and every item. 2 datasets per task are usually
-   enough, 3 when the kurtosis is needed. Take batches of 1, so that a task
-   still has several batches. In the studies this took 56 minutes instead of
-   about 95 with twice as many datasets (one run each).
-3. Run the real script (`run.R`), then check three things: every study is
-   finished and makes its tables, a second run has nothing left to do, and one
-   dataset per study gives the same numbers again.
-
-Run it with several workers, as in a real run: clashes over shared files only
-show then. On a small runner, pretend to have more cores with
-`R_PARALLELLY_AVAILABLECORES_SYSTEM=16`.
-
-It is slow, so skip it when only text, comments or tests differ from `main`:
-the tests have a step of their own, and the smoke test does not use them. This
-needs `fetch-depth: 0` at the checkout, R, and `changed_code.R` in `ci/`:
-
-```yaml
-      - name: Does the smoke test need to run?
-        id: smoke
-        run: |
-          base=$(git merge-base origin/main HEAD)
-          files=$(git diff --name-only "$base" HEAD -- . \
-            ':!*.R' ':!*.md' ':!.lintr' ':!air.toml' ':!.vscode' ':!.gitignore')
-          code=$(Rscript ci/changed_code.R "$base")
-          # not the tests
-          code=$(printf '%s\n' "$code" | sed -n '\,[/[:space:]]tests/,d; /^code/p')
-          if [ -n "$files$code" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; fi
-      - name: Smoke test
-        if: steps.smoke.outputs.run == 'true'
-        run: Rscript ci/smoke_test.R
-```
-
-Start here. The next section is only for when even the small run takes too long.
-
-### For a slow pipeline: test only the parts that changed
-
-When a small run of everything still takes an hour, test only the parts that
-changed. flatcor-simulation-studies did this until December 2026, and then
-went back to one small run, because that is much simpler. The template below is for a repo with one folder per
-part (`studies/<part>/`).
-
-Two things make it safe:
-
-- **Compare with the last passed run, not the last push.** If run 2 fails and
-  run 3 fixes something else, comparing run 3 with run 2 would skip what run
-  2 changed. Comparing with the last commit on the branch that passed the
-  workflow tests everything changed since the branch last passed.
-- **When unsure, test everything:** no passed run yet, that commit no longer
-  in the history (after a rebase), a part folder that is gone, or a changed
-  file outside the part folders (shared code, the lockfile, the CI itself).
-  A new branch has no passed run yet, so its first run tests everything.
-
-A changed comment is not a changed part. One comment in shared code would set
-off the test of every part, so the script asks `changed_code.R` (copy it
-to `ci/`) which `.R` files have changed code. Other files, such as `.sh`,
-still count by file.
-
-`ci/changed_parts.sh`:
+**What to do.** If the red step is a setup step, or one has been busy for many times its
+normal time, nothing is wrong with the code. Run only the failed jobs again. The number is
+in the link of the run, and a run that is still busy has to be stopped first:
 
 ```sh
-#!/bin/sh
-# Prints the parts to test, one per line, or "all". Nothing printed: no file
-# a test reads changed.
-#   ci/changed_parts.sh           compare with the last passed run of check.yml
-#   ci/changed_parts.sh <commit>  compare with that commit (to try it out)
-# Needs GH_TOKEN, GITHUB_REPOSITORY and GITHUB_REF_NAME (set in Actions),
-# unless a commit is given.
-set -e
-
-base=$1
-if [ -z "$base" ]; then
-  base=$(gh run list -R "$GITHUB_REPOSITORY" --workflow check.yml \
-    --branch "$GITHUB_REF_NAME" --status success --limit 1 \
-    --json headSha -q '.[0].headSha // empty')
-fi
-if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-  echo "No passed run to compare with: test everything" >&2
-  echo all
-  exit 0
-fi
-echo "Compared with $base, the last commit that passed" >&2
-
-# what a changed file sets off: one part, or "all"
-part_of() {
-  case "$1" in
-    studies/*/*)
-      part=${1#studies/}
-      part=${part%%/*}
-      if [ -d "studies/$part" ]; then echo "$part"; else echo all; fi
-      ;;
-    *) echo all ;;
-  esac
-}
-
-# files no test reads never count
-files=$(git diff --name-only --no-renames "$base" HEAD -- . \
-  ':!*.R' ':!*.md' ':!docs' ':!.github' ':!.lintr')
-# of the .R files, only those with changed code
-r_files=$(Rscript ci/changed_code.R "$base" .)
-r_files=$(printf '%s\n' "$r_files" | sed -n "s/^code$(printf '\t')//p")
-parts=$(
-  printf '%s\n' "$files" "$r_files" | sed '/^$/d' |
-    while read -r file; do part_of "$file"; done | sort -u
-)
-if echo "$parts" | grep -qx all; then echo all; elif [ -n "$parts" ]; then echo "$parts"; fi
+gh run cancel <run id>
+gh run rerun <run id> --failed
 ```
 
-In the workflow, the job needs the whole history and may read the runs:
+**Watch out:**
 
-```yaml
-permissions:
-  contents: read
-  actions: read     # gh run list
+- The limit is on the setup steps, not on the whole job, so tests that take long are not
+  stopped.
+- A package that compiles many dependencies can need more than 10 minutes the first time.
+  Give it a higher limit.
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0   # to compare with earlier commits
-      - uses: r-lib/actions/setup-r@v2
-      - name: What changed since the last passed run?
-        run: |
-          ci/changed_parts.sh > "$RUNNER_TEMP/parts"
-          cat "$RUNNER_TEMP/parts"
-      - name: Test those parts
-        run: |
-          while read -r part; do
-            Rscript run_tests.R "$part"   # "all": every part
-          done < "$RUNNER_TEMP/parts"
-```
+## Special case: every check in a workflow of its own
 
-Try the script locally against a commit before relying on it:
-`ci/changed_parts.sh main~3`.
+Only tried on copies of two repos, not used in a real one yet.
 
-To leave out a folder in a pattern with a wildcard, end it with `/*`:
-`':!project_*/docs'` misses the files inside those folders, while
-`':!project_*/docs/*'` leaves them out. A plain name such as `':!docs'` works
-as it is.
-
-Extensions, when needed:
-
-- a part that other parts use: after the list, add the parts that depend on
-  a changed one;
-- several projects with parts each: print `project part part` per line.
-
-### For separate workflows: one shared "what changed?" job
-
-Untested in a real repo: this was tried on copies of reprokit and crew.remote
-only, and is not used anywhere yet.
-
-dmk runs every check from one `ci.yaml`, so one `r-code` job answers for all
-of them. A repo with a workflow per check can share the answer through a
+With one `ci.yaml` for every check, one job answers for all of them. A repo with a workflow per check can share the answer through a
 reusable workflow, `.github/workflows/what-changed.yaml`. It installs R only
 when R files are all that changed; anything else counts as code at once.
 
@@ -575,126 +488,14 @@ jobs:
 ```
 
 Lint and format leave it out and run on every change. A file read as text
-(see above) must stay outside the `':!R/*.R' ':!tests/*.R'` patterns, so that
+([Skip the slow tests](ci-packages.md#skip-the-slow-tests-when-no-code-changed)) must stay outside the `':!R/*.R' ':!tests/*.R'` patterns, so that
 it still counts by file.
-
-### `ci-ok` when a test runs in another workflow
-
-Sometimes another workflow does the test for some commits, such as an image
-build that also tests the new image. That workflow only runs for some changes,
-so it cannot be required itself. Let `ci-ok` wait for it instead:
-
-```yaml
-      - name: The image build of this commit passed, if there is one
-        run: |
-          build=$(gh run list -R "$GITHUB_REPOSITORY" --workflow image.yml \
-            --commit "$GITHUB_SHA" --limit 1 --json databaseId -q '.[0].databaseId // empty')
-          if [ -z "$build" ]; then exit 0; fi
-          gh run watch "$build" -R "$GITHUB_REPOSITORY" --exit-status --interval 60 > /dev/null
-```
-
-Give `ci-ok` a `timeout-minutes` longer than that workflow takes, and
-`GH_TOKEN: ${{ github.token }}` with `actions: read`.
-
-When the other workflow only builds the image, let the test job itself wait for
-it and then test in the new image: `ci/wait_for_image.sh` in
-flatcor-simulation-studies.
-
-### New versions of dependencies
-
-Every Monday the tests run with the newest version of every dependency, even
-when nothing changed in the package. If that run fails and the last one passed,
-a dependency is the likely cause: compare "Session info" in the two logs. A
-badge in the README shows the result ([packages.md](packages.md#badges)).
-
-```yaml
-on:
-  workflow_call:
-  schedule:
-    - cron: "0 6 * * 1"  # weekly: catch breakage from dependency updates
-```
-
-- GitHub notifies whoever made the schedule, if Actions notifications are on in
-  the GitHub settings.
-- In a public repo the schedule stops after 60 days without activity. Turn it
-  on again with `gh workflow enable R-CMD-check.yaml`, and the same for
-  `test-coverage.yaml`.
-- Pull requests use a fixed CmdStan, the weekly run the newest (see
-  `test-coverage.yaml`). When a new one passes, raise the fixed number.
-- Schedules run only from `main`, so a new one starts after the merge.
-
-Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule>
-
-### When the website build cannot download a file
-
-Only for packages with a pkgdown website. While it builds the site, pkgdown
-downloads small files from outside servers (jsdelivr, cdnjs). Sometimes such a
-server refuses for a moment (`403 Forbidden`), and the check goes red while
-nothing is wrong with the package.
-
-This step downloads the files first, at most 3 times with 30 seconds in
-between. pkgdown keeps them, so the build does not need the server again. Put
-it in `pkgdown.yaml`, just before "Build site" (dmk's own file has it):
-
-```yaml
-      # An outside server sometimes refuses a file for a moment. pkgdown keeps what it downloaded,
-      # so the build below does not need the server again
-      - name: Download what the site needs, at most 3 tries
-        run: |
-          for (try in 1:3) {
-            problem <- tryCatch(
-              {
-                pkgdown::init_site(override = list(destination = tempfile("site-")))
-                NULL
-              },
-              error = identity
-            )
-            if (is.null(problem)) break
-            if (try == 3) stop(problem)
-            message("Try ", try, " failed: ", conditionMessage(problem))
-            unlink(tools::R_user_dir("pkgdown", "cache"), recursive = TRUE)
-            Sys.sleep(30)
-          }
-        shell: Rscript {0}
-```
-
-- A real mistake in the website still fails, at once in "Build site". Only a
-  `_pkgdown.yml` that cannot be read fails a minute later, after the 3 tries.
-- It does not help when a server is down for longer. Run the failed check again
-  later.
-- Tried with pkgdown 2.2.1.
-
-### Wait for the result without asking over and over
-
-Asking GitHub every few seconds whether CI is done uses up the hourly call
-limit. `gh event listen` keeps one connection open instead, and GitHub sends an
-event when a CI run completes. [wait-for-ci.sh](wait-for-ci.sh) sleeps on that
-and prints which checks passed or failed:
-
-```bash
-~/github/packages/dmk/howto/wait-for-ci.sh https://github.com/dm-k1/dmk/pull/6
-```
-
-The exit code is 0 when all passed, 1 when a check failed and 2 when CI was not
-finished after 60 minutes (a second argument, such as `90m`, changes that). On
-a run of 13 minutes it read the checks 3 times.
-
-- Needs `jq` and a `gh` that has `gh event` (it is in 2.107.0). It is a preview,
-  so it can change, and an account needs access to it.
-- It works for pull requests, not for a push to `main`.
-- An event is lost when the connection drops at that moment. The longest wait
-  is there for that: the checks are read one last time when it ends.
 
 ## Not this
 
-- Dependabot or Renovate for new versions of R packages: neither supports R.
-- Finding changed comments with `grep '^#'` on the diff: a line that starts
-  with `#` inside a string is code. Let R parse the file.
 - Requiring each check in branch protection: a skipped check then blocks the
   merge forever. Require `ci-ok` only.
 - `paths:` or `paths-ignore:` on the workflow trigger: a workflow that does
   not start never reports, which has the same problem.
-- Running the full check locally before every push: the pull request's CI is
-  the check.
 - `gh pr checks --watch`, `gh run watch` or a loop with a short `sleep` to wait
-  for a pull request: they ask again every few seconds. Use `wait-for-ci.sh`.
+  for CI: they ask again every few seconds. Use `wait-for-ci.sh`.

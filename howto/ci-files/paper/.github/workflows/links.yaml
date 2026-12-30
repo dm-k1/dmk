@@ -1,0 +1,22 @@
+# Dead links in the paper and the README, every month. Not one of the checks
+# before a merge: another website that is down says nothing about the paper.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 1 * *"
+
+name: links.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      # 403: many publishers refuse programs, while the link works in a browser
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --accept '200..=299,403' --max-retries 3 './**/*.md' './**/*.qmd' './**/*.bib'
+          fail: true

@@ -1,0 +1,168 @@
+# The checks of a simulation study, on every pull request, and every push to
+# main or to a branch try/<name>:
+#
+#   code        layout (Air), likely mistakes (lintr), workflow files
+#               (actionlint) and shell scripts (ShellCheck)
+#   tests       functions that do not exist, and the tests in tests/testthat
+#   small-run   the whole study, small, with real fits. Only when one of its
+#               files changed
+#   ci-ok       always reports: the one check that main requires before a merge
+#
+# On main nothing runs again when it has exactly the files that passed on the
+# branch. The first of the month everything runs, to see that the old package
+# versions still install. Before a real run: Actions > CI > Run workflow, on the
+# branch.
+on:
+  push:
+    branches: [main, "try/**"]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 1 * *"
+
+name: CI
+
+permissions:
+  contents: read
+
+# A new push to a pull request or a branch try/... stops the run of the previous
+# one. Other runs, such as those on main, each have a group of their own, so
+# they never stop each other
+concurrency:
+  group: ci-${{ github.event.pull_request.number || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/try/') && github.ref) || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read  # did this commit pass on a branch try/...?
+      checks: read   # did ci-ok pass on the merged branch?
+    outputs:
+      passed: ${{ steps.merged.outputs.passed }}
+      study: ${{ steps.filter.outputs.study }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # to find where a branch left main
+
+      - id: base
+        name: Which commit to compare with?
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=$(.github/scripts/compare_with.sh)
+          echo "base=$base" | tee -a "$GITHUB_OUTPUT"
+
+      - id: merged
+        name: Did these files already pass on the branch?
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: echo "passed=$(.github/scripts/passed_before_merge.sh "$BEFORE")" >> "$GITHUB_OUTPUT"
+
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        with:
+          # empty: a pull request with its base branch, main with main before
+          # the push
+          base: ${{ startsWith(github.ref, 'refs/heads/try/') && steps.base.outputs.base || '' }}
+          filters: |
+            # Everything that the small run uses. Change this to the folders of
+            # the study
+            study:
+              - 'R/**'
+              - 'studies/**'
+              - 'run.R'
+              - 'ci/**'
+              - 'renv.lock'
+              - '.github/workflows/ci.yaml'
+
+  code:
+    needs: changes
+    if: needs.changes.outputs.passed != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: posit-dev/setup-air@v1
+      - name: Layout
+        run: air format . --check
+      - name: Workflow files
+        uses: docker://rhysd/actionlint:1.7.12
+      - name: Shell scripts
+        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck
+      - uses: r-lib/actions/setup-r@v2
+        timeout-minutes: 10  # a stalled download, normally 1 minute
+        with:
+          use-public-rspm: true
+      - name: Lint
+        run: |
+          install.packages("lintr")
+          lints <- lintr::lint_dir(".")
+          print(lints)
+          if (length(lints) > 0) quit(status = 1)
+        shell: Rscript {0}
+
+  tests:
+    needs: changes
+    if: needs.changes.outputs.passed != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        timeout-minutes: 10  # a stalled download, normally 1 minute
+        with:
+          r-version: renv   # the version in renv.lock
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-renv@v2   # the package versions of the real run
+        timeout-minutes: 60  # the first time, some old versions have to be built
+      - name: Is every function there?
+        run: Rscript ci/static_check.R
+      - name: Tests
+        run: Rscript -e 'testthat::test_dir("tests/testthat", stop_on_failure = TRUE)'
+
+  small-run:
+    needs: changes
+    if: >-
+      needs.changes.outputs.passed != 'true' && (
+        needs.changes.outputs.study == 'true' ||
+        github.event_name == 'schedule' ||
+        github.event_name == 'workflow_dispatch'
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        timeout-minutes: 10  # a stalled download, normally 1 minute
+        with:
+          r-version: renv
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-renv@v2
+        timeout-minutes: 60  # the first time, some old versions have to be built
+      - name: The whole study, small
+        run: Rscript ci/small_run.R
+      - name: Keep the results, to look at
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: small-run
+          path: cache/small-run/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  ci-ok:
+    needs: [changes, code, tests, small-run]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every needed check passed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "::error::A check failed or was cancelled: see the jobs above"
+          exit 1
+      - run: echo "All needed checks passed (skipped ones were not needed)"

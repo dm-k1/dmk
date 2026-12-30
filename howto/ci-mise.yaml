@@ -1,0 +1,126 @@
+# The CI of a package when mise chooses the checks, in place of paths-filter.
+# Not used in dmk itself. To use it in a repo, copy it to
+# .github/workflows/ci.yaml. See howto/mise.md.
+#
+# Runs on every pull request, and every push to main or to a branch try/<name>.
+# The job `changes` chooses the checks that the changed files need, only those
+# run, and all ends in one job, ci-ok, that always reports: that is the check
+# branch protection requires. A check that is not needed is skipped, and a
+# skipped check counts as passed. Which files start which check is in mise.toml.
+# `mise run preview` shows the same choice before a push.
+# On main, only the website runs when main has exactly the files that passed
+# on the branch.
+on:
+  push:
+    branches: [main, "try/**"]
+  pull_request:
+
+name: CI
+
+permissions:
+  contents: read
+
+# A new push to a pull request or a branch try/... stops the run of the previous
+# one. Other runs, such as those on main, each have a group of their own, so
+# they never stop each other
+concurrency:
+  group: ci-${{ github.event.pull_request.number || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/try/') && github.ref) || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read  # did this commit pass on a branch try/...?
+      checks: read   # did ci-ok pass on the merged branch?
+    outputs:
+      passed: ${{ steps.merged.outputs.passed }}
+      checks: ${{ steps.choose.outputs.checks }}   # such as ["lint", "pkgdown"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # to compare with the earlier commit
+
+      - name: Which commit to compare with?
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=$(.github/scripts/compare_with.sh)
+          echo "BASE=$base" | tee -a "$GITHUB_ENV"   # for the steps below
+
+      - id: merged
+        name: Did these files already pass on the branch?
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: echo "passed=$(.github/scripts/passed_before_merge.sh "$BEFORE")" >> "$GITHUB_OUTPUT"
+
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        timeout-minutes: 5
+        with:
+          version: 2026.12.21
+          install: false
+
+      # R is only needed to see what changed inside R files and DESCRIPTION
+      - id: r
+        run: echo "needed=$(python3 .github/scripts/choose_checks.py --needs-r "$BASE")" >> "$GITHUB_OUTPUT"
+
+      - uses: r-lib/actions/setup-r@v2
+        timeout-minutes: 10  # a stalled download, normally 1 minute
+        if: steps.r.outputs.needed == 'true'
+
+      - id: choose
+        name: Which checks do the changed files need?
+        run: python3 .github/scripts/choose_checks.py "$BASE"
+
+  R-CMD-check:
+    needs: changes
+    if: >-
+      needs.changes.outputs.passed != 'true' &&
+      contains(fromJSON(needs.changes.outputs.checks), 'R-CMD-check')
+    uses: ./.github/workflows/R-CMD-check.yaml
+
+  test-coverage:
+    needs: changes
+    if: >-
+      needs.changes.outputs.passed != 'true' &&
+      contains(fromJSON(needs.changes.outputs.checks), 'test-coverage')
+    uses: ./.github/workflows/test-coverage.yaml
+    secrets: inherit
+
+  format-check:
+    needs: changes
+    if: >-
+      needs.changes.outputs.passed != 'true' &&
+      contains(fromJSON(needs.changes.outputs.checks), 'format-check')
+    uses: ./.github/workflows/format-check.yaml
+
+  lint:
+    needs: changes
+    if: >-
+      needs.changes.outputs.passed != 'true' &&
+      contains(fromJSON(needs.changes.outputs.checks), 'lint')
+    uses: ./.github/workflows/lint.yaml
+
+  pkgdown:
+    # also after a merge, because it is published from main
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.checks), 'pkgdown')
+    uses: ./.github/workflows/pkgdown.yaml
+    permissions:
+      contents: write   # deploys the site to gh-pages on pushes to main
+
+  ci-ok:
+    needs: [changes, R-CMD-check, test-coverage, format-check, lint, pkgdown]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every needed check passed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "::error::A check failed or was cancelled: see the jobs above"
+          exit 1
+      - run: echo "All needed checks passed (skipped ones were not needed)"
