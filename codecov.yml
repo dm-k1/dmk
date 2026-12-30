@@ -10,3 +10,9 @@ coverage:
     patch:
       default:
         target: 80%
+
+# The slow tests only run when a change can affect them. Codecov then keeps
+# their last result
+flag_management:
+  default_rules:
+    carryforward: true

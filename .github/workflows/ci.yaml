@@ -1,14 +1,17 @@
-# Runs on every pull request and every push to main. It works out which
-# checks the changed files need, runs only those, and ends in one job,
-# ci-ok, that always reports: that is the check branch protection requires.
-# A check that is not needed is skipped, and a skipped check counts as passed.
-# In R files the tests look at the code: a changed comment runs lint and
+# Runs on every pull request, and every push to main or to a branch try/<name>.
+# It works out which checks the changed files need, runs only those, and ends in
+# one job, ci-ok, that always reports: that is the check branch protection
+# requires. A check that is not needed is skipped, and a skipped check counts as
+# passed. In R files the tests look at the code: a changed comment runs lint and
 # format, not the tests.
-# After a merge, only the website runs when main has exactly the files that
-# passed on the branch.
+# TWO LISTS: which files start which check is here, under `filters`, and in
+# mise.toml. Change both. The job same-choice lets mise choose too, and ci-ok
+# fails when the two differ. Other repos have only one of the two lists.
+# On main, only the website runs when main has exactly the files that passed
+# on the branch.
 on:
   push:
-    branches: [main, master]
+    branches: [main, "try/**"]
   pull_request:
 
 name: CI
@@ -16,29 +19,47 @@ name: CI
 permissions:
   contents: read
 
+# A new push to a pull request or a branch try/... stops the run of the previous
+# one. Other runs, such as those on main, each have a group of their own, so
+# they never stop each other
+concurrency:
+  group: ci-${{ github.event.pull_request.number || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/try/') && github.ref) || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   changes:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: read
+      actions: read  # did this commit pass on a branch try/...?
       checks: read   # did ci-ok pass on the merged branch?
     outputs:
       passed: ${{ steps.merged.outputs.passed }}
+      base: ${{ steps.base.outputs.base }}   # the commit to compare with
       r_files: ${{ steps.filter.outputs.r_files }}
       r_check: ${{ steps.filter.outputs.r_check }}
       coverage: ${{ steps.filter.outputs.coverage }}
       format: ${{ steps.filter.outputs.format }}
       lint: ${{ steps.filter.outputs.lint }}
       pkgdown: ${{ steps.filter.outputs.pkgdown }}
+      slow: ${{ steps.filter.outputs.slow }}
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 2   # a merge and its two parents
+          fetch-depth: 0   # to find where a branch left main
+
+      - id: base
+        name: Which commit to compare with?
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=$(.github/scripts/compare_with.sh)
+          echo "base=$base" | tee -a "$GITHUB_OUTPUT"
 
       - id: merged
         name: Did these files already pass on the branch?
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
@@ -47,10 +68,16 @@ jobs:
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
+          # empty: a pull request with its base branch, main with main before
+          # the push
+          base: ${{ startsWith(github.ref, 'refs/heads/try/') && steps.base.outputs.base || '' }}
+          # the same list is in mise.toml: change both
           filters: |
-            # .R files in R/ and tests/, and DESCRIPTION: the r-code job looks into them
+            # .R files in R/ and tests/, DESCRIPTION and NAMESPACE: the r-code
+            # job looks into them
             r_files:
               - 'DESCRIPTION'
+              - 'NAMESPACE'
               - 'R/**/*.R'
               - 'tests/**/*.R'
             # The other files, per check
@@ -58,7 +85,8 @@ jobs:
               - 'R/**/!(*.R)'
               - 'tests/**/!(*.R)'
               - 'man/**'
-              - 'inst/**'
+              - 'inst/!(WORDLIST)'   # only the spelling check uses that one
+              - 'inst/*/**'
               - 'src/**'
               - 'vignettes/**'
               - 'DESCRIPTION'
@@ -67,6 +95,7 @@ jobs:
               - '.aspell/**'
               - '.github/workflows/R-CMD-check.yaml'
               - '.github/workflows/ci.yaml'
+              - 'mise.toml'
               - '.github/scripts/**'
             coverage:
               - 'R/**/!(*.R)'
@@ -78,19 +107,37 @@ jobs:
               - '.github/workflows/test-coverage.yaml'
               - 'codecov.yml'
               - '.github/workflows/ci.yaml'
+              - 'mise.toml'
               - '.github/scripts/**'
+            slow:   # R files: only the ones that a slow test uses (the r-code job)
+              - 'R/**/!(*.R)'
+              - 'tests/**/!(*.R)'
+              - 'inst/!(WORDLIST)'
+              - 'inst/*/**'
+              - 'src/**'
+              - '.github/scripts/slow_tests.R'
+              - '.github/workflows/slow-tests.yaml'
+              - '.github/workflows/ci.yaml'
+              - 'mise.toml'
             format:
               - '**.R'
               - 'air.toml'
               - '.github/workflows/format-check.yaml'
               - '.github/workflows/ci.yaml'
+              - 'mise.toml'
             lint:
               - '**.R'
               - '**.Rmd'
+              - 'man/**'          # these five are for the spelling
+              - 'vignettes/**'
+              - 'README.md'
+              - 'NEWS.md'
+              - 'inst/WORDLIST'
               - '.lintr'
               - 'DESCRIPTION'
               - '.github/workflows/lint.yaml'
               - '.github/workflows/ci.yaml'
+              - 'mise.toml'
             pkgdown:
               - 'R/**/!(*.R)'
               - 'man/**'
@@ -104,18 +151,21 @@ jobs:
               - 'LICENSE.md'
               - '.github/workflows/pkgdown.yaml'
               - '.github/workflows/ci.yaml'
+              - 'mise.toml'
 
   # What changed in the .R files: code, roxygen comments or other comments?
   # In DESCRIPTION: a line the tests may depend on (code), or not (docs)?
   # A job of its own, so lint and format need not wait for R. It always runs
-  # (without steps when none of these files changed), because a skipped job would also
-  # skip the checks that need it.
+  # (without steps when none of these files changed), because a skipped job
+  # would also skip the checks that need it.
   r-code:
     needs: changes
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.kinds.outputs.code }}
       docs: ${{ steps.kinds.outputs.docs }}
+      slow: ${{ steps.slow.outputs.slow }}   # something that a slow test uses
+      website: ${{ steps.kinds.outputs.website }}   # code or docs in R/, not in tests/
     steps:
       - uses: actions/checkout@v6
         if: needs.changes.outputs.r_files == 'true'
@@ -123,14 +173,13 @@ jobs:
           fetch-depth: 0   # to compare with the earlier commit
 
       - uses: r-lib/actions/setup-r@v2
+        timeout-minutes: 10  # a stalled download, normally 1 minute
         if: needs.changes.outputs.r_files == 'true'
 
       - id: kinds
         if: needs.changes.outputs.r_files == 'true'
         env:
-          # A pull request is checked out merged into its base branch, so the
-          # first parent is that branch
-          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+          BASE: ${{ needs.changes.outputs.base }}
         run: |
           Rscript .github/scripts/changed_code.R "$BASE" R tests DESCRIPTION > "$RUNNER_TEMP/kinds"
           cat "$RUNNER_TEMP/kinds"
@@ -139,6 +188,45 @@ jobs:
               echo "$kind=true" >> "$GITHUB_OUTPUT"
             fi
           done
+          if grep -qE '^(code|docs)[[:space:]]R/' "$RUNNER_TEMP/kinds"; then
+            echo "website=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - id: slow
+        if: needs.changes.outputs.r_files == 'true'
+        env:
+          BASE: ${{ needs.changes.outputs.base }}
+        run: |
+          Rscript .github/scripts/slow_tests.R affected "$BASE" > "$RUNNER_TEMP/affected"
+          cat "$RUNNER_TEMP/affected"
+          if [ -s "$RUNNER_TEMP/affected" ]; then echo "slow=true" >> "$GITHUB_OUTPUT"; fi
+
+  # mise chooses too, from its own list, only to compare: it starts nothing
+  same-choice:
+    needs: changes
+    if: needs.changes.outputs.passed != 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      checks: ${{ steps.choose.outputs.checks }}   # such as ["lint", "pkgdown"]
+    env:
+      BASE: ${{ needs.changes.outputs.base }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # to compare with the earlier commit
+
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        timeout-minutes: 5
+        with:
+          version: 2026.12.21
+          install: false
+
+      - uses: r-lib/actions/setup-r@v2
+        timeout-minutes: 10  # a stalled download, normally 1 minute
+        if: needs.changes.outputs.r_files == 'true'
+
+      - id: choose
+        run: python3 .github/scripts/choose_checks.py "$BASE"
 
   R-CMD-check:
     needs: [changes, r-code]
@@ -161,6 +249,18 @@ jobs:
     uses: ./.github/workflows/test-coverage.yaml
     secrets: inherit
 
+  # The test files with the mark `# ci: slow`, only when a change can affect
+  # them
+  slow-tests:
+    needs: [changes, r-code]
+    if: >-
+      needs.changes.outputs.passed != 'true' && (
+        needs.changes.outputs.slow == 'true' ||
+        needs.r-code.outputs.slow == 'true'
+      )
+    uses: ./.github/workflows/slow-tests.yaml
+    secrets: inherit
+
   format-check:
     needs: changes
     if: needs.changes.outputs.passed != 'true' && needs.changes.outputs.format == 'true'
@@ -175,14 +275,13 @@ jobs:
     needs: [changes, r-code]
     if: >-
       needs.changes.outputs.pkgdown == 'true' ||
-      needs.r-code.outputs.code == 'true' ||
-      needs.r-code.outputs.docs == 'true'
+      needs.r-code.outputs.website == 'true'
     uses: ./.github/workflows/pkgdown.yaml
     permissions:
       contents: write   # deploys the site to gh-pages on pushes to main
 
   ci-ok:
-    needs: [changes, r-code, R-CMD-check, test-coverage, format-check, lint, pkgdown]
+    needs: [changes, r-code, same-choice, R-CMD-check, test-coverage, slow-tests, format-check, lint, pkgdown]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -191,4 +290,10 @@ jobs:
         run: |
           echo "::error::A check failed or was cancelled: see the jobs above"
           exit 1
+      - uses: actions/checkout@v6
+      - name: mise chose the same checks
+        if: needs.same-choice.result == 'success'
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/same_choice.py
       - run: echo "All needed checks passed (skipped ones were not needed)"

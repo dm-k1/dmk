@@ -1,4 +1,5 @@
 # R
+*.Rproj
 .Rproj.user
 .Rhistory
 .RData
@@ -11,3 +12,7 @@ docs/
 # Experiments
 scratch/
 notes/
+
+# What testthat leaves after a failed test
+tests/testthat/_problems/
+tests/testthat/testthat-problems.rds

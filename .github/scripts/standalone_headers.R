@@ -2,8 +2,8 @@
 # it, `file` is the file's own name, and `version` is the version in
 # DESCRIPTION. People see these in their copies, so they must be right.
 #
-#   Rscript .github/scripts/standalone_headers.R         # check; run by lint.yaml
-#   Rscript .github/scripts/standalone_headers.R --fix   # write file and version
+#   Rscript .github/scripts/standalone_headers.R        # check (lint.yaml)
+#   Rscript .github/scripts/standalone_headers.R --fix  # write it
 #
 # Not a test: tests run on the installed package, which has no R/ files.
 fix <- "--fix" %in% commandArgs(trailingOnly = TRUE)

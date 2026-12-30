@@ -1,0 +1,145 @@
+# The checks of this package and the files that start them. Your computer and
+# GitHub both read this list, through .github/scripts/choose_checks.py. See
+# howto/mise.md.
+#
+#   mise run preview      which checks will run on GitHub, and why
+#   mise run lint         run one check here
+#
+# TWO LISTS: in dmk the same list is in .github/workflows/ci.yaml, under
+# `filters`. Change both: ci-ok fails when the two choose differently.
+#
+# A task with the tag "check" has a job with the same name in ci.yaml. Two more
+# tags:
+#   not-comments   changed comments in R files do not count
+#   only-code      changed comments and roxygen do not count, and in DESCRIPTION
+#                  only the lines that the tests may depend on
+#                  (.github/scripts/changed_code.R)
+#   only-used      R files count only when a slow test uses them
+#                  (.github/scripts/slow_tests.R)
+# Patterns: "./README.md" is only the file at the top, "README.md" the one in
+# every folder. "**/*.R" is every R file, "R/**" everything in R/, and "!"
+# leaves files out.
+min_version = "2026.12.21"
+
+[tasks.preview]
+description = "Which checks will run on GitHub, and why"
+run = "python3 .github/scripts/choose_checks.py"
+
+# Files that need no check, on purpose. The preview warns about any other file
+# that no check looks at
+[tasks.no-check]
+hide = true
+run = "true"
+sources = ["howto/**", "snippets/**", "./.gitignore", ".vscode/**", "./CITATION.cff"]
+
+[tasks.format-check]
+tags = ["check"]
+description = "Layout of the R code"
+run = "air format . --check"
+sources = [
+  "**/*.R",
+  "./air.toml",
+  ".github/workflows/format-check.yaml",
+  ".github/workflows/ci.yaml",
+]
+
+[tasks.lint]
+tags = ["check"]
+description = "lintr and spelling"
+run = [
+  "Rscript -e 'lintr::lint_package()'",
+  "Rscript -e 'x <- spelling::spell_check_package(); print(x); if (nrow(x) > 0) quit(status = 1)'",
+]
+env = { LINTR_ERROR_ON_LINT = "true" }
+sources = [
+  "**/*.R",
+  "**/*.Rmd",
+  "man/**", # these five are for the spelling
+  "vignettes/**",
+  "./README.md",
+  "./NEWS.md",
+  "inst/WORDLIST",
+  "./.lintr",
+  "./DESCRIPTION",
+  ".github/workflows/lint.yaml",
+  ".github/workflows/ci.yaml",
+]
+
+[tasks.R-CMD-check]
+tags = ["check", "not-comments"]
+description = "R CMD check"
+run = "Rscript -e 'devtools::check(args = \"--no-manual\", error_on = \"warning\")'"
+sources = [
+  "R/**",
+  "tests/**",
+  "man/**",
+  "inst/**",
+  "!inst/WORDLIST", # only the spelling check uses it
+  "src/**",
+  "vignettes/**",
+  "./DESCRIPTION",
+  "./NAMESPACE",
+  "./.Rbuildignore",
+  ".aspell/**",
+  ".github/workflows/R-CMD-check.yaml",
+  ".github/workflows/ci.yaml",
+  ".github/scripts/**",
+]
+
+[tasks.test-coverage]
+tags = ["check", "only-code"]
+description = "Tests, and which lines they run"
+run = "Rscript -e 'print(covr::package_coverage())'"
+sources = [
+  "R/**",
+  "tests/**",
+  "inst/**", # the tests use these files too
+  "!inst/WORDLIST",
+  "src/**",
+  "./DESCRIPTION",
+  "./NAMESPACE",
+  "./codecov.yml",
+  ".github/workflows/test-coverage.yaml",
+  ".github/workflows/ci.yaml",
+  ".github/scripts/**",
+]
+
+[tasks.slow-tests]
+tags = ["check", "only-code", "only-used"]
+description = "The test files with the mark `# ci: slow`"
+run = """
+for file in $(Rscript .github/scripts/slow_tests.R list | cut -f1); do
+  Rscript -e 'pkgload::load_all(); testthat::test_file(commandArgs(TRUE), stop_on_failure = TRUE)' "$file"
+done
+"""
+sources = [
+  "R/**",
+  "tests/**",
+  "inst/**",
+  "!inst/WORDLIST",
+  "src/**",
+  "./DESCRIPTION",
+  "./NAMESPACE",
+  ".github/scripts/slow_tests.R",
+  ".github/workflows/slow-tests.yaml",
+  ".github/workflows/ci.yaml",
+]
+
+[tasks.pkgdown]
+tags = ["check", "not-comments"]
+description = "The website"
+run = "Rscript -e 'pkgdown::build_site()'"
+sources = [
+  "R/**",
+  "man/**",
+  "vignettes/**",
+  "pkgdown/**",
+  "./_pkgdown.yml",
+  "./DESCRIPTION",
+  "./README.Rmd",
+  "./README.md",
+  "./NEWS.md",
+  "./LICENSE.md",
+  ".github/workflows/pkgdown.yaml",
+  ".github/workflows/ci.yaml",
+]
