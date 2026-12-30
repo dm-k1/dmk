@@ -44,6 +44,11 @@ It needs about ten times the draws of estimation, so fit with for example
 \verb{iter = 11000, warmup = 1000}. A model with group-level effects also
 needs \code{save_pars = brms::save_pars(all = TRUE)}.
 
+The result has a Monte Carlo error, and the error that
+\code{bridgesampling::error_measures()} reports can be too small. To see how much
+the result varies, fit the models again with another \code{seed} in \code{brms::brm()}.
+The \code{seed} here only repeats the bridge sampling, with the same draws.
+
 As in brms, a fit that already has its marginal likelihood (from
 \code{brms::add_criterion(fit, "marglik")}) keeps it, and \code{density} and \code{...} do
 nothing for that fit.

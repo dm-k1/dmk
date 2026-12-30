@@ -17,6 +17,11 @@
 #' `iter = 11000, warmup = 1000`. A model with group-level effects also
 #' needs `save_pars = brms::save_pars(all = TRUE)`.
 #'
+#' The result has a Monte Carlo error, and the error that
+#' `bridgesampling::error_measures()` reports can be too small. To see how much
+#' the result varies, fit the models again with another `seed` in `brms::brm()`.
+#' The `seed` here only repeats the bridge sampling, with the same draws.
+#'
 #' As in brms, a fit that already has its marginal likelihood (from
 #' `brms::add_criterion(fit, "marglik")`) keeps it, and `density` and `...` do
 #' nothing for that fit.

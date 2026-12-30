@@ -1,12 +1,14 @@
-example_data <- local({
-  set.seed(42)
+# ci: slow, brms, bridgesampling, bridgestan, cmdstanr, posterior
+
+example_data <- withr::with_seed(42, {
   data <- data.frame(x1 = rnorm(40), x2 = rnorm(40), group = rep(1:8, 5))
   data$y <- 0.4 * data$x1 + 0.2 * data$x2 + rnorm(40)
   data$count <- rep(c(0, 1, 1, 2, 3), 8)
   data
 })
 
-# The other tests sample with CmdStan and build with BridgeStan
+# The tests sample with CmdStan and build with BridgeStan. The fast ones are in
+# test-bayes-factor-input.R
 skip_without_stan <- function() {
   skip_on_cran()
   for (package in c(
@@ -50,8 +52,6 @@ expect_marginal_likelihood <- function(fit, reference) {
 }
 
 test_that("bridgestan_density() refuses fits that have none", {
-  skip_if_not_installed("brms")
-  expect_error(bridgestan_density(y ~ x1), "must be a model from")
   skip_without_stan()
   # empty = TRUE: everything but the compiled model and the draws
   prior_only <- brms::brm(
@@ -204,14 +204,25 @@ test_that("bayes_factor() works like brms, with a density to choose", {
 
   # a seed, or set.seed() beforehand, makes it reproducible
   expect_identical(bridge(full, seed = 1)$logml, bridge_full$logml)
-  set.seed(7)
-  first <- bridge(full)$logml
-  set.seed(7)
-  expect_identical(bridge(full)$logml, first)
+  with_seed_7 <- function() withr::with_seed(7, bridge(full)$logml)
+  expect_identical(with_seed_7(), with_seed_7())
 })
 
-test_that("bayes_factor() stops where brms does", {
+test_that("bayes_factor() stops where brms does, with the same message", {
   skip_without_stan()
+  expect_same_error <- function(x1, x2, text) {
+    message_of <- function(bayes_factor) {
+      error <- NULL
+      capture.output(
+        error <- suppressWarnings(rlang::catch_cnd(bayes_factor(x1, x2))),
+        type = "message"
+      )
+      conditionMessage(error)
+    }
+    ours <- message_of(bayes_factor)
+    expect_match(ours, text)
+    expect_identical(ours, message_of(brms::bayes_factor))
+  }
   # empty = TRUE: everything but the compiled model and the draws
   fit <- brms::brm(y ~ 1, example_data, empty = TRUE)
 
@@ -221,56 +232,79 @@ test_that("bayes_factor() stops where brms does", {
     normalize = FALSE,
     empty = TRUE
   )
-  expect_error(bayes_factor(not_normalized, fit), "has to be normalized")
+  expect_same_error(not_normalized, fit, "has to be normalized")
 
   old <- fit
   old$version$brms <- package_version("1.8.0")
   local_mocked_bindings(restructure = function(x, ...) x, .package = "brms")
-  expect_error(bayes_factor(old, fit), "1.8.0 or lower")
+  expect_same_error(old, fit, "1.8.0 or lower")
 
   # without draws, bridge sampling itself fails
   local_mocked_bindings(
     update_misc_env = function(x, ...) x,
     .package = "brms"
   )
-  expect_error(
-    suppressWarnings(capture.output(bayes_factor(fit, fit), type = "message")),
-    "Bridgesampling failed"
-  )
+  expect_same_error(fit, fit, "Bridgesampling failed")
 })
 
 # From brms 2.23.0 (GPL-2), tests/local/tests.models-1.R, "bridgesampling
-# methods work correctly". Changed: runs for both densities, and post_prob()
-# takes the results of bridge sampling
-test_that("bayes_factor() passes the test of brms", {
+# methods work correctly", with its code, order and comments. It is the only
+# test that brms has for this. What is new is marked with "new:"
+test_that("bayes_factor() passes the test of brms, and gives the same", {
   skip_without_stan()
-  fit_epilepsy <- function(formula) {
-    suppressWarnings(brms::brm(
-      formula,
-      data = brms::epilepsy,
-      family = brms::negbinomial(),
-      prior = brms::set_prior("normal(0, 1)", class = "b"),
-      save_pars = brms::save_pars(all = TRUE),
-      seed = 1,
-      refresh = 0,
-      backend = "rstan"
-    ))
-  }
-  # with and without the treatment effect
-  fit1 <- fit_epilepsy(count ~ zAge + zBase + Trt)
-  fit2 <- fit_epilepsy(count ~ zAge + zBase)
+  # new: brms is not attached, there is a seed, and nothing is printed
+  brm <- function(...) suppressWarnings(brms::brm(..., seed = 1))
+  prior <- brms::prior
+  save_pars <- brms::save_pars
+  post_prob <- brms::post_prob
+  epilepsy <- brms::epilepsy
+  negbinomial <- brms::negbinomial
 
+  # model with the treatment effect
+  fit1 <- brm(
+    count ~ zAge + zBase + Trt,
+    data = epilepsy,
+    family = negbinomial(),
+    prior = prior(normal(0, 1), class = b),
+    save_pars = save_pars(all = TRUE),
+    refresh = 0,
+    backend = "rstan"
+  )
+  # model without the treatment effect
+  fit2 <- brm(
+    count ~ zAge + zBase,
+    data = epilepsy,
+    family = negbinomial(),
+    prior = prior(normal(0, 1), class = b),
+    save_pars = save_pars(all = TRUE),
+    refresh = 0,
+    backend = "rstan"
+  )
+
+  # new: without `density`, exactly the result of brms
+  same_seed <- function(code) withr::with_seed(1, code)
+  expect_identical(
+    same_seed(bayes_factor(fit2, fit1, silent = TRUE)),
+    same_seed(brms::bayes_factor(fit2, fit1, silent = TRUE))
+  )
+
+  # new: the test of brms for both densities
   for (density in list(NULL, bridgestan_density)) {
+    # compute the bayes factor
     expect_gt(bayes_factor(fit2, fit1, density = density, silent = TRUE)$bf, 1)
-    bridge1 <- bridge_sampler_fit(fit1, density = density, silent = TRUE)
-    bridge2 <- bridge_sampler_fit(fit2, density = density, silent = TRUE)
-    pp1 <- bridgesampling::post_prob(bridge2, bridge1)
+    # new: post_prob() has no `density`, but uses the result that a fit has
+    bridge <- function(fit) {
+      bridge_sampler_fit(fit, density = density, silent = TRUE)
+    }
+    with1 <- fit1
+    with2 <- fit2
+    with1$criteria$marglik <- bridge(fit1)
+    with2$criteria$marglik <- bridge(fit2)
+    # compute the posterior model probabilities
+    pp1 <- post_prob(with2, with1)
     expect_gt(pp1[1], pp1[2])
-    pp2 <- bridgesampling::post_prob(
-      bridge2,
-      bridge1,
-      prior_prob = c(0.8, 0.2)
-    )
+    # specify prior model probabilities
+    pp2 <- post_prob(with2, with1, prior_prob = c(0.8, 0.2))
     expect_gt(pp2[1], pp1[1])
   }
 })
@@ -286,7 +320,7 @@ test_that("processes that start together build a file once", {
     function(i) {
       built <- FALSE
       library <- withCallingHandlers(
-        density_library(code, dir),
+        bridgestan_build_library(code, dir),
         message = function(m) built <<- TRUE
       )
       list(library = library, built = built)
