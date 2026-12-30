@@ -2,7 +2,7 @@
 # repo: dm-k1/dmk
 # file: standalone-dmk-checks.R
 # version: 0.7.0
-# last-updated: 2026-12-09
+# last-updated: 2026-12-29
 # license: https://opensource.org/license/mit
 # imports: [cli, rlang]
 # ---
@@ -12,6 +12,10 @@
 # Argument checks used by the other dmk standalone files.
 #
 # ## Changelog
+#
+# 2026-12-29:
+# * New check_between_0_and_1().
+# * check_count() gives its own error for Inf.
 #
 # 2026-12-09:
 # * First release: check_string(), check_count(), check_column().
@@ -28,9 +32,20 @@ check_string <- function(x, arg, call = rlang::caller_env()) {
 }
 
 check_count <- function(x, arg, call = rlang::caller_env()) {
-  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x < 1 || x %% 1 != 0) {
+  if (
+    !is.numeric(x) || length(x) != 1 || !is.finite(x) || x < 1 || x %% 1 != 0
+  ) {
     cli::cli_abort(
       "{.arg {arg}} must be a single positive whole number.",
+      call = call
+    )
+  }
+}
+
+check_between_0_and_1 <- function(x, arg, call = rlang::caller_env()) {
+  if (!is.numeric(x) || length(x) != 1 || !isTRUE(x > 0 && x < 1)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a single number between 0 and 1.",
       call = call
     )
   }

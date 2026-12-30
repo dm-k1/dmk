@@ -16,6 +16,39 @@ test_that("perm_p() works per column, with names and NA", {
   expect_equal(p[["b"]], (2 + 1) / (4 + 1))
 })
 
+test_that("perm_p() gives NA for a missing observed value", {
+  expect_equal(perm_p(NA_real_, 1:99), NA_real_)
+  permuted <- cbind(a = c(1, 2, 3), b = c(-1, -2, -3))
+  p <- perm_p(c(a = NaN, b = -2), permuted, lower = c(FALSE, TRUE))
+  expect_equal(p, c(a = NA, b = 3 / 4))
+})
+
+test_that("perm_p() counts a tie that differs in the last decimal", {
+  # every split of 10 values, so the right p-values are known: on whole numbers
+  # there is no rounding
+  whole <- c(0, 2, 7, 3, 2, 10, 12, 5, 6, 4)
+  gaps <- function(values) {
+    first <- utils::combn(10, 5)
+    apply(first, 2, function(i) mean(values[-i]) - mean(values[i]))
+  }
+  exact <- gaps(whole)
+  for (values in list(whole / 10, whole / 10 * 1e-6, whole / 10 + 100)) {
+    permuted <- gaps(values)
+    for (lower in c(FALSE, TRUE)) {
+      p <- vapply(permuted, perm_p, 0, permuted = permuted, lower = lower)
+      expected <- vapply(exact, perm_p, 0, permuted = exact, lower = lower)
+      expect_equal(p, expected)
+    }
+  }
+  # a real difference still counts, however small next to the others
+  expect_equal(perm_p(1 + 1e-6, c(1, 1, 1e6)), 2 / 4)
+  # no difference at all, with a rounding error
+  expect_equal(perm_p(1e-17, c(0, 1, -1)), 4 / 4)
+  # a statistic that is infinite
+  expect_equal(perm_p(Inf, c(1, 2, Inf)), 2 / 4)
+  expect_equal(perm_p(1, c(1, 2, Inf)), 4 / 4)
+})
+
 test_that("perm_p() checks its arguments", {
   expect_error(perm_p("a", 1:3), "numeric vector")
   expect_error(perm_p(c(1, 2), 1:3), "one numeric column")
@@ -59,18 +92,43 @@ test_that("permute_groups() shuffles within strata", {
   withr::local_seed(1)
   permuted <- permute_groups(d, "g", in_p, n_perm = 25, strata = "s")
   expect_true(all(permuted == 3))
+
+  d$s[1] <- NA
+  expect_error(permute_groups(d, "g", in_p, strata = "s"), "missing values")
+  # only in the rows that are compared
+  d$g[1] <- "z"
+  permuted <- permute_groups(d, "g", in_p, strata = "s", levels = c("x", "y"))
+  expect_equal(unique(as.vector(permuted)), 2)
 })
 
-test_that("permute_groups() uses levels and their order", {
-  d <- data.frame(g = factor(c("b", "a", "b", "a", "c")), v = 1:5)
-  first_levels <- function(first, second) nrow(first) * 10 + nrow(second)
+test_that("permute_groups() compares only `levels`, in the order given", {
+  # the values say which group a row is from, and the groups differ in size
+  d <- data.frame(g = rep(c("a", "b", "c", "d"), times = c(4, 2, 3, 4)))
+  d$v <- match(d$g, letters)
+  used <- function(first, second) {
+    values <- c(first$v, second$v)
+    c(first = nrow(first), lowest = min(values), highest = max(values))
+  }
   withr::local_seed(1)
-  expect_error(
-    permute_groups(d, "g", first_levels, n_perm = 2),
-    "exactly two levels"
-  )
-  out <- permute_groups(d, "g", first_levels, n_perm = 2, levels = c("b", "c"))
-  expect_true(all(out <= 21)) # labels a, b, b, c, a shuffled: at most 2 b's and 1 c
+  for (levels in list(c("b", "c"), c("c", "b"))) {
+    out <- permute_groups(d, "g", used, n_perm = 50, levels = levels)
+    expected <- c(first = sum(d$g == levels[1]), lowest = 2, highest = 3)
+    expect_equal(unique(out)[1, ], expected)
+    expect_equal(nrow(unique(out)), 1)
+  }
+})
+
+test_that("permute_groups() gives the exact permutation distribution", {
+  d <- data.frame(g = rep(c("x", "y"), each = 3), v = c(1, 2, 4, 8, 16, 32))
+  sum_of_first <- function(first, second) sum(first$v)
+  # every way to choose 3 of the 6 rows is equally likely
+  possible <- sort(utils::combn(d$v, 3, sum))
+  withr::local_seed(1)
+  out <- permute_groups(d, "g", sum_of_first, n_perm = 4000)
+  shares <- table(factor(out, levels = possible)) / 4000
+  expect_equal(sum(shares), 1)
+  mcse <- sqrt(1 / 20 * 19 / 20 / 4000)
+  expect_lt(max(abs(shares - 1 / 20)), 4 * mcse)
 })
 
 test_that("permute_groups() drops failed permutations with a warning", {
@@ -98,11 +156,29 @@ test_that("permute_groups() checks its arguments", {
   )
 })
 
+test_that("permute_groups() says which levels it can compare", {
+  d <- data.frame(g = c("a", "b", "c"), v = 1:3)
+  expect_snapshot(error = TRUE, {
+    permute_groups(d, "g", mean)
+    permute_groups(d, "g", mean, levels = c("a", "A"))
+    permute_groups(d, "g", mean, levels = c("a", "a"))
+  })
+})
+
+test_that("permute_groups() stops at a missing label, also with levels", {
+  d <- data.frame(g = c("a", "a", "b", "b", NA), v = 1:5)
+  gap <- function(first, second) mean(second$v) - mean(first$v)
+  expect_snapshot(permute_groups(d, "g", gap), error = TRUE)
+  expect_error(
+    permute_groups(d, "g", gap, levels = c("a", "b")),
+    "must not have missing values"
+  )
+})
+
 test_that("permute_groups() runs in parallel and leaves mc.cores alone", {
   skip_on_os("windows")
-  skip_on_cran()
   withr::local_options(mc.cores = 2)
-  withr::local_seed(1, .rng_kind = "L'Ecuyer-CMRG")
+  withr::local_seed(1)
   workers <- permute_groups(
     mtcars,
     "am",
@@ -115,4 +191,31 @@ test_that("permute_groups() runs in parallel and leaves mc.cores alone", {
   withr::local_options(mc.cores = NULL)
   permute_groups(mtcars, "am", function(a, b) 1, n_perm = 2)
   expect_null(getOption("mc.cores"))
+
+  # `cores` as an argument: each worker is a process of its own
+  process <- function(a, b) Sys.getpid()
+  workers <- permute_groups(mtcars, "am", process, n_perm = 4, cores = 2)
+  expect_length(unique(as.vector(workers)), 2)
+  expect_error(
+    permute_groups(mtcars, "am", process, cores = 0),
+    "`cores` must be a single positive whole number"
+  )
+})
+
+test_that("permute_groups() gives the same on one core and on two", {
+  skip_on_os("windows")
+  # one statistic uses random numbers itself
+  noisy <- function(first, second) {
+    c(gap = mean(second$mpg) - mean(first$mpg), noise = stats::rnorm(1))
+  }
+  for (kind in c("Mersenne-Twister", "L'Ecuyer-CMRG")) {
+    results <- lapply(1:2, function(cores) {
+      withr::local_seed(1)
+      withr::local_seed(1, .rng_kind = kind)
+      out <- permute_groups(mtcars, "am", noisy, n_perm = 20, cores = cores)
+      list(out, after = stats::runif(1))
+    })
+    expect_identical(results[[2]], results[[1]])
+    expect_length(unique(results[[1]][[1]][, "noise"]), 20)
+  }
 })

@@ -23,14 +23,16 @@ one-sided test that counts permuted values at or below the observed
 one. One value for all statistics, or one per statistic.}
 }
 \value{
-A numeric vector of p-values, named like \code{observed}.
+A numeric vector of p-values, named like \code{observed}; \code{NA} where
+\code{observed} is missing.
 }
 \description{
 Computes p-values from a permutation distribution as
 \eqn{(k + 1) / (n + 1)}, where \eqn{k} is the number of permuted values at
 least as extreme as the observed one and \eqn{n} the number of
 permutations (Phipson & Smyth, 2010). Counting the observed data as one
-of the permutations keeps the p-value above zero.
+of the permutations keeps the p-value above zero. Values that differ only
+by a rounding error count as equal.
 }
 \examples{
 set.seed(1)

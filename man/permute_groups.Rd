@@ -11,13 +11,15 @@ permute_groups(
   ...,
   n_perm = 1000,
   strata = NULL,
-  levels = NULL
+  levels = NULL,
+  cores = getOption("mc.cores", 1L)
 )
 }
 \arguments{
 \item{data}{A data frame.}
 
-\item{group}{Name of the column with the group labels.}
+\item{group}{Name of the column with the group labels. It must not have
+missing values.}
 
 \item{statistic}{A function that takes the two groups' rows as its first
 two arguments and returns a number or a named numeric vector (one
@@ -29,10 +31,13 @@ value per statistic).}
 
 \item{strata}{Optional name of a column. If given, labels are shuffled
 only within each of its groups, so every split keeps the observed
-number of rows per label in each stratum.}
+number of rows per label in each stratum. It must not have missing values.}
 
 \item{levels}{The two labels to compare, in order. Defaults to the levels
-of \code{group} if it is a factor, otherwise its sorted unique values.}
+of \code{group} if it is a factor, otherwise its sorted unique values. Rows
+of other groups are left out.}
+
+\item{cores}{Number of cores. Defaults to the \code{mc.cores} option, or 1.}
 }
 \value{
 A matrix with one row per permutation and one column per value
@@ -45,10 +50,9 @@ in \code{group} are shuffled \code{n_perm} times, and each time the data are spl
 into the rows labelled with the first and the second level, and
 \code{statistic(first, second, ...)} is computed on the two parts.
 
-The permutations run in parallel over \code{getOption("mc.cores")} cores with
-\code{\link[parallel:mclapply]{parallel::mclapply()}} (one core on Windows). For reproducible results
-in parallel, use \code{RNGkind("L'Ecuyer-CMRG")} and \code{\link[=set.seed]{set.seed()}} before the
-call.
+The permutations run in parallel over \code{cores} cores with
+\code{\link[parallel:mclapply]{parallel::mclapply()}} (one core on Windows). With \code{\link[=set.seed]{set.seed()}} before the
+call, the results are the same on any number of cores.
 }
 \examples{
 mean_gap <- function(first, second) mean(second$mpg) - mean(first$mpg)
