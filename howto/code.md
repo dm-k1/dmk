@@ -83,6 +83,8 @@ your own style. Say at the top what is different, keep the names in the result, 
   the default: `cores = getOption("mc.cores", 1L)`.
 - A choice between a few words is a vector, the default first, checked with `rlang::arg_match()` or
   `match.arg()`: `type = c("mean", "median")`.
+- For a limit, `0` means nothing and `NULL` means no limit. Never give `0`, `-1` or another number a special meaning.
+  Test the limit at exactly 0.
 - Check what would go wrong without an error, not everything. `set.seed(7.5)` silently uses 7, so check for a whole
   number.
 
