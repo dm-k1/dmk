@@ -1,7 +1,3 @@
-script <- function(..., env = parent.frame()) {
-  withr::local_tempfile(lines = c(...), fileext = ".R", .local_envir = env)
-}
-
 test_that("missing_functions() finds typos and functions that are gone", {
   file <- script(
     "clean <- function(d) subst(d, x > 1)",

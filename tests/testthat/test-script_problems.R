@@ -1,6 +1,3 @@
-script <- function(..., env = parent.frame()) {
-  withr::local_tempfile(lines = c(...), fileext = ".R", .local_envir = env)
-}
 problems <- function(...) script_problems(script(...))$problem
 
 test_that("script_problems() finds what is used before it is made", {
@@ -126,6 +123,25 @@ test_that("script_problems() leaves calls alone that it cannot judge", {
   # made twice, or the name of an argument
   expect_length(problems(f, "f <- function(x) x", "f(1)"), 0)
   expect_length(problems(f, "g <- function(f) f(1)"), 0)
+})
+
+test_that("script_names_used() gives only what is certainly a variable", {
+  used <- function(code) {
+    script_names_used(str2lang(code), script_plain_functions())
+  }
+  expect_setequal(used("sum(a, b[c])"), c("a", "b"))
+  expect_equal(used("names(a) <- b"), c("a", "b"))
+  expect_equal(used("stats::sd(a)"), "a")
+  expect_null(used("dplyr::sd(a)"))
+  expect_null(used("filter(d, a > 1)"))
+  expect_null(used("function(x) a"))
+})
+
+test_that("script_needed_arguments() gives the arguments that need a value", {
+  fn <- function(used, unused, default = 1, tested, ...) {
+    if (missing(tested)) used + default else used + tested
+  }
+  expect_equal(script_needed_arguments(fn), "used")
 })
 
 test_that("script_problems() works on empty files, and checks its argument", {

@@ -134,6 +134,50 @@ test_that("dry_run_script() names paths outside the project", {
   )
 })
 
+test_that("a folder that starts with the name of the project is outside it", {
+  place <- normalizePath(withr::local_tempdir(), "/")
+  project <- file.path(place, "proj")
+  beside <- file.path(place, "proj_old")
+  dir.create(project)
+  dir.create(beside)
+  text <- c(
+    project,
+    file.path(project, "a.csv"),
+    beside,
+    file.path(beside, "a.csv"),
+    "/", # no path that a script writes to
+    file.path(place, "no such folder", "a.csv"),
+    "just text"
+  )
+  expect_equal(
+    dry_run_outside(text, project),
+    c(beside, file.path(beside, "a.csv"))
+  )
+})
+
+test_that("dry_run_text() reads the files that a script sources", {
+  folder <- project_with(
+    c("source('more.R')", "x <- 'first'"),
+    more.R = c("source('script.R')", "f <- function(x = 'second') x"),
+    other.R = "'not used'"
+  )
+  text <- dry_run_text(folder, "script.R", list.files(folder))
+  expect_setequal(text, c("more.R", "first", "script.R", "second"))
+})
+
+test_that("dry_run_files() gives the files that a script may need", {
+  folder <- project_with(
+    "1",
+    "data/a.csv" = "1",
+    "data/deep/b.csv" = "1",
+    "big/c.csv" = "1",
+    ".git/config" = "1"
+  )
+  found <- dry_run_files(folder, leave_out = c("./big/", "data/deep/b.csv"))
+  expect_setequal(found$files, c("script.R", "data/a.csv"))
+  expect_setequal(found$folders, c("data", "data/deep"))
+})
+
 test_that("dry_run_script() does not copy what is left out", {
   folder <- project_with(
     "stopifnot(!file.exists('big/a.csv'), file.exists('b.csv'))",

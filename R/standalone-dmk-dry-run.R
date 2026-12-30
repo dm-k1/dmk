@@ -2,7 +2,7 @@
 # repo: dm-k1/dmk
 # file: standalone-dmk-dry-run.R
 # version: 0.7.0
-# last-updated: 2026-12-27
+# last-updated: 2026-12-29
 # license: https://opensource.org/license/mit
 # imports: [callr, cli]
 # ---
@@ -10,10 +10,14 @@
 # Copyright (c) 2026 D.M. Kloppenburg. MIT licence: keep this notice in copies.
 #
 # Copy into a project with
-# usethis::use_standalone("dm-k1/dmk", "dmk-dry-run"), or download the file into a
-# script folder and source() it.
+# usethis::use_standalone("dm-k1/dmk", "dmk-dry-run"), or download the file into
+# a script folder and source() it.
 #
 # ## Changelog
+#
+# 2026-12-29:
+# * Names a path in a folder next to the project whose name starts the same,
+#   such as proj_old next to proj.
 #
 # 2026-12-27:
 # * First release: dry_run_script().
@@ -50,47 +54,7 @@ dry_run_script <- function(
   }
   script <- substring(script, nchar(project) + 2)
 
-  # ---- The files to copy ----
-  # not used by a script, and often large
-  never <- c(
-    ".git",
-    ".Rproj.user",
-    "renv",
-    "node_modules",
-    ".Rprofile",
-    ".RData"
-  )
-  leave_out <- sub("/+$", "", sub("^[.]/", "", leave_out))
-  # an extra working copy of a repo, made with `git worktree`
-  is_worktree <- function(folder) {
-    git <- file.path(project, folder, ".git")
-    file.exists(git) &&
-      !dir.exists(git) &&
-      any(grepl("/worktrees/", readLines(git, warn = FALSE), fixed = TRUE))
-  }
-  in_folder <- function(folder) {
-    inside <- list.files(
-      file.path(project, folder),
-      all.files = TRUE,
-      no.. = TRUE
-    )
-    inside <- setdiff(inside, never)
-    if (nzchar(folder)) {
-      inside <- file.path(folder, inside)
-    }
-    inside <- setdiff(inside, leave_out)
-    inside <- inside[!vapply(inside, is_worktree, logical(1))]
-    folders <- inside[dir.exists(file.path(project, inside))]
-    deeper <- lapply(folders, in_folder)
-    list(
-      files = c(
-        setdiff(inside, folders),
-        unlist(lapply(deeper, `[[`, "files"))
-      ),
-      folders = c(folders, unlist(lapply(deeper, `[[`, "folders")))
-    )
-  }
-  found <- in_folder("")
+  found <- dry_run_files(project, leave_out)
   size <- sum(file.size(file.path(project, found$files)), na.rm = TRUE)
   if (size > 1e9) {
     cli::cli_abort(c(
@@ -98,38 +62,10 @@ dry_run_script <- function(
       i = "Name folders that the script does not need in {.arg leave_out}."
     ))
   }
-
-  # ---- Paths outside the project ----
-  # `code` and the files that it sources, as far as their names are written out
-  all_text <- function(e) {
-    if (is.character(e)) {
-      e
-    } else if (is.call(e) || is.expression(e) || is.pairlist(e)) {
-      unlist(lapply(as.list(e), function(part) {
-        if (!identical(part, quote(expr = ))) all_text(part)
-      }))
-    }
-  }
-  text <- character()
-  to_read <- script
-  have_read <- character()
-  while (length(to_read) > 0) {
-    code <- parse(file.path(project, to_read[1]), encoding = "UTF-8")
-    more <- all_text(code)
-    text <- c(text, more)
-    have_read <- c(have_read, to_read[1])
-    r_files <- intersect(grep("[.][Rr]$", more, value = TRUE), found$files)
-    to_read <- setdiff(union(to_read, r_files), have_read)
-  }
-  full <- unique(path.expand(grep(
-    "^(~?/|[A-Za-z]:[/\\\\])",
-    text,
-    value = TRUE
-  )))
-  full <- full[dirname(full) != "/" & dir.exists(dirname(full))]
-  outside <- full[
-    !startsWith(full, project) & !startsWith(full, normalizePath(given, "/"))
-  ]
+  outside <- dry_run_outside(
+    dry_run_text(project, script, found$files),
+    folders = c(project, normalizePath(given, "/"))
+  )
   if (length(outside) > 0) {
     cli::cli_inform(c(
       "!" = "The script names {length(outside)} path{?s} outside the project: {.path {outside}}.",
@@ -137,7 +73,6 @@ dry_run_script <- function(
     ))
   }
 
-  # ---- Run the copy ----
   copy <- tempfile("dry-run-")
   dir.create(copy)
   on.exit(unlink(copy, recursive = TRUE))
@@ -204,6 +139,84 @@ dry_run_script <- function(
   invisible(outcome$calls)
 }
 
+# The files and folders of a project that a script may need, as paths in it
+dry_run_files <- function(project, leave_out = character(), folder = "") {
+  # not used by a script, and often large
+  never <- c(
+    ".git",
+    ".Rproj.user",
+    "renv",
+    "node_modules",
+    ".Rprofile",
+    ".RData"
+  )
+  leave_out <- sub("/+$", "", sub("^[.]/", "", leave_out))
+  # an extra working copy of a repo, made with `git worktree`
+  is_worktree <- function(folder) {
+    git <- file.path(project, folder, ".git")
+    file.exists(git) &&
+      !dir.exists(git) &&
+      any(grepl("/worktrees/", readLines(git, warn = FALSE), fixed = TRUE))
+  }
+  inside <- list.files(
+    file.path(project, folder),
+    all.files = TRUE,
+    no.. = TRUE
+  )
+  inside <- setdiff(inside, never)
+  if (nzchar(folder)) {
+    inside <- file.path(folder, inside)
+  }
+  inside <- setdiff(inside, leave_out)
+  inside <- inside[!vapply(inside, is_worktree, NA)]
+  folders <- inside[dir.exists(file.path(project, inside))]
+  deeper <- lapply(folders, function(folder) {
+    dry_run_files(project, leave_out, folder)
+  })
+  list(
+    files = c(setdiff(inside, folders), unlist(lapply(deeper, `[[`, "files"))),
+    folders = c(folders, unlist(lapply(deeper, `[[`, "folders")))
+  )
+}
+
+# All text between quotes in a script and in the files that it sources, as far
+# as their names are written out
+dry_run_text <- function(project, script, files) {
+  all_text <- function(e) {
+    if (is.character(e)) {
+      e
+    } else if (is.call(e) || is.expression(e) || is.pairlist(e)) {
+      unlist(lapply(as.list(e), function(part) {
+        if (!identical(part, quote(expr = ))) all_text(part)
+      }))
+    }
+  }
+  text <- character()
+  to_read <- script
+  have_read <- character()
+  while (length(to_read) > 0) {
+    code <- parse(file.path(project, to_read[1]), encoding = "UTF-8")
+    more <- all_text(code)
+    text <- c(text, more)
+    have_read <- c(have_read, to_read[1])
+    r_files <- intersect(grep("[.][Rr]$", more, value = TRUE), files)
+    to_read <- setdiff(union(to_read, r_files), have_read)
+  }
+  text
+}
+
+# The full paths in `text` that exist, or can be made, and are not in one of the
+# folders. The / matters: /home/me/proj_old is not in /home/me/proj.
+dry_run_outside <- function(text, folders) {
+  full <- grep("^(~?/|[A-Za-z]:[/\\\\])", text, value = TRUE)
+  full <- unique(path.expand(full))
+  full <- full[dirname(full) != "/" & dir.exists(dirname(full))]
+  inside <- function(path) {
+    any(path == folders | startsWith(path, paste0(folders, "/")))
+  }
+  full[!vapply(full, inside, NA)]
+}
+
 # The function that runs a script in the other R session. It gives
 # list(calls), or list(file, line, code, problem) for the step that failed.
 dry_run_steps <- function() {
@@ -233,7 +246,8 @@ dry_run_steps <- function() {
       replace
     )
 
-    # f() for package::f() that has a stand-in, and the copy for paths in the project
+    # f() for package::f() that has a stand-in, and the copy for paths in the
+    # project
     adapt <- function(e) {
       if (is.character(e) && length(e) == 1 && !is.na(e)) {
         path <- path.expand(e)
@@ -250,7 +264,8 @@ dry_run_steps <- function() {
         if (by_package && as.character(e[[3]]) %in% names(replace)) {
           return(as.name(as.character(e[[3]])))
         }
-        # a script that asks whether the column is there knows that it can be absent
+        # a script that asks whether the column is there knows that it can be
+        # absent
         if (identical(e[[1]], quote(is.null)) && length(e) == 2) {
           if (is.call(e[[2]]) && identical(e[[2]][[1]], quote(`$`))) {
             e[[2]][[1]] <- quote(base::`$`)
@@ -309,8 +324,9 @@ dry_run_steps <- function() {
       }
       do.call(base::`$`, list(x, name))
     }
-    # After each step, so that a stand-in also comes before a function that the script
-    # makes itself, and stays after rm(list = ls()). A variable with that name stays.
+    # After each step, so that a stand-in also comes before a function that the
+    # script makes itself, and stays after rm(list = ls()). A variable with that
+    # name stays.
     put_back <- function(envir) {
       for (name in names(tools)) {
         if (!exists(name, globalenv(), inherits = FALSE)) {
@@ -369,7 +385,8 @@ dry_run_steps <- function() {
         tryCatch(
           {
             value <- withVisible(eval(adapt(code[[i]]), envir))
-            # a plot is made only when it is printed, so mistakes in it show up here
+            # a plot is made only when it is printed, so mistakes in it show up
+            # here
             if (print_values && value$visible) {
               print(value$value)
             }
