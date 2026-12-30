@@ -5,6 +5,9 @@
 on:
   # Run by ci.yaml, when needed
   workflow_call:
+    inputs:
+      release:   # a new release: make the list of versions
+        type: boolean
   schedule:
     - cron: "43 6 * * 1"  # weekly: with the newest packages and CmdStan
   workflow_dispatch:  # run by hand to refresh the coverage on Codecov
@@ -113,7 +116,7 @@ jobs:
       # With the heavy packages, which the list of R-CMD-check.yaml does not
       # have
       - name: Record the versions tested with
-        if: github.ref == 'refs/heads/main'
+        if: inputs.release || github.event_name == 'workflow_dispatch'
         run: |
           # as in R-CMD-check.yaml: the saved packages can have an old copy
           install.packages(".", repos = NULL, type = "source")
@@ -124,7 +127,7 @@ jobs:
         shell: Rscript {0}
 
       - uses: actions/upload-artifact@v7
-        if: github.ref == 'refs/heads/main'
+        if: inputs.release || github.event_name == 'workflow_dispatch'
         with:
           name: versions-slow
           path: ${{ runner.temp }}/versions-slow.txt

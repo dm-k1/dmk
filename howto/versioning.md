@@ -83,17 +83,12 @@ time these bullets tell which number comes next.
    [`try/` branch](try-branches.md#from-work-to-main) or with a pull request. The website of the new
    version is published then.
 
-3. In the main folder, on the updated `main` ([git.md](git.md#update-your-local-folder-when-main-changed)),
-   before anything else gets there, start the full check by hand. It also tests on R-devel, so it can
-   take 10 to 20 minutes, and it makes the list of package versions for step 5. CI on `main` does not:
-   it skips what already passed on the branch.
+   CI sees that this version has no tag yet, and runs every check of a release before it is on
+   `main`: also R-devel, so it can take 10 to 20 minutes. It also makes the list of package versions for step 4.
+   `main` does not repeat the checks: it only keeps that list.
 
-   ```sh
-   git switch main
-   gh workflow run R-CMD-check.yaml --ref main
-   ```
-
-4. When it is green, make the release:
+3. When `main` is green, in the main folder, on the updated `main`
+   ([git.md](git.md#update-your-local-folder-when-main-changed)), before anything else gets there, make the release:
 
    ```r
    usethis::use_github_release()
@@ -104,17 +99,16 @@ time these bullets tell which number comes next.
    It is public straight away; `publish = FALSE` makes a draft.
    Source: <https://usethis.r-lib.org/reference/use_github_release.html>
 
-5. Attach the versions the release was tested with (this is public too):
+4. Attach the versions the release was tested with (this is public too):
 
    ```sh
-   run=$(gh run list -w R-CMD-check.yaml -b main -c "$(git rev-parse HEAD)" -s success -L 1 --json databaseId -q '.[0].databaseId')
-   gh run download "$run" -n versions
-   gh release upload vX.Y.Z versions.txt && rm versions.txt
+   run=$(gh run list -w ci.yaml -b main -c "$(git rev-parse HEAD)" -s success -L 1 --json databaseId -q '.[0].databaseId')
+   gh run download "$run" -p 'versions*' -D versions
+   find versions -name '*.txt' -exec gh release upload vX.Y.Z {} + && rm -r versions
    ```
 
-   With [slow tests](testing.md#slow-tests-run-them-only-when-a-change-can-affect-them) apart, this
-   list misses their heavy packages. Do the same with `slow-tests.yaml`, which makes
-   `versions-slow`.
+   With [slow tests](testing.md#slow-tests-run-them-only-when-a-change-can-affect-them) apart, there is a second list
+   with their heavy packages: `versions-slow.txt`.
 
    To go back to them, use the date in that file:
    `options(repos = "https://packagemanager.posit.co/cran/YYYY-MM-DD")` has CRAN

@@ -21,8 +21,8 @@ import sys
 # The kinds of change (from changed_code.R) that do not count for a check with
 # this tag
 IGNORED = {"not-comments": {"comments"}, "only-code": {"comments", "docs"}}
-# The jobs in ci.yaml that only choose
-NO_CHECKS = {"changes", "r-code", "same-choice"}
+# The jobs in ci.yaml that only choose, or keep a list
+NO_CHECKS = {"changes", "r-code", "same-choice", "versions"}
 
 
 def run(*command):

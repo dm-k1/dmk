@@ -12,6 +12,8 @@ from choose_checks import NO_CHECKS
 jobs = json.loads(os.environ["JOBS"])
 ran = {name for name, job in jobs.items() if job["result"] != "skipped"} - NO_CHECKS
 mise = set(json.loads(jobs["same-choice"]["outputs"]["checks"]))
+if jobs["changes"]["outputs"].get("release") == "true":
+    mise |= {"R-CMD-check", "slow-tests"}  # a release gets these whatever changed
 
 problems = [f"{name}: started by ci.yaml, but not by mise.toml" for name in sorted(ran - mise)]
 problems += [f"{name}: started by mise.toml, but not by ci.yaml" for name in sorted(mise - ran)]

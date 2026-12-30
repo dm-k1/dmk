@@ -44,6 +44,8 @@ What is in it, besides the settings for Air, lintr, Codecov and VS Code:
 - `compare_with.sh` (in `scripts/`): says with which commit to compare the changed files.
 - `passed_before_merge.sh` (in `scripts/`): says whether what is on `main` now
   already passed on the branch.
+- `is_release.sh` (in `scripts/`): says whether this version is a new release.
+- `versions_from_branch.sh` (in `scripts/`): keeps the list of package versions of a release on `main`.
 - `R-CMD-check.yaml`, `test-coverage.yaml`, `lint.yaml`, `format-check.yaml`,
   `pkgdown.yaml`: reusable workflows (`on: workflow_call`) that `ci.yaml`
   calls. `R-CMD-check.yaml` and `test-coverage.yaml` also run every week
@@ -133,14 +135,15 @@ one. Together they are the machines of `usethis::use_github_action("check-standa
 |---|---|---|---|
 | Linux, Windows, Mac | current | every `try/` branch and pull request | 3 to 4 minutes |
 | Linux | previous (`oldrel-1`) | the same | 4 minutes |
-| Linux | next (`devel`) | every Monday, or by hand | 8 minutes |
+| Linux | next (`devel`) | a new release, every Monday, or by hand | 8 minutes |
 
 It is one check in the list of files, and `ci-ok` needs every machine that ran. A repo
 without a `DESCRIPTION`, such as a simulation study, is not a package and does not need it.
 
-**R-devel is weekly**, because there are no ready-made packages for it on Linux: it has to
-build them itself. With heavy ones such as brms that can take 20 minutes.
-R-universe also tests on R-devel after every merge. Start it by hand before a [release](versioning.md#release):
+**R-devel does not run for every change**, because there are no ready-made packages for it on Linux: it has to
+build them itself. With heavy ones such as brms that can take 20 minutes. It runs before a [release](versioning.md#release)
+gets on `main`: when the version in `DESCRIPTION` has three numbers and no tag yet. So go on with `.9000` after a
+release, or every push gets the long check. R-universe also tests on R-devel after every merge. By hand:
 
 ```sh
 gh workflow run R-CMD-check.yaml
@@ -151,7 +154,7 @@ gh workflow run R-CMD-check.yaml
 | The reason | What to do |
 |---|---|
 | your code or your test | fix it soon: the next version of R will have the same problem. Often a test is [too strict](testing.md#tests-that-also-pass-on-r-devel) |
-| R-devel itself, or another package | wait, and look again next Monday |
+| R-devel itself, or another package | wait, and look again next Monday. For a release: wait too, nothing else is held up |
 
 **Watch out:**
 
