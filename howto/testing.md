@@ -15,6 +15,7 @@ simulation study, which has no `R CMD check` or testthat by itself: from seconds
 | a wrong column name, before a long run | `dry_run_script()`, in the same section | seconds |
 | a mistake in a shell script | [ShellCheck](shell.md#check-a-script-for-mistakes-shellcheck) | seconds |
 | a wrong small number | [Edition 3 of testthat](#tests-outside-a-package-use-edition-3) | with the tests |
+| why a test fails only in CI | [Tests that also pass on another computer](#tests-that-also-pass-on-another-computer) | with the tests |
 | why a test fails only on R-devel | [Tests that also pass on R-devel](#tests-that-also-pass-on-r-devel) | every week |
 | whether my tests would notice a mistake | [Test the tests](#test-the-tests-with-planted-mistakes) | minutes to an hour |
 | a way to not run slow tests every time | [Slow tests](#slow-tests-run-them-only-when-a-change-can-affect-them) | minutes, less often |
@@ -60,10 +61,8 @@ simulation study, which has no `R CMD check` or testthat by itself: from seconds
 - **A test of another package fails after your change?** Run it with your old version too. If it also fails then, the
   cause is something else, such as a package that is not installed.
 - **A helper in `tests/` can hide a function of the package** when it has the same name. The test then checks the helper.
-- **At most 2 processes at the same time:** `R CMD check` stops a test that starts more. To see it before CI does, run
-  the tests with the environment variable `_R_CHECK_LIMIT_CORES_=TRUE`.
-- **Time:** give the function that calculates made-up times. `Sys.sleep()` makes a test slow, and it fails on a busy
-  computer.
+- **Time:** give the function that calculates made-up times. `Sys.sleep()` makes a test slow, and a busy computer takes
+  longer. A test that does measure time never expects an exact number, such as `0.2 secs`.
 - **Generated code, such as Stan:** compare the text before and after a change.
 - A package that the whole file needs gets one `skip_if_not_installed()` at the top.
 
@@ -220,6 +219,17 @@ expect_equal(estimate / expected, 1, tolerance = 0.001)
 ```
 
 Tried with testthat 3.3.2. Source: <https://testthat.r-lib.org/articles/third-edition.html>
+
+### Tests that also pass on another computer
+
+A test can pass on your computer and fail in CI. Causes that are easy to miss:
+
+| Cause | What to do |
+|---|---|
+| A suggested package that CI does not install. On your computer it is there, so you do not see it | `skip_if_not_installed()` in each test that uses it, also when only a function that you call needs it. To find such tests, run them with a library that has only the packages under `Depends` and `Imports` |
+| More than 2 processes at the same time: `R CMD check` stops them | use at most 2. To see it before CI does, run the tests with the environment variable `_R_CHECK_LIMIT_CORES_=TRUE` |
+| A path on Windows: `tempfile()` gives `\`, and other functions give `/` | write both the same way before you compare them, with `normalizePath(path, winslash = "/")` |
+| A measured time | see Time under [Write the tests of a package](#write-the-tests-of-a-package) |
 
 ### Tests that also pass on R-devel
 
