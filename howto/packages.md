@@ -183,15 +183,17 @@ Between the `badges: start` and `badges: end` lines of `README.Rmd`:
 
 ```markdown
 [![CI](https://github.com/<owner>/<name>/actions/workflows/ci.yaml/badge.svg)](https://github.com/<owner>/<name>/actions/workflows/ci.yaml)
-[![Weekly check](https://github.com/<owner>/<name>/actions/workflows/R-CMD-check.yaml/badge.svg?event=schedule)](https://github.com/<owner>/<name>/actions/workflows/R-CMD-check.yaml?query=event%3Aschedule)
+[![Full check](https://github.com/<owner>/<name>/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/<owner>/<name>/actions/workflows/R-CMD-check.yaml)
 [![Codecov test coverage](https://codecov.io/gh/<owner>/<name>/graph/badge.svg)](https://app.codecov.io/gh/<owner>/<name>)
 [![R-universe version](https://<owner>.r-universe.dev/<name>/badges/version)](https://<owner>.r-universe.dev/<name>)
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 ```
 
 - CI: the `ci.yaml` badge, because `ci-ok` sums up every check.
-- Weekly check: did the last weekly run, with the newest dependencies, pass?
-  Shows "no status" until the first one ([ci-packages.md](ci-packages.md#new-versions-of-dependencies)).
+- Full check: did the last full check on `main` pass, also on R-devel? It runs every Monday with the newest
+  dependencies. The checks of a normal push belong to the CI badge, so this one says "no status" until the first
+  Monday. To see it sooner, start it once by hand: `gh workflow run R-CMD-check.yaml`. Leave out `?event=schedule` in the
+  link: then runs by hand do not count ([ci-packages.md](ci-packages.md#new-versions-of-dependencies)).
 - Coverage: shows a number once a report has arrived, usually with a `CODECOV_TOKEN`
   ([ci-packages.md](ci-packages.md#coverage-with-or-without-a-codecov-token)).
 - R-universe: shows a version once the package is in `packages.json`.
