@@ -57,8 +57,8 @@ Rscript .github/scripts/standalone_headers.R --fix
 
 ### With every change: a line in NEWS
 
-One bullet per change that users notice, under `(development version)`, in the
-same pull request. Start it with `Breaking change:` when it is one. At release
+One bullet per change that users notice, under `(development version)`, on the
+same branch. Start it with `Breaking change:` when it is one. At release
 time these bullets tell which number comes next.
 
 ### Release
@@ -79,14 +79,21 @@ time these bullets tell which number comes next.
    `use_version()` also turns the `(development version)` heading in `NEWS.md`
    into the number. It offers to commit, but never pushes by default.
 
-2. Open a pull request, and merge it when it is green
-   ([git.md](git.md#workflow)).
+2. Commit it as one commit, let CI pass and put it on `main`, from a
+   [`try/` branch](try-branches.md#from-work-to-main) or with a pull request. The website of the new
+   version is published then.
 
-3. On the updated `main`, before anything else is merged:
+3. In the main folder, on the updated `main` ([git.md](git.md#update-your-local-folder-when-main-changed)),
+   before anything else gets there, start the full check by hand. It also tests on R-devel, so it can
+   take 10 to 20 minutes, and it makes the list of package versions for step 5. CI on `main` does not:
+   it skips what already passed on the branch.
 
    ```sh
-   git switch main && git pull
+   git switch main
+   gh workflow run R-CMD-check.yaml --ref main
    ```
+
+4. When it is green, make the release:
 
    ```r
    usethis::use_github_release()
@@ -94,17 +101,20 @@ time these bullets tell which number comes next.
 
    Makes the tag `vX.Y.Z` and a GitHub release with the text from `NEWS.md`. It
    works for packages that are not on CRAN: it then releases the current commit.
-   It is public straight away, so ask first; `publish = FALSE` makes a draft.
+   It is public straight away; `publish = FALSE` makes a draft.
    Source: <https://usethis.r-lib.org/reference/use_github_release.html>
 
-4. When CI on `main` is green, attach the versions the release was tested with
-   (ask first: it is public):
+5. Attach the versions the release was tested with (this is public too):
 
    ```sh
-   run=$(gh run list -w CI -b main -c "$(git rev-parse HEAD)" -s success -L 1 --json databaseId -q '.[0].databaseId')
+   run=$(gh run list -w R-CMD-check.yaml -b main -c "$(git rev-parse HEAD)" -s success -L 1 --json databaseId -q '.[0].databaseId')
    gh run download "$run" -n versions
    gh release upload vX.Y.Z versions.txt && rm versions.txt
    ```
+
+   With [slow tests](testing.md#slow-tests-run-them-only-when-a-change-can-affect-them) apart, this
+   list misses their heavy packages. Do the same with `slow-tests.yaml`, which makes
+   `versions-slow`.
 
    To go back to them, use the date in that file:
    `options(repos = "https://packagemanager.posit.co/cran/YYYY-MM-DD")` has CRAN
@@ -125,7 +135,7 @@ old_name <- function(x) {
 }
 ```
 
-The number is the release in which the warning starts. For something only I use,
+The number is the release in which the warning starts. For something that nobody else uses,
 removing it at once is fine before 1.0.0, with a `Breaking change:` bullet that
 says what to use instead.
 
@@ -137,6 +147,30 @@ pak::pak("dm-k1/dmk@v0.3.0")                           # install one release
 ```
 
 An analysis project records its versions with renv instead.
+
+### Change two packages when one needs the other
+
+When a package needs something new from another package of yours, take that package from
+GitHub. Then CI has the new version as soon as it is on `main`, and nobody has to wait until
+R-universe has built it. In `DESCRIPTION`:
+
+```
+Imports:
+    cached (>= 0.1.0.9002)
+Remotes:
+    dm-k1/cached
+```
+
+1. In the package that is needed: make the change, raise the version (such as `0.1.0.9001`
+   to `0.1.0.9002`) and put it on `main`.
+2. In the other package: ask for that version with `min_version`, and push.
+
+**Watch out:**
+
+- `Remotes` always takes the newest `main`, also when that has a mistake.
+- `install.packages()` ignores `Remotes`. Whoever installs that way gets the new version only
+  when [R-universe has built it](ci-packages.md#r-universe-see-if-the-new-build-is-there).
+- CRAN does not accept `Remotes`. Remove it before submitting a package there.
 
 ### Standalone files
 
@@ -170,7 +204,7 @@ then takes the latest GitHub release, so a tag alone is not enough. Source:
 
 - `1.0-beta`, `1.0.0-rc.1`: valid in Semantic Versioning, but R refuses letters
   in a version.
-- A new number for every pull request: collect changes under `.9000` and
+- A new number for every change: collect changes under `.9000` and
   release when there is something worth installing.
 - The version in a file name (`standalone-dmk-theme-0.5.0.R`): every update
   breaks the lines that `source()` it, and leaves the old file next to the new
