@@ -9,7 +9,8 @@ parallel_analysis(
   cor = stats::cor,
   n_iter = 20,
   quant = 0.95,
-  max_tries = 100
+  max_tries = 100,
+  cores = getOption("mc.cores", 1L)
 )
 }
 \arguments{
@@ -25,6 +26,9 @@ eigenvalue must exceed.}
 
 \item{max_tries}{How often a resampled data set is drawn again when its
 correlations have missing values, before giving up.}
+
+\item{cores}{Number of cores. Runs in parallel with
+\code{\link[parallel:mclapply]{parallel::mclapply()}}; on Windows always on one core.}
 }
 \value{
 A list, with names as in \code{\link[psych:fa.parallel]{psych::fa.parallel()}}:
@@ -50,12 +54,11 @@ data sets, in which each column is drawn with replacement on its own, so
 the columns are unrelated but keep their own distribution. A resampled
 data set whose correlations have missing values is drawn again.
 
-The resampling runs in parallel over \code{getOption("mc.cores")} cores with
-\code{\link[parallel:mclapply]{parallel::mclapply()}} (one core on Windows); inside the workers
-\code{mc.cores} is set to 1, so a correlation function that forks itself
-does not fork again. For reproducible results in parallel, use
-\code{RNGkind("L'Ecuyer-CMRG")} and \code{\link[=set.seed]{set.seed()}} before the call. On one core
-and with the same seed, the result equals \code{psych::fa.parallel()}'s.
+With \code{\link[=set.seed]{set.seed()}} before the call, the result is the same on any number of
+cores, and equals that of \code{psych::fa.parallel()} when no data set is drawn
+again. That is for a \code{cor} that does not use random numbers itself. The
+option \code{mc.cores} is 1 inside the workers, so a correlation function that
+forks itself does not fork again.
 
 Adapted from psych 2.6.5 (William Revelle), so this function and its
 standalone file are GPL (>= 2).

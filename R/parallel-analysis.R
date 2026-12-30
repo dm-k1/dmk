@@ -15,12 +15,11 @@
 #' the columns are unrelated but keep their own distribution. A resampled
 #' data set whose correlations have missing values is drawn again.
 #'
-#' The resampling runs in parallel over `getOption("mc.cores")` cores with
-#' [parallel::mclapply()] (one core on Windows); inside the workers
-#' `mc.cores` is set to 1, so a correlation function that forks itself
-#' does not fork again. For reproducible results in parallel, use
-#' `RNGkind("L'Ecuyer-CMRG")` and [set.seed()] before the call. On one core
-#' and with the same seed, the result equals `psych::fa.parallel()`'s.
+#' With [set.seed()] before the call, the result is the same on any number of
+#' cores, and equals that of `psych::fa.parallel()` when no data set is drawn
+#' again. That is for a `cor` that does not use random numbers itself. The
+#' option `mc.cores` is 1 inside the workers, so a correlation function that
+#' forks itself does not fork again.
 #'
 #' Adapted from psych 2.6.5 (William Revelle), so this function and its
 #' standalone file are GPL (>= 2).
@@ -33,6 +32,8 @@
 #'   eigenvalue must exceed.
 #' @param max_tries How often a resampled data set is drawn again when its
 #'   correlations have missing values, before giving up.
+#' @param cores Number of cores. Runs in parallel with
+#'   [parallel::mclapply()]; on Windows always on one core.
 #' @return A list, with names as in [psych::fa.parallel()]:
 #'   * `pc.values`: the observed eigenvalues.
 #'   * `pc.simr`: the mean resampled eigenvalues.
@@ -56,7 +57,8 @@
 #'   cor = stats::cor,
 #'   n_iter = 20,
 #'   quant = 0.95,
-#'   max_tries = 100
+#'   max_tries = 100,
+#'   cores = getOption("mc.cores", 1L)
 #' )
 #' @export
 #' @examples

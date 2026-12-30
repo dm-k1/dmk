@@ -20,14 +20,10 @@ test_that("parallel_analysis() matches psych::fa.parallel() on one core", {
   expect_length(ours$pc.simr.ci, ncol(x))
 })
 
-test_that("parallel_analysis() finds two clear components", {
-  withr::local_seed(2)
-  f <- matrix(rnorm(400), ncol = 2)
-  x <- cbind(
-    f[, 1] + matrix(rnorm(800, sd = 0.5), ncol = 4),
-    f[, 2] + matrix(rnorm(800, sd = 0.5), ncol = 4)
-  )
-  expect_equal(parallel_analysis(x, n_iter = 20)$ncomp, 2)
+test_that("parallel_analysis() counts all components when all are above", {
+  # eigenvalues of 2 for the data, and 1 for every resample
+  cor <- function(d) diag(ncol(d)) * if (identical(d, mtcars)) 2 else 1
+  expect_equal(parallel_analysis(mtcars, cor, n_iter = 2)$ncomp, ncol(mtcars))
 })
 
 test_that("parallel_analysis() uses the correlation function it is given", {
@@ -59,7 +55,9 @@ test_that("parallel_analysis() redraws resamples with missing correlations", {
   }
   pa <- parallel_analysis(mtcars, flaky, n_iter = 3)
   expect_equal(tries, 1 + 3 + 1)
+  tries <- 0
   always_na <- function(d) {
+    tries <<- tries + 1
     r <- stats::cor(d)
     if (!identical(d, mtcars)) {
       r[1, 2] <- NA
@@ -68,8 +66,9 @@ test_that("parallel_analysis() redraws resamples with missing correlations", {
   }
   expect_error(
     parallel_analysis(mtcars, always_na, n_iter = 2, max_tries = 3),
-    "Resampling failed on 2 of 2"
+    "missing values on 3 resampled data sets in a row"
   )
+  expect_equal(tries, 1 + 2 * 3)
 })
 
 test_that("parallel_analysis() runs in parallel and leaves mc.cores alone", {
@@ -81,6 +80,69 @@ test_that("parallel_analysis() runs in parallel and leaves mc.cores alone", {
   }
   expect_no_error(parallel_analysis(mtcars, inner, n_iter = 4))
   expect_equal(getOption("mc.cores"), 2)
+})
+
+test_that("parallel_analysis() takes the quantile that is asked", {
+  withr::local_options(mc.cores = 1)
+  with_quant <- function(quant) {
+    withr::local_seed(1)
+    parallel_analysis(mtcars, n_iter = 2, quant = quant)
+  }
+  # halfway two values is their mean
+  half <- with_quant(0.5)
+  expect_equal(half$pc.simr.ci, half$pc.simr)
+  expect_true(all(with_quant(0.9)$pc.simr.ci > half$pc.simr))
+})
+
+test_that("parallel_analysis() uses the `cores` it is given", {
+  skip_on_os("windows")
+  withr::local_options(mc.cores = 1)
+  main <- Sys.getpid()
+  in_worker <- function(d) {
+    stopifnot(identical(d, mtcars) || Sys.getpid() != main)
+    stats::cor(d)
+  }
+  expect_no_error(parallel_analysis(mtcars, in_worker, n_iter = 4, cores = 2))
+  expect_error(parallel_analysis(mtcars, in_worker, n_iter = 4), "4 of 4")
+  expect_error(parallel_analysis(mtcars, cores = 0), "cores")
+})
+
+test_that("parallel_analysis() gives the same on one core and on two", {
+  skip_on_os("windows")
+  # also when some resamples are drawn again
+  sometimes_missing <- function(d) {
+    r <- stats::cor(d)
+    if (!identical(d, mtcars) && d$mpg[1] > 21) {
+      r[1, 2] <- NA
+    }
+    r
+  }
+  results <- lapply(1:2, function(cores) {
+    withr::local_seed(1)
+    pa <- parallel_analysis(
+      mtcars,
+      sometimes_missing,
+      n_iter = 20,
+      cores = cores
+    )
+    list(pa, after = stats::runif(1))
+  })
+  expect_identical(results[[2]], results[[1]])
+})
+
+test_that("parallel_analysis() stops when a worker is lost", {
+  skip_on_os("windows")
+  main <- Sys.getpid()
+  lost <- function(d) {
+    if (Sys.getpid() != main) {
+      tools::pskill(Sys.getpid(), tools::SIGKILL)
+    }
+    stats::cor(d)
+  }
+  expect_error(
+    suppressWarnings(parallel_analysis(mtcars, lost, n_iter = 4, cores = 2)),
+    "Resampling failed on 4 of 4"
+  )
 })
 
 test_that("parallel_analysis() checks its arguments", {
@@ -95,7 +157,7 @@ test_that("parallel_analysis() checks its arguments", {
 })
 
 test_that("scree_data() gives one row per component", {
-  set.seed(1)
+  withr::local_seed(1)
   pa <- parallel_analysis(mtcars, n_iter = 10)
   d <- scree_data(pa)
   expect_s3_class(d, "data.frame")
