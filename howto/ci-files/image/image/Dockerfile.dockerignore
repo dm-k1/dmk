@@ -1,0 +1,3 @@
+# Only renv.lock goes into the image. So data and passwords cannot get in by mistake
+*
+!renv.lock
