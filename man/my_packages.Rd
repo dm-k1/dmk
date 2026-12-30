@@ -2,7 +2,7 @@
 % Please edit documentation in R/shelf.R
 \name{my_packages}
 \alias{my_packages}
-\title{List my packages on R-universe}
+\title{List the packages in an R-universe}
 \usage{
 my_packages(universe = universe_url())
 }

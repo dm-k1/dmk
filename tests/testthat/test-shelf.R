@@ -1,5 +1,4 @@
 test_that("universe_url() honours the option", {
-  skip_if_not_installed("withr")
   withr::local_options(dmk.universe = "https://example.org")
   expect_equal(universe_url(), "https://example.org")
 })
@@ -34,7 +33,6 @@ test_that("parse_universe() handles empty input", {
 })
 
 test_that("install_my_packages() installs from the universe first", {
-  skip_if_not_installed("withr")
   calls <- list()
   local_mocked_bindings(
     install.packages = function(pkgs, repos, ...) {

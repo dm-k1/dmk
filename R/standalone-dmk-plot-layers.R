@@ -1,7 +1,7 @@
 # ---
 # repo: dm-k1/dmk
 # file: standalone-dmk-plot-layers.R
-# version: 0.7.0
+# version: 0.8.0
 # last-updated: 2026-12-29
 # license: https://opensource.org/license/mit
 # imports: [cli, ggplot2, rlang]

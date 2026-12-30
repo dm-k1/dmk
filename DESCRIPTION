@@ -1,7 +1,7 @@
 Package: dmk
 Title: Personal Toolbox of Reusable R Functions
-Version: 0.7.0
-Date: 2026-12-14
+Version: 0.8.0
+Date: 2026-12-30
 Authors@R: 
     person("D.M.", "Kloppenburg", , "dm.kloppenburg@outlook.com", role = c("aut", "cre"))
 Description: A personal collection of small, reusable helper functions,
@@ -18,13 +18,11 @@ Suggests:
     brms,
     callr,
     cmdstanr,
-    dplyr,
     ggplot2,
     jsonlite,
     patchwork,
     posterior,
     psych,
-    spelling,
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3

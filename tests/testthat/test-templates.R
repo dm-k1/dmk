@@ -1,21 +1,23 @@
 test_that("use_apa_paper() copies the template files", {
-  skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "paper")
 
   out <- suppressMessages(use_apa_paper(path, add_extension = FALSE))
   expect_equal(out, path)
-  expect_true(file.exists(file.path(path, "_quarto.yml")))
-  expect_true(file.exists(file.path(path, "paper.qmd")))
-  expect_true(file.exists(file.path(path, "_setup.qmd")))
-  expect_true(file.exists(file.path(path, "references.bib")))
-  expect_true(file.exists(file.path(path, "chapters", "01-introduction.qmd")))
-  expect_true(file.exists(file.path(path, ".gitignore")))
-  expect_false(file.exists(file.path(path, "dot-gitignore")))
+  expect_setequal(
+    list.files(path, recursive = TRUE, all.files = TRUE),
+    c(
+      "_quarto.yml",
+      "paper.qmd",
+      "_setup.qmd",
+      "references.bib",
+      "chapters/01-introduction.qmd",
+      ".gitignore"
+    )
+  )
 })
 
 test_that("use_apa_paper() lists files it would overwrite", {
-  skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   writeLines("mine", file.path(dir, "paper.qmd"))
 
@@ -28,7 +30,6 @@ test_that("use_apa_paper() lists files it would overwrite", {
 })
 
 test_that("use_apa_paper(overwrite = TRUE) replaces files", {
-  skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   writeLines("mine", file.path(dir, "paper.qmd"))
 
@@ -47,7 +48,6 @@ local_fake_quarto <- function(status, env = parent.frame()) {
 }
 
 test_that("use_apa_paper() stops when Quarto is missing", {
-  skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   withr::local_envvar(PATH = withr::local_tempdir())
 
@@ -56,7 +56,6 @@ test_that("use_apa_paper() stops when Quarto is missing", {
 })
 
 test_that("use_apa_paper() adds the apaquarto extension", {
-  skip_if_not_installed("withr")
   skip_on_os("windows")
   dir <- withr::local_tempdir()
   local_fake_quarto(0)
@@ -67,7 +66,6 @@ test_that("use_apa_paper() adds the apaquarto extension", {
 })
 
 test_that("use_apa_paper() warns when `quarto add` fails", {
-  skip_if_not_installed("withr")
   skip_on_os("windows")
   dir <- withr::local_tempdir()
   local_fake_quarto(1)

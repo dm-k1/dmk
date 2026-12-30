@@ -1,3 +1,61 @@
+# dmk 0.8.0
+
+* Breaking change: `count_share()` and `install_snippets()` are removed. In place of `count_share(data, x)`:
+  `dplyr::count(data, x) |> dplyr::mutate(share = n / sum(n))`.
+* `perm_p()` counts a permutation that equals the observed value but for a rounding error.
+  The p-value could be too low, mostly for small groups and scores with decimals.
+* `permute_groups()` and `parallel_analysis()` give the same results for the same seed on
+  any number of cores, without `RNGkind("L'Ecuyer-CMRG")`. On one core the numbers stay as
+  they were, unless `statistic` uses random numbers or a resample is drawn again.
+* `path_sim()` stops when your own generator has another variance than the model, or gives
+  another number of values than `n`. Before, the effects were not the ones you asked for.
+* `scale_likert()` keeps the bars at the first and the last scale point, which ggplot2
+  dropped. The axis is half a point longer on both sides.
+* `scale_fill_cor()` and `cor_layers()` give a correlation beyond `limit` the end colour. It
+  was white, as if there was no correlation.
+* `perm_layers()` shows `p < 0.001` and not `p = 0.000`.
+* `parallel_analysis()` has `cores`, as the other functions that run in parallel. It
+  stops when one of the parallel processes is lost; before, that resample was left out
+  without a word.
+* `dry_run_script()` says that a path is outside the project also when that folder starts
+  with the name of the project, such as `proj_old` next to `proj`.
+* `path_model()` stops at a name in `var` that is not in `paths`. A misspelled name added
+  a variable, and the one that was meant kept variance 1.
+* `apa_test()` stops when its values have different lengths, and gives `na` when the
+  degrees of freedom are missing. The `apa_*()` functions give no text for no values, and
+  `apa_df()` accepts `Inf`.
+* `power_sim()` and `power_find_n()` use the option `mc.cores` when you do not give `cores`, as
+  the other functions do. It was 1 core. The results stay the same.
+* `power_sim()` and `power_find_n()`: joint power counts only simulations where every
+  effect has a result. It was too low when `analyse` sometimes gave a missing result. There is
+  now a warning when that happens. Without missing results, nothing changes.
+* `permute_groups()` leaves out rows of other groups. With `levels`, their values ended
+  up in the two groups that were compared, so the p-values could be wrong. Data with
+  exactly two groups and no missing values give the same results as before.
+* `permute_groups()` stops when `group` or `strata` has a missing value, or when `levels` has a
+  group that is not in the data. Before, it gave results that could be wrong.
+* `perm_p()` gives `NA` for a missing observed value. It gave the smallest possible
+  p-value.
+* `permute_groups()` has an argument `cores`; the default is still the `mc.cores` option.
+* The README starts with what you can do, and names the other packages. The how-tos are written for
+  any reader, and no longer about one set of projects.
+* `howto/code.md` starts with using a function or package yourself, and has new parts on names
+  that the user chose and on what you save. `howto/testing.md` says how to choose a case where a mistake
+  shows. New `snippets/plant_mistakes.R` tests whether the tests notice a mistake.
+* `howto/simulation.md` and `howto/parallel.md` point to SimScheduler.
+* The setup steps of the CI jobs stop after 10 minutes, for when a download stalls.
+  `howto/ci.md` says what to do then, and how to see the results on R-devel.
+* `howto/simulation.md`: `seed_from()` gives the same seed for `200` and `200L`, in any
+  order. This changes the seeds it makes, so keep the old one in a study with results.
+* New how-to `howto/containers.md`: when a study needs a container image, what goes in
+  it, and how to know later which image made a result.
+* New how-to `howto/mise.md`: `mise run preview` shows which checks GitHub will run, and
+  why, before a push.
+* New how-to `howto/restructuring.md`: restructuring a project without changing its
+  results.
+* New how-to `howto/stan.md`: Stan, brms, BridgeStan, BayesFactor and SBC, for one
+  model, Bayes factors and thousands of fits.
+
 # dmk 0.7.0
 
 * Breaking change: the standalone files have dmk in their name, so a copy shows

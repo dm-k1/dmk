@@ -2,7 +2,7 @@
 % Please edit documentation in R/shelf.R
 \name{install_my_packages}
 \alias{install_my_packages}
-\title{Install my packages from R-universe}
+\title{Install packages from an R-universe}
 \usage{
 install_my_packages(packages = NULL, universe = universe_url(), ...)
 }
@@ -18,7 +18,7 @@ in the universe are installed.}
 Called for its side effect; returns \code{NULL} invisibly.
 }
 \description{
-Install my packages from R-universe
+Install packages from an R-universe
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

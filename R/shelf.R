@@ -35,7 +35,7 @@ parse_universe <- function(x) {
   )
 }
 
-#' List my packages on R-universe
+#' List the packages in an R-universe
 #'
 #' Queries the R-universe API for the packages published there.
 #'
@@ -52,7 +52,7 @@ my_packages <- function(universe = universe_url()) {
   parse_universe(x)
 }
 
-#' Install my packages from R-universe
+#' Install packages from an R-universe
 #'
 #' @param packages Character vector of package names. If `NULL`, all packages
 #'   in the universe are installed.

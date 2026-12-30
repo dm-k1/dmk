@@ -50,7 +50,10 @@ use_apa_paper <- function(path = ".", overwrite = FALSE, add_extension = TRUE) {
   for (dir in unique(dirname(targets))) {
     dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   }
-  file.copy(file.path(template, files), targets, overwrite = TRUE)
+  copied <- file.copy(file.path(template, files), targets, overwrite = TRUE)
+  if (!all(copied)) {
+    cli::cli_abort("Could not write {.file {targets[!copied]}}.")
+  }
   bullets <- rlang::set_names(
     paste0("{.file ", names_out, "}"),
     rep("*", length(names_out))
