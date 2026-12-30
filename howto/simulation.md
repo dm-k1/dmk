@@ -23,15 +23,38 @@ For running in parallel, see [parallel.md](parallel.md).
 
 ```r
 seed_from <- function(..., root = 0L) {
-  hash <- rlang::hash(list(root, ...))
+  settings <- list(root = root, ...)
+  stopifnot(
+    "Give every setting a different name" = !is.null(names(settings)) &&
+      all(names(settings) != "") &&
+      !anyDuplicated(names(settings))
+  )
+  settings <- settings[order(names(settings), method = "radix")]
+  text <- vapply(
+    settings,
+    function(x) {
+      stopifnot("Every setting must be one value" = length(x) == 1)
+      if (is.numeric(x)) sprintf("%.15g", x) else as.character(x)
+    },
+    ""
+  )
+  hash <- rlang::hash(paste(names(text), text, sep = "=", collapse = "/"))
   strtoi(substr(hash, 1, 7), 16L)
 }
 withr::with_seed(seed_from(n = 200, effect = 0.3, rep = 12), one_rep(...))
 ```
 
-The seed depends only on the cell's settings, so adding or reordering cells does
-not change the numbers in the other cells. Change `root` for an independent
-replication of the whole study.
+The seed depends only on the names and values of the settings, so adding or
+reordering cells does not change the numbers in the other cells. Change `root` for
+an independent replication of the whole study.
+
+- **The settings become text first**, sorted by name. `rlang::hash()` on the values
+  themselves also looks at how R stores them: `200` and `200L` got different seeds, and
+  so did a design that was read back from a CSV. An earlier version of this page did that.
+- **Changing this recipe, or the name of a setting, changes every seed.** So do not change
+  it halfway a study, and keep the old recipe in a study that already has results.
+- Two datasets can get the same seed by chance. With 20,000 datasets there is about an
+  even chance of one such pair, which does no harm.
 
 ### Monte Carlo standard error (MCSE)
 
@@ -99,8 +122,7 @@ repeat {
 - For a proportion near a known value the number follows beforehand: coverage of
   .95 with an MCSE of 1% takes 475 datasets.
 - Write down per study where each number comes from: derived, or estimated from
-  a pilot. Example: `project_1_validation/plan/README.md` in
-  flatcor-simulation-studies.
+  a pilot.
 
 ### Any single dataset again
 
@@ -127,11 +149,14 @@ Searches for the N that gives the target power instead of running a full grid.
 parallel = TRUE, seed = ...)` handles the design grid, seeds per cell, errors,
 saving and resuming. Use it for anything bigger than one script.
 
-When the cells need very different numbers of datasets, or a run takes days, a
-table of tasks works better: a CSV with a row per task (its design, the target
-and the first number of datasets), an R file per study, and a scheduler that
-gives batches to workers until every row is precise enough. Example:
-`scheduler/` in flatcor-simulation-studies.
+### Until every result is precise enough
+
+When the cells need very different numbers of datasets, or a run takes days, use the package
+[SimScheduler](https://github.com/dm-k1/SimScheduler). You say how precise each result must be. It gives batches to
+the workers until that is reached, saves them, goes on after a stop, and stops when your code changed
+halfway. SimDesign (tried with 2.29) goes on, and mixes old and new results without saying so.
+
+A dataset should take seconds or more: for quick ones, SimDesign or a loop is simpler.
 
 ## Not this
 
@@ -144,5 +169,5 @@ gives batches to workers until every row is precise enough. Example:
   - `InteractionPoweR` for interaction effects (not yet checked)
 - `simhelpers` (`calc_rejection()`, `calc_coverage()`, `calc_absolute()`) also
   computes MCSE; fine as a cross-check, not needed as a dependency.
-- Running until the MCSE is small enough: no package does this yet; compute the
-  reps needed from the formula above instead.
+- A home-made loop that runs until the MCSE is small enough: SimScheduler does that. For a small study,
+  calculate the number of datasets with the formula above.

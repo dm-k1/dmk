@@ -59,6 +59,36 @@ ggsave("figures/fig-1.png", plot, width = 16.5, height = 10, units = "cm",
        dpi = 300, device = ragg::agg_png, create.dir = TRUE)
 ```
 
+### The same figure on another computer
+
+Two things can change a figure without an error, also on CI.
+
+**The program that draws it.** `ggsave()` uses ragg for a png, jpeg or tiff when it is installed, and
+another one when it is not. renv records only the packages that it finds in the code, so ragg must be
+named there:
+
+| ragg is named in | renv records it |
+|---|---|
+| the script: `device = ragg::agg_png` or `library(ragg)` | yes |
+| the settings at the top of the `.qmd`: `dev: "ragg_png"` | yes |
+| only `_quarto.yml` | no: add `library(ragg)` to a chunk or script |
+| nowhere, `ggsave("figure.png")` | no |
+
+**The order of legends and panels.** Text is sorted when it becomes a factor, and the order depends on
+the language setting of the computer: `A B a b` in one, `a A b B` in another. Give the order yourself:
+
+```r
+data$group <- factor(data$group, levels = c("control", "treatment"))
+```
+
+Or use the same sorting everywhere, at the top of the script:
+
+```r
+Sys.setlocale("LC_COLLATE", "C")   # capitals first: A B a b
+```
+
+Tried with renv 1.3.1 and ggplot2 4.0.5.
+
 ### Panels labelled A, B, C
 
 ```r
@@ -163,8 +193,7 @@ from dmk's levels 2–4 instead of copying them.
 
 ## Not this
 
-- Own `save_plot()` / `save_figure()` helpers (four different ones existed in
-  old projects): `ggsave(create.dir = TRUE)`
+- Your own `save_plot()` or `save_figure()`: `ggsave(create.dir = TRUE)`
   (ggplot2 >= 3.5.0) already creates the folder.
 - Typing the hex codes: use `okabe_ito`, or `grDevices::palette.colors(palette =
   "Okabe-Ito")` in base R. `ggokabeito` gives ready-made scales if wanted.

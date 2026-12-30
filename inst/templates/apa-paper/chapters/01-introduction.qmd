@@ -15,8 +15,6 @@ d <- data.frame(
 apa7::apa_flextable(d)
 ```
 
-&nbsp;
-
 ```{r}
 #| label: fig-example
 #| fig-cap: "Fuel Use by Weight"
@@ -30,5 +28,3 @@ ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
                        colour = "black", linewidth = 0.5) +
   ggplot2::labs(x = "Weight (1000 lbs)", y = "Miles per gallon")
 ```
-
-&nbsp;

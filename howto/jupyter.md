@@ -2,8 +2,7 @@
 
 An analysis as notebooks: the notebooks tell the story and show the results,
 the code that does the work lives in `R/`, and slow steps are cached so a
-restarted kernel is back in seconds. The setup below is the one from the AME
-reanalysis.
+restarted kernel is back in seconds.
 
 ## Install
 

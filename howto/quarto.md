@@ -144,16 +144,12 @@ times is fine. Do not call `library()`; write `pkg::fn()`.
 
 ### Space after tables and figures in Word
 
-Word adds no space after a table or figure, so the next paragraph sticks to
-it. Two options:
+Nothing to do: apaquarto puts an empty line's worth of space before whatever comes after a table or
+figure. Checked with version 7.3.3, for a paragraph, list, heading and equation.
 
-- A line with `&nbsp;` after the chunk. Easy, but it is in the source of
-  every table and figure.
-- A `reference-doc` for docx with the "Compact" and "Image Caption"
-  paragraph styles given space after. Cleaner, and made once by hand in Word.
-  Not done yet; the template uses `&nbsp;`.
-
-The HTML and PDF output do not need it.
+**An older paper** can still have `&nbsp;` lines for this. Update the extension
+(`quarto update extension wjschne/apaquarto`), then take those lines out. Set no `reference-doc` for it:
+apaquarto has its own, and another one would replace all its styles.
 
 ### Statistics in the text
 

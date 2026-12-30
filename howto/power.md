@@ -42,6 +42,9 @@ effect significant in the same data set). The results are the same on any
 number of cores, because each simulation gets its own random-number stream
 (see [parallel.md](parallel.md)).
 
+When `analyse` gives `NA`, such as for a model that did not converge, that simulation does not count for that
+effect or for joint power, and you get a warning. Return `FALSE` to count it as not significant.
+
 ### Smallest n for a target power
 
 ```r
@@ -97,13 +100,44 @@ faster than `lm()`. Derived scores (a difference score, a mean of items) go in
 
 ### Cross-check a mediation result
 
-power4mome (CRAN 0.2.1, 2026) simulates with lavaan: `power4test(nrep, model,
-pop_es, n, R, ci_type = "mc", test_fun = test_k_indirect_effects, iseed,
-parallel = TRUE)`, then `n_from_power()` to find n. Run it once on the same
-model and compare with `power_sim()`; differences beyond about 3 MCSE need a
-look. Its effect-size labels (`"s"`, `"m"`, `"l"`) are its own, so give numbers
-when comparing. Not yet checked: correlated mediator residuals (`m1 ~~ m2`), a
-binary x, and the exact argument names (read its vignette before copying).
+power4mome simulates with lavaan. Run it once on the same model and compare with `power_sim()`;
+a difference beyond about 3 MCSE needs a look. The model above, with version 0.3.0:
+
+```r
+library(power4mome)
+out <- power4test(
+  nrep = 300,
+  model = "m1 ~ x
+           m2 ~ x
+           m1 ~~ m2
+           y ~ m1 + m2 + x",
+  pop_es = c(
+    "m1 ~ x" = -0.15, "m2 ~ x" = 0.15, "m1 ~~ m2" = -0.2775,
+    "y ~ m1" = 0.30, "y ~ m2" = -0.30, "y ~ x" = -0.15
+  ),
+  n = 200,
+  x_fun = list(x = list(rbinary_rs, p1 = 0.5)),   # a binary x
+  R = 1000, ci_type = "mc",
+  test_fun = test_k_indirect_effects,
+  test_args = list(x = "x", y = "y", omnibus = "all_sig"),   # joint power
+  iseed = 1, parallel = TRUE, ncores = 4
+)
+rejection_rates(out)
+```
+
+It took about a minute for 300 datasets, and `power_sim()` gave the same power for this model
+within chance.
+
+**Its numbers mean something else than those of `path_model()`:**
+
+| | `path_model()` | power4mome |
+|---|---|---|
+| a path from a binary x | per unit of x: 0 or 1 | per SD of x: with 50/50, half of that (-0.30 becomes -0.15) |
+| `m1 ~~ m2` | the total correlation | the residual covariance: the total minus what x explains (-0.30 - (-0.15 x 0.15) = -0.2775) |
+| sizes such as `"s"` and `"m"` | not used | its own labels: give numbers |
+
+**The smallest n:** `n_from_power(out, target_power = 0.80, x_interval = c(50, 600))`. It is slow for
+a model like this one, so use `power_find_n()` and check only the n it finds.
 
 ## Not this
 

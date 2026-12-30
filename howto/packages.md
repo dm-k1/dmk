@@ -1,15 +1,15 @@
 # Making an R package
 
-My standard for a package. dmk itself follows it, so when a file is mentioned
-below, copy it from dmk rather than writing it again.
+What a good R package has, and how to set it up. dmk itself is made like this, so a file that is mentioned
+below can be copied from it.
 
 ## Checklist
 
-Every package of mine has all of these. The links say how and why.
+The links say how and why.
 
 | What | How | Why and more |
 | --- | --- | --- |
-| `DESCRIPTION` with Title, Description, `URL` (repo and site), `BugReports`, noreply address | below | [R Packages: DESCRIPTION](https://r-pkgs.org/description.html) |
+| `DESCRIPTION` with Title, Description, `URL` (repo and site), `BugReports`, your public contact address | below | [R Packages: DESCRIPTION](https://r-pkgs.org/description.html) |
 | Licence | `usethis::use_mit_license()` | [R Packages: licensing](https://r-pkgs.org/license.html) |
 | `README.Rmd` with install, example and the sections below | `usethis::use_readme_rmd()` | [R Packages: README](https://r-pkgs.org/other-markdown.html#sec-readme) |
 | Badges at the top of the README: CI, coverage, R-universe, lifecycle | [Badges](#badges) | [usethis badges](https://usethis.r-lib.org/reference/badges.html) |
@@ -18,13 +18,14 @@ Every package of mine has all of these. The links say how and why.
 | `NEWS.md`, one entry per change that users notice | `usethis::use_news_md()` | [R Packages: NEWS](https://r-pkgs.org/other-markdown.html#sec-news) |
 | Version numbers: `.9000` between releases, a tag and GitHub release for each one | `usethis::use_version()` | [versioning.md](versioning.md) |
 | Tests (testthat 3rd edition), one test file per `R/` file | `usethis::use_testthat(3)` | [R Packages: testing](https://r-pkgs.org/testing-basics.html) |
-| Coverage on Codecov, with or without a token | `test-coverage.yaml` | [ci.md](ci.md#set-up) |
-| Lint with lintr, format with Air, spell check | `.lintr`, `use_air()`, `use_spell_check()` | [lintr](https://lintr.r-lib.org), [Air](https://posit-dev.github.io/air/) |
+| Coverage on Codecov, with or without a token | `test-coverage.yaml` | [ci-packages.md](ci-packages.md#coverage-with-or-without-a-codecov-token) |
+| Lint with lintr, format with Air, spell check | `.lintr`, `use_air()`, `lint.yaml` ([Spelling](#spelling)) | [lintr](https://lintr.r-lib.org), [Air](https://posit-dev.github.io/air/) |
 | Docs with roxygen markdown; every export has `@family`, `@examples` | `usethis::use_roxygen_md()` | [R Packages: function docs](https://r-pkgs.org/man.html) |
 | pkgdown site on GitHub Pages | [pkgdown site](#pkgdown-site) | [pkgdown](https://pkgdown.r-lib.org) |
-| CI that runs only the checks a change needs, summed up by `ci-ok` | copy the workflows | [ci.md](ci.md) |
-| Dependencies tested weekly with their newest versions; the versions listed with each release | `R-CMD-check.yaml` | [ci.md](ci.md#new-versions-of-dependencies), [versioning.md](versioning.md#release) |
-| `main` protected; branches deleted after merge | the ruleset | [ci.md](ci.md#protect-main), [git.md](git.md#workflow) |
+| CI that runs only the checks a change needs, summed up by `ci-ok` | copy the workflows | [ci-packages.md](ci-packages.md) |
+| Dependencies tested weekly with their newest versions; the versions listed with each release | `R-CMD-check.yaml` | [ci-packages.md](ci-packages.md#new-versions-of-dependencies), [versioning.md](versioning.md#release) |
+| `main` only takes what is green, from a `try/` branch or a pull request; branches deleted afterwards | the ruleset | [ci.md](ci.md#protect-main), [try-branches.md](try-branches.md) |
+| A pull request can merge by itself once CI is green | `gh repo edit --enable-auto-merge` | [ci.md](ci.md#merge-by-itself-once-green) |
 | On R-universe | `packages.json` | [Release](#release) |
 
 ## Install
@@ -43,40 +44,47 @@ brew install air   # formatter; also install the Air extension in the editor
 ## Set up a new package
 
 ```r
-usethis::create_package("~/github/packages/<name>")
+usethis::create_package("path/to/<name>", rstudio = FALSE)
 usethis::use_git()
 usethis::use_mit_license()        # or use_gpl_license() when code is adapted from GPL code
 usethis::use_roxygen_md()
 usethis::use_testthat(3)
 usethis::use_readme_rmd()
 usethis::use_news_md()
-usethis::use_spell_check()
 usethis::use_air()                # adds air.toml and editor settings
 usethis::use_lifecycle_badge("experimental")
-usethis::use_github(private = TRUE)   # only when I say so; see Git below
+usethis::use_github(private = TRUE)   # makes the repo on GitHub; see Git below
 usethis::use_pkgdown_github_pages()   # needs the GitHub repo
 cffr::cff_write(dependencies = FALSE) # after the URL is in DESCRIPTION
 ```
 
 Then add the other [badges](#badges), the [citation](#citation) and
-[AI statement](#ai-statement) sections to `README.Rmd`, and copy from dmk:
+[AI statement](#ai-statement) sections to `README.Rmd`, and copy the files in
+[`ci-files/package`](ci-packages.md#set-up):
 
 - `.lintr`: keeps the linters that catch bugs (unused objects, `T`/`F`,
   `1:length(x)`, `== NA`, snake_case names) and switches off the pure layout
   ones, because Air does the layout.
+- `air.toml`: empty on purpose. Air then uses a line width of 80, its default and that of the
+  tidyverse style. Do not set another `line-width`, so code looks the same in every repo.
 - `.github/workflows/`: `ci.yaml` runs only the checks a change needs and ends
   in one `ci-ok` job that always reports; that job is the one branch protection
-  requires (see [ci.md](ci.md)). It calls `R-CMD-check.yaml`, `test-coverage.yaml`, `lint.yaml`,
+  requires (see [ci-packages.md](ci-packages.md)). It calls `R-CMD-check.yaml`, `test-coverage.yaml`, `lint.yaml`,
   `format-check.yaml` and `pkgdown.yaml`.
-- `.Rbuildignore` entries for `air.toml`, `.lintr`, `_pkgdown.yml`, `howto`, `.vscode`,
+- `.gitignore` entries for `*.Rproj` and `.Rproj.user`. These are two different things: the project
+  file of RStudio and its folder with temporary files. A line for one does not cover the other.
+  `create_package()` makes the project file when it runs in RStudio, unless `rstudio = FALSE`.
+  Also `tests/testthat/_problems/` and `tests/testthat/testthat-problems.rds`, which testthat leaves after a failed test.
+- `.Rbuildignore` entries for the same files, and for `air.toml`, `.lintr`, `_pkgdown.yml`, `howto`, `.vscode`,
   `notes` (see [git.md](git.md#notes-folder)).
 
 In `DESCRIPTION`:
 
-- `Authors@R`: use `dm.kloppenburg@outlook.com`, the public contact address,
-  never a personal one. Commits keep the noreply address (see `git.md`).
+- `Authors@R`: your public contact address, the same one in every package. Commits keep the noreply address (see [git.md](git.md#workflow)).
 - `Imports`: as few as possible. A package needed by one function goes in
-  `Suggests`, and that function starts with `rlang::check_installed("pkg")`.
+  `Suggests`, and that function starts with `rlang::check_installed("pkg")`. When only slow
+  tests need a heavy one, see [slow tests](testing.md#slow-tests-run-them-only-when-a-change-can-affect-them).
+- `Language: en-US`: the language of the [spelling check](#spelling).
 - Minimum versions: only with a reason, such as a function that is new in that
   version (see its NEWS) or an old version that gave an error:
   `usethis::use_package("brms", min_version = "2.21.0")`. Old versions are not
@@ -84,55 +92,49 @@ In `DESCRIPTION`:
 
 ## Write code
 
+How to write the functions themselves, and their errors, is the same in a package and a script:
+[code.md](code.md). Only for a package:
+
 - One file in `R/` per topic, in a fixed order: see [Order the files](#order-the-files). A file that fills a gap in another package is
   called `<pkg>_ext.R` (for example `dplyr_ext.R`).
-- Tidyverse-style names: snake_case, a verb first for actions
-  (`format_p()`, `save_figure()`), a shared prefix for families (`mcse_prop()`,
-  `mcse_mean()`).
-- Settings are visible arguments with defaults, never fixed inside a helper or
-  read from global variables or environment variables.
-- Check inputs at the top with the internal `check_*()` helpers
-  (`standalone-dmk-checks.R`) and report errors with `cli::cli_abort()`.
 - Every exported function has roxygen docs with `@family`, `@examples` and at
   least one test in `tests/testthat/test-<file>.R`.
-- Deprecate with `lifecycle`, never by deleting a function outright.
+- Deprecate with `lifecycle`, never by deleting or renaming a function outright.
 
 ## Order the files
 
-R does not read subfolders of `R/`, so the order is in the file names: a number for
-the group and a letter for the place in it.
-
-| Group | What is in it | Order within it |
-| --- | --- | --- |
-| `1` | Interface: the functions people call | the order they use them in |
-| `2` | Engine: internal functions | the order a call goes through them |
-| `3` | Examples: example data and studies | |
+R does not read subfolders of `R/`, so the file names do that work: each name starts with the
+part it belongs to. The files of one part are then next to each other.
 
 ```text
 R/
-  1a_create_plan.R
-  1b_read_study.R
-  1c_run_plans.R
-  2a_plan_files.R
-  2b_tasks.R
-  2c_check_code.R
-  3a_example_study.R
-  SimScheduler-package.R
+  study_create_plan.R     what people call: about a study
+  study_read_results.R
+  create_batches.R        inside: making the work
+  create_workers.R
+  track_tasks.R           inside: following the work
+  save_batches.R          inside: saving it
+  tool_write_file.R       small helpers for every part
+  <name>-package.R
 ```
 
+- Use a few short words for the parts, such as the steps of a run. The word after it says what
+  the file does.
+- No numbers or letters for the order (`1a_`, `2b_`): a new file in between means renaming all
+  the ones after it.
 - Exported and internal functions are never in the same file. A small helper that
   only one exported function uses may stay below it.
 - The most general function of a file comes first, its helpers below it.
-- Tests have the same names: `tests/testthat/test-1c_run_plans.R`.
+- Tests have the same names: `tests/testthat/test-create_batches.R`.
 - Fixed names stay as they are: `<name>-package.R` and
   `standalone-<name>-<topic>.R`.
-- To insert a file, rename the ones after it with `git mv`, tests too, and run
-  `devtools::document()`: the help pages name their source file.
-- Only worth it from about five files. A package with three needs no numbers.
-- The numbers are for whoever reads the code. Users see the order of the reference
+- Rename a file with `git mv`, its test too, and run `devtools::document()`: the help pages
+  name their source file.
+- Only worth it from about five files. A package with three needs no parts.
+- The names are for whoever reads the code. Users see the order of the reference
   page, from `_pkgdown.yml`.
 
-[SimScheduler](https://github.com/dm-k1/SimScheduler) is an example. R loads the files
+For an example, see [SimScheduler](https://github.com/dm-k1/SimScheduler). R loads the files
 in alphabetical order, which only matters for code that runs while the package is
 built.
 
@@ -143,6 +145,7 @@ devtools::load_all()
 devtools::document()
 devtools::test()
 lintr::lint_package()
+spelling::spell_check_package()
 devtools::build_readme()   # after editing README.Rmd; never edit README.md
 ```
 
@@ -150,8 +153,23 @@ devtools::build_readme()   # after editing README.Rmd; never edit README.md
 air format .
 ```
 
-Do not run `devtools::check()` every time: CI on the pull request is the check.
-Run it locally only before a release or when CI fails in a way I cannot read.
+Do not run `devtools::check()` every time: CI on the branch is the check.
+Run it locally only before a release or when it is not clear why CI fails.
+
+## Spelling
+
+`lint.yaml` checks the spelling of the help pages, `DESCRIPTION`, the README, NEWS and the
+vignettes. A mistake fails the check. It is not one of the tests, because those do not run
+when only the README or NEWS changed.
+
+A correct word that it does not know goes in `inst/WORDLIST`:
+
+```r
+spelling::spell_check_package()   # what does it find?
+spelling::update_wordlist()       # after fixing the real mistakes: accept the rest
+```
+
+`usethis::use_spell_check()` is not needed: it puts the check in the tests.
 
 ## Git
 
@@ -164,18 +182,18 @@ see [git.md](git.md#workflow). Protect `main` with the ruleset in
 Between the `badges: start` and `badges: end` lines of `README.Rmd`:
 
 ```markdown
-[![CI](https://github.com/dm-k1/<name>/actions/workflows/ci.yaml/badge.svg)](https://github.com/dm-k1/<name>/actions/workflows/ci.yaml)
-[![Weekly check](https://github.com/dm-k1/<name>/actions/workflows/R-CMD-check.yaml/badge.svg?event=schedule)](https://github.com/dm-k1/<name>/actions/workflows/R-CMD-check.yaml?query=event%3Aschedule)
-[![Codecov test coverage](https://codecov.io/gh/dm-k1/<name>/graph/badge.svg)](https://app.codecov.io/gh/dm-k1/<name>)
-[![R-universe version](https://dm-k1.r-universe.dev/<name>/badges/version)](https://dm-k1.r-universe.dev/<name>)
+[![CI](https://github.com/<owner>/<name>/actions/workflows/ci.yaml/badge.svg)](https://github.com/<owner>/<name>/actions/workflows/ci.yaml)
+[![Weekly check](https://github.com/<owner>/<name>/actions/workflows/R-CMD-check.yaml/badge.svg?event=schedule)](https://github.com/<owner>/<name>/actions/workflows/R-CMD-check.yaml?query=event%3Aschedule)
+[![Codecov test coverage](https://codecov.io/gh/<owner>/<name>/graph/badge.svg)](https://app.codecov.io/gh/<owner>/<name>)
+[![R-universe version](https://<owner>.r-universe.dev/<name>/badges/version)](https://<owner>.r-universe.dev/<name>)
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 ```
 
 - CI: the `ci.yaml` badge, because `ci-ok` sums up every check.
 - Weekly check: did the last weekly run, with the newest dependencies, pass?
-  Shows "no status" until the first one ([ci.md](ci.md#new-versions-of-dependencies)).
-- Coverage: shows a number only when the repo has a `CODECOV_TOKEN`
-  ([ci.md](ci.md#set-up)).
+  Shows "no status" until the first one ([ci-packages.md](ci-packages.md#new-versions-of-dependencies)).
+- Coverage: shows a number once a report has arrived, usually with a `CODECOV_TOKEN`
+  ([ci-packages.md](ci-packages.md#coverage-with-or-without-a-codecov-token)).
 - R-universe: shows a version once the package is in `packages.json`.
 - Lifecycle: `usethis::use_lifecycle_badge("experimental")` writes it;
   `stable` once the interface is settled.
@@ -205,7 +223,7 @@ citation("<name>")
 
 ## AI statement
 
-The last section of `README.Rmd`, saying what AI did and that I checked it:
+The last section of `README.Rmd` says what AI did and who checked it. For example:
 
 ```markdown
 ## AI statement
@@ -219,23 +237,23 @@ documentation. I checked and tested every change before it was merged.
 `usethis::use_pkgdown_github_pages()` sets up `_pkgdown.yml`, the `gh-pages`
 branch and the site URL in `DESCRIPTION`. Then:
 
-- `pkgdown.yaml` (called by `ci.yaml`) builds the site on pull requests and
-  deploys it on pushes to `main`.
+- `pkgdown.yaml` (called by `ci.yaml`) builds the site for every branch that changes it, and
+  publishes it only from `main`.
 - If the build fails because a server refuses a download, see
-  [ci.md](ci.md#when-the-website-build-cannot-download-a-file).
+  [ci-packages.md](ci-packages.md#when-the-website-build-cannot-download-a-file).
 - GitHub Pages serves private repos only on a paid plan: a private package
   gets its site once it is public.
-- In `_pkgdown.yml`: `template: bootstrap: 5`, the shelf link to
-  <https://dm-k1.r-universe.dev> in the navbar, and a `reference:` section per
+- In `_pkgdown.yml`: `template: bootstrap: 5`, a link to your R-universe in the
+  navbar if you have one, and a `reference:` section per
   `@family`, so the reference index is grouped by topic (copy from dmk).
 - Preview locally with `pkgdown::build_site()` only when changing the layout.
 
 ## Share code between projects
 
-- Small helpers that a project should copy instead of depending on dmk go in
-  `R/standalone-dmk-<topic>.R` with the standard header (repo, file, version,
+- Small helpers that a project should copy instead of depending on your package go in
+  `R/standalone-<package>-<topic>.R` with the standard header (repo, file, version,
   last-updated, license, imports, changelog). A project copies one with
-  `usethis::use_standalone("dm-k1/dmk", "dmk-<topic>")`. The package is in the
+  `usethis::use_standalone("<owner>/<package>", "<package>-<topic>")`. The package is in the
   name, so a copy shows where it comes from; the version is in the header
   ([versioning.md](versioning.md#standalone-files)).
 - A project that is not a package needs a short `DESCRIPTION` first:
@@ -246,16 +264,16 @@ branch and the site URL in `DESCRIPTION`. Then:
 Which number comes next and the steps to release it: see
 [versioning.md](versioning.md#release).
 
-To appear on <https://dm-k1.r-universe.dev>, add the package to
-`packages.json` in the `dm-k1.r-universe.dev` repo. For a DOI, switch the repo
+For [R-universe](https://docs.r-universe.dev), add the package to `packages.json` in your repo
+`<owner>.r-universe.dev`. For a DOI, switch the repo
 on in [Zenodo](https://zenodo.org/account/settings/github/) before releasing;
 each GitHub release then gets one.
 
 ## When work becomes its own package
 
 Graduate, don't hoard: when a topic grows past a few helpers, has its own
-method or paper, or needs heavy dependencies, it gets its own package, and dmk
-links to it from the README shelf.
+method or paper, or needs heavy dependencies, it gets its own package. The old one
+links to it from its README.
 
 ## Not this
 

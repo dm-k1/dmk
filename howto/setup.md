@@ -102,6 +102,8 @@ cmdstanr::check_cmdstan_toolchain(fix = TRUE)
 cmdstanr::install_cmdstan(cores = 2)
 ```
 
+Using them: [stan.md](stan.md).
+
 ### Machine learning
 
 ```r
@@ -167,26 +169,45 @@ pak::pkg_install(c(
 
 ## Use
 
-My own packages, from <https://dm-k1.r-universe.dev>:
+### Packages that are not on CRAN: from GitHub or from R-universe
+
+| For | Install from | Why |
+|---|---|---|
+| developing, and CI | GitHub, the newest `main` | there right after a merge |
+| a study or a paper | GitHub, one fixed commit in `renv.lock` | the same code next year |
+| other people, a new computer | R-universe | already built, so no compiler is needed; an hour or so behind |
+
+**The newest `main`.** Only safe when the repo merges nothing before its checks pass:
+
+```r
+pak::pak("dm-k1/cached")
+```
+
+A package that needs one of these asks for it with `Remotes`
+([versioning.md](versioning.md#change-two-packages-when-one-needs-the-other)).
+
+**One fixed commit.** `main` changes, so results made with "the newest" cannot be repeated.
+renv writes the commit in `renv.lock`, and `renv::restore()` installs that one again:
+
+```r
+renv::install("dm-k1/cached")
+renv::snapshot()
+```
+
+Update it on purpose, not halfway through a study.
+
+**From R-universe:**
 
 ```r
 install.packages("dmk", repos = c("https://dm-k1.r-universe.dev", getOption("repos")))
-dmk::install_my_packages()                # everything in the universe
-dmk::install_my_packages(c("dmk", "..."))  # or only the named ones
+dmk::install_my_packages(universe = "https://<owner>.r-universe.dev") # everything in a universe
 ```
-
-`install_my_packages(packages = NULL, universe = ..., ...)` installs the named
-packages with `install.packages()` from the universe plus your usual
-repositories. With `packages = NULL` it installs every package the universe
-lists (see `dmk::my_packages()`). Extra arguments go to `install.packages()`.
 
 ## Not this
 
-- The old 1,100-line installer (`packages.R` with `install_all()`,
-  `install_section()` and a nested list of descriptions and links): it
-  repeated what each package's own page says and went out of date. Use the
-  blocks above.
-- Dropped from the old list, with what replaces them:
+- A long script that installs everything and describes each package: it repeats what the page of the
+  package says, and goes out of date. Use the blocks above.
+- Older packages, with what replaces them:
   - `styler`: Air formats the code ([packages.md](packages.md)).
   - `magrittr`: the native pipe `|>` does the same; dplyr and purrr load
     what they need.
