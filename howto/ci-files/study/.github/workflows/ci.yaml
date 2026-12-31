@@ -73,12 +73,12 @@ jobs:
           base: ${{ startsWith(github.ref, 'refs/heads/try/') && steps.base.outputs.base || '' }}
           filters: |
             # Everything that the small run uses. Change this to the folders of
-            # the study
+            # the study. A new folder that is not here is never tested
             study:
               - 'R/**'
               - 'studies/**'
               - 'run.R'
-              - 'ci/**'
+              - 'ci/small_run.R'
               - 'renv.lock'
               - '.github/workflows/ci.yaml'
 

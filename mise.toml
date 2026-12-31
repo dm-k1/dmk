@@ -25,12 +25,18 @@ min_version = "2026.12.21"
 description = "Which checks will run on GitHub, and why"
 run = "python3 .github/scripts/choose_checks.py"
 
-# Files that need no check, on purpose. The preview warns about any other file
-# that no check looks at
+# Files that need no check, on purpose. A changed file that is not here and not
+# in a check stops the CI, so nothing new is left out without a word
 [tasks.no-check]
 hide = true
 run = "true"
-sources = ["howto/**", "snippets/**", "./.gitignore", ".vscode/**", "./CITATION.cff"]
+sources = [
+  "howto/**",
+  "snippets/**",
+  "**/.gitignore",
+  ".vscode/**",
+  "./CITATION.cff",
+]
 
 [tasks.format-check]
 tags = ["check"]
