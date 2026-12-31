@@ -99,6 +99,9 @@ Loose thoughts, not agreed yet.
 | What | Decision and why |
 |---|---|
 
+## History
+- [x] Finished points of To do, as they were written.
+
 ## Log
 - 29 December 2026: what was done, in one or two lines.
 ```

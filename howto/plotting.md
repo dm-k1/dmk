@@ -1,5 +1,21 @@
 # Plotting
 
+## Find what you need
+
+| I want to | Section |
+|---|---|
+| set the theme once | [Set up](#set-up) |
+| choose colours | [Colours](#colours) |
+| save a figure | [Saving figures](#saving-figures) |
+| make a figure for a paper | [Figures for a paper](#figures-for-a-paper) |
+| get the same figure on another computer | [The same figure](#the-same-figure-on-another-computer) |
+| label panels A, B, C | [Panels labelled](#panels-labelled-a-b-c) |
+| compare panels | [The same y axis](#panels-that-are-compared-the-same-y-axis) |
+| show a permutation or bootstrap distribution | [Distribution](#distribution-with-the-observed-value-permutation-bootstrap) |
+| draw a power curve | [Power curve](#power-curve-in-greyscale) |
+| order a file with many plots | [A large plots.R](#a-large-plotsr-in-layers) |
+| plot in a notebook, or show a parallel analysis | [Notebook style](#notebook-style-jupyter-quarto) |
+
 ## Install
 
 ```r
@@ -102,6 +118,39 @@ p <- patchwork::wrap_plots(p_a, p_b, p_c, ncol = 2) +
 
 `&` applies the theme to every panel; `+` would only change the last one.
 The white background stops tags and panels from turning transparent in PNG.
+
+### Panels that are compared: the same y axis
+
+Readers compare the height of points and bars between panels, not the numbers
+on each axis. With another axis per panel, a small effect looks as large as a
+big one. So panels that are compared get the same y axis.
+
+- **One plot with facets:** `facet_wrap()` does this by itself. Do not set
+  `scales = "free_y"` or `"free"`.
+- **Separate plots, combined afterwards:** each plot chooses its own axis. Give
+  all of them the same limits, from the data of all panels together:
+
+```r
+top <- max(results$estimate)
+plots <- lapply(split(results, results$prior), \(d) {
+  ggplot2::ggplot(d, ggplot2::aes(n, estimate)) +
+    ggplot2::geom_line() +
+    ggplot2::coord_cartesian(ylim = c(0, top))
+})
+patchwork::wrap_plots(plots, nrow = 1, axes = "collect")
+```
+
+`axes = "collect"` only leaves out axes that are repeated. It does not make them
+the same. For a parallel analysis per group, see
+[Notebook style](#notebook-style-jupyter-quarto).
+
+**One panel is much larger and flattens the others?** Keep this figure, and add
+a second one without that panel, or zoomed in with `coord_cartesian(ylim = )`.
+Say in the caption what is left out or cut off. `ylim()` is not a zoom: it
+removes the values outside it.
+
+Another axis per panel is fine when the panels have different units and are not
+compared.
 
 ### Distribution with the observed value (permutation, bootstrap)
 

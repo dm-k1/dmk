@@ -44,8 +44,8 @@ A package is tested on many systems, because others use it. A study or a paper h
 | Check | Finds | Job |
 |---|---|---|
 | layout, lint, workflow files, shell scripts | likely mistakes | `code` |
-| functions that do not exist | a script that stops halfway ([testing.md](testing.md#find-mistakes-in-scripts-without-running-them)) | `tests` |
-| tests of the study's own functions | wrong data, a wrong formula ([testing.md](testing.md#tests-outside-a-package-use-edition-3)) | `tests` |
+| functions that do not exist | a script that stops halfway ([testing-scripts.md](testing-scripts.md#find-mistakes-in-scripts-without-running-them)) | `tests` |
+| tests of the study's own functions | wrong data, a wrong formula ([testing-scripts.md](testing-scripts.md#tests-outside-a-package-use-edition-3)) | `tests` |
 | a small run of everything | parts that do not work together | `small-run` |
 | the same once a month | old package versions that no longer install | all |
 
@@ -74,7 +74,7 @@ repetitions to check the code. `ci/small_run.R` then looks at:
   and then without a mistake.
 - **Start it by hand before the real run:** Actions → CI → Run workflow.
 - Running several workers, a study in batches, or a small run of an hour:
-  [testing.md](testing.md#smoke-test-one-small-run-of-a-whole-simulation).
+  [testing-scripts.md](testing-scripts.md#smoke-test-one-small-run-of-a-whole-simulation).
 - A pipeline made with targets has its own way: `targets::tar_github_actions()` runs it on GitHub
   after every push, and keeps the results of what did not change. Only for work that fits on GitHub's
   computers.

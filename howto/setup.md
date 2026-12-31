@@ -6,6 +6,23 @@ package), [plotting.md](plotting.md), [parallel.md](parallel.md),
 [simulation.md](simulation.md), [power.md](power.md), [quarto.md](quarto.md)
 and [tables.md](tables.md).
 
+## Find what you need
+
+| I want to | Section |
+|---|---|
+| install R and the base tools | [Install](#install) |
+| make packages | [Development](#development) |
+| read and clean data | [Data](#data) |
+| make figures | [Plots](#plots) |
+| fit models | [Models](#models), [Bayesian](#bayesian) |
+| analyse scales and questionnaires | [Psychometrics](#psychometrics) |
+| use machine learning, or analyse text | [Machine learning](#machine-learning), [Text](#text) |
+| analyse networks or literature | [Networks and bibliometrics](#networks-and-bibliometrics) |
+| run simulations or use several cores | [Simulation and parallel](#simulation-and-parallel) |
+| write papers and reports | [Reporting](#reporting) |
+| work with other languages | [Interop](#interop) |
+| install a package that is not on CRAN | [GitHub or R-universe](#packages-that-are-not-on-cran-from-github-or-from-r-universe) |
+
 ## Install
 
 Base tools first:

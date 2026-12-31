@@ -274,7 +274,7 @@ A fit on `mtcars` took 8.5 seconds with compiling and 1.1 without.
 
 Running them over several cores, and saving batches: [parallel.md](parallel.md). How many
 datasets, and testing it all: [simulation.md](simulation.md) and
-[testing.md](testing.md#smoke-test-one-small-run-of-a-whole-simulation).
+[testing-scripts.md](testing-scripts.md#smoke-test-one-small-run-of-a-whole-simulation).
 
 ### Cores: per chain or per fit?
 

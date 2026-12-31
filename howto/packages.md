@@ -3,6 +3,24 @@
 What a good R package has, and how to set it up. dmk itself is made like this, so a file that is mentioned
 below can be copied from it.
 
+## Find what you need
+
+| I want to | Section |
+|---|---|
+| check what a good package has | [Checklist](#checklist) |
+| start a new package | [Set up](#set-up-a-new-package) |
+| write functions and errors | [code.md](code.md) |
+| name and order the files in `R/` | [Order the files](#order-the-files) |
+| know what to run while I work | [Daily loop](#daily-loop) |
+| accept a word that the spelling check does not know | [Spelling](#spelling) |
+| add badges to the README | [Badges](#badges) |
+| let others cite it | [Citation](#citation) |
+| say what AI did | [AI statement](#ai-statement) |
+| make a website | [pkgdown site](#pkgdown-site) |
+| use a function in a project without depending on the package | [Share code](#share-code-between-projects) |
+| release a version | [Release](#release) |
+| know when code deserves a package of its own | [Its own package](#when-work-becomes-its-own-package) |
+
 ## Checklist
 
 The links say how and why.
@@ -67,6 +85,7 @@ Then add the other [badges](#badges), the [citation](#citation) and
   ones, because Air does the layout.
 - `air.toml`: empty on purpose. Air then uses a line width of 80, its default and that of the
   tidyverse style. Do not set another `line-width`, so code looks the same in every repo.
+  Air does not wrap comments or Markdown: keep those at 80 yourself.
 - `.github/workflows/`: `ci.yaml` runs only the checks a change needs and ends
   in one `ci-ok` job that always reports; that job is the one branch protection
   requires (see [ci-packages.md](ci-packages.md)). It calls `R-CMD-check.yaml`, `test-coverage.yaml`, `lint.yaml`,

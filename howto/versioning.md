@@ -6,6 +6,20 @@ This is the tidyverse convention from
 form of [Semantic Versioning](https://semver.org) that fits how R compares
 versions.
 
+## Find what you need
+
+| I want to | Section |
+|---|---|
+| know which number comes next | [The number](#the-number) |
+| go on after a release | [Development version](#after-a-release-go-to-the-development-version) |
+| write down a change | [NEWS](#with-every-change-a-line-in-news) |
+| release a version | [Release](#release) |
+| remove or rename a function | [Remove or rename](#remove-or-rename-something) |
+| need or install a certain version | [Ask for a version](#ask-for-or-install-a-version) |
+| change two packages that need each other | [Two packages](#change-two-packages-when-one-needs-the-other) |
+| number a file that projects copy | [Standalone files](#standalone-files) |
+| know which version R-universe gives | [R-universe](#what-r-universe-serves) |
+
 ## Install
 
 ```r
