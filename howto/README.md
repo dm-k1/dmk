@@ -1,8 +1,8 @@
 # How-tos
 
-Short guides for work in R: what to install, how to set it up, the code to copy, and what not to use.
-Some pages use scripts or files of dmk. For those, clone the repo and put its folder in place of
-`path/to/dmk`:
+Short guides for work in R: what to install, how to set it up, the code to copy,
+and what not to use. Some pages use scripts or files of dmk. For those, clone
+the repo and put its folder in place of `path/to/dmk`:
 
 ```sh
 git clone https://github.com/dm-k1/dmk
@@ -55,14 +55,14 @@ git clone https://github.com/dm-k1/dmk
 - [quarto.md](quarto.md): APA papers with Quarto
 - [tables.md](tables.md): APA tables, and numbers in text
 
-Unsorted code and notes go in [`../snippets/`](../snippets/) first (its README says when
-something moves up); this
-folder only holds sorted guides.
+Unsorted code and notes go in [`../snippets/`](../snippets/) first (its README
+says when something moves up); this folder only holds sorted guides.
 
 ## Layout of a topic file
 
-Anyone can read these pages, so write them for any reader: a general standard, also from what others do. No
-personal notes, and no report of how one set of projects is now. Examples are made up or general.
+Anyone can read these pages, so write them for any reader: a general standard,
+also from what others do. No personal notes, and no report of how one set of
+projects is now. Examples are made up or general.
 
 Each topic file has up to four parts:
 

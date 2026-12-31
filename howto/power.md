@@ -9,12 +9,14 @@ pak::pak("power4mome")         # cross-check for mediation models (uses lavaan)
 ```
 
 Or copy only the code into a project:
-`usethis::use_standalone("dm-k1/dmk", "dmk-power")` (also copies `standalone-dmk-checks.R`).
+`usethis::use_standalone("dm-k1/dmk", "dmk-power")` (also copies
+`standalone-dmk-checks.R`).
 
 ## Set up
 
 - Simple test (t-test, correlation, one regression coefficient, chi-squared):
-  use analytic power, no simulation: `pwr::pwr.t.test()`, `stats::power.t.test()`.
+  use analytic power, no simulation: `pwr::pwr.t.test()`,
+  `stats::power.t.test()`.
 - Anything with several paths, bootstrap tests or joint power (mediation,
   moderated mediation, interactions with odd designs): simulate with dmk.
 - Put every setting in one visible block at the top of the script: effect
@@ -42,8 +44,9 @@ effect significant in the same data set). The results are the same on any
 number of cores, because each simulation gets its own random-number stream
 (see [parallel.md](parallel.md)).
 
-When `analyse` gives `NA`, such as for a model that did not converge, that simulation does not count for that
-effect or for joint power, and you get a warning. Return `FALSE` to count it as not significant.
+When `analyse` gives `NA`, such as for a model that did not converge, that
+simulation does not count for that effect or for joint power, and you get a
+warning. Return `FALSE` to count it as not significant.
 
 ### Smallest n for a target power
 
@@ -100,8 +103,9 @@ faster than `lm()`. Derived scores (a difference score, a mean of items) go in
 
 ### Cross-check a mediation result
 
-power4mome simulates with lavaan. Run it once on the same model and compare with `power_sim()`;
-a difference beyond about 3 MCSE needs a look. The model above, with version 0.3.0:
+power4mome simulates with lavaan. Run it once on the same model and compare with
+`power_sim()`; a difference beyond about 3 MCSE needs a look. The model above,
+with version 0.3.0:
 
 ```r
 library(power4mome)
@@ -125,8 +129,8 @@ out <- power4test(
 rejection_rates(out)
 ```
 
-It took about a minute for 300 datasets, and `power_sim()` gave the same power for this model
-within chance.
+It took about a minute for 300 datasets, and `power_sim()` gave the same power
+for this model within chance.
 
 **Its numbers mean something else than those of `path_model()`:**
 
@@ -136,8 +140,10 @@ within chance.
 | `m1 ~~ m2` | the total correlation | the residual covariance: the total minus what x explains (-0.30 - (-0.15 x 0.15) = -0.2775) |
 | sizes such as `"s"` and `"m"` | not used | its own labels: give numbers |
 
-**The smallest n:** `n_from_power(out, target_power = 0.80, x_interval = c(50, 600))`. It is slow for
-a model like this one, so use `power_find_n()` and check only the n it finds.
+**The smallest n:**
+`n_from_power(out, target_power = 0.80, x_interval = c(50, 600))`. It is slow
+for a model like this one, so use `power_find_n()` and check only the n it
+finds.
 
 ## Not this
 

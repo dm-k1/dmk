@@ -1,8 +1,10 @@
 # Testing scripts and simulations
 
-A project of scripts, such as a simulation study, has no `R CMD check` or testthat by itself. These are the ways to find
-mistakes in it, from seconds to an hour. How to write a good test is the same as in a package:
-[testing.md](testing.md). How GitHub runs them is in [ci-studies.md](ci-studies.md).
+A project of scripts, such as a simulation study, has no `R CMD check` or
+testthat by itself. These are the ways to find mistakes in it, from seconds to
+an hour. How to write a good test is the same as in a package:
+[testing.md](testing.md). How GitHub runs them is in
+[ci-studies.md](ci-studies.md).
 
 ## Find what you need
 
@@ -29,7 +31,8 @@ project of scripts, copy the function into it:
 usethis::use_standalone("dm-k1/dmk", "dmk-missing-functions")
 ```
 
-or download `R/standalone-dmk-missing-functions.R` to `ci/`. Then `ci/static_check.R`:
+or download `R/standalone-dmk-missing-functions.R` to `ci/`. Then
+`ci/static_check.R`:
 
 ```r
 source("ci/standalone-dmk-missing-functions.R")
@@ -57,14 +60,14 @@ Run it on your own computer before a push, and as a step on GitHub:
 - It does not see a variable that does not exist: that looks the same as a
   column name. The tests find those.
 
-`script_problems(files)` does the same for the order and the arguments: something
-that is used before the line that makes it, or a call to one of your own functions
-with a wrong or lacking argument. Copy it with
+`script_problems(files)` does the same for the order and the arguments:
+something that is used before the line that makes it, or a call to one of your
+own functions with a wrong or lacking argument. Copy it with
 `usethis::use_standalone("dm-k1/dmk", "dmk-script-problems")`, and add it to
 `ci/static_check.R` in the same way.
 
-What these two cannot see, such as a wrong column name, `dry_run_script()` finds by
-running the script with quick stand-ins for its slow functions:
+What these two cannot see, such as a wrong column name, `dry_run_script()` finds
+by running the script with quick stand-ins for its slow functions:
 
 ```r
 dmk::dry_run_script("analysis.R", replace = list(slow_fit = readRDS("small_fit.rds")))
@@ -72,7 +75,8 @@ dmk::dry_run_script("analysis.R", replace = list(slow_fit = readRDS("small_fit.r
 
 Do this on your own computer, before you start a long run.
 
-For shell scripts, use ShellCheck: see [shell.md](shell.md#check-a-script-for-mistakes-shellcheck).
+For shell scripts, use ShellCheck: see
+[shell.md](shell.md#check-a-script-for-mistakes-shellcheck).
 
 ### Tests outside a package: use edition 3
 
@@ -104,8 +108,8 @@ Tried with testthat 3.3.2. Source: <https://testthat.r-lib.org/articles/third-ed
 
 The tests of a package do not show whether a long pipeline still works from
 start to end. A smoke test does: the real script, on a design so small that
-everything runs once with real fits. That can still take most of an hour, so run it on GitHub, not on your
-own computer. For example, as `ci/smoke_test.R`:
+everything runs once with real fits. That can still take most of an hour, so run
+it on GitHub, not on your own computer. For example, as `ci/smoke_test.R`:
 
 1. Copy the code to `cache/smoke/`, so the test never touches real results.
 2. Make the plans there small: the smallest rows that together have every
@@ -125,13 +129,14 @@ show then. GitHub's machine for a public repo has 4 cores, so with one core per
 worker there are 3 workers, which is enough. **Look in the log how many workers
 really ran.** Pretending to have more cores with
 `R_PARALLELLY_AVAILABLECORES_SYSTEM` works on a Mac but not on Linux: there
-`parallelly::availableCores()` also asks the system itself (`nproc`), and takes the
-smallest answer. Then one worker runs, and nothing says so.
+`parallelly::availableCores()` also asks the system itself (`nproc`), and takes
+the smallest answer. Then one worker runs, and nothing says so.
 
-It is slow, so skip it when only text, comments or tests differ from `main`:
-the tests have a step of their own, and the smoke test does not use them. This
-needs `fetch-depth: 0` at the checkout, R, and
-[`changed_code.R`](ci-packages.md#skip-the-slow-tests-when-no-code-changed) in `ci/`:
+It is slow, so skip it when only text, comments or tests differ from `main`: the
+tests have a step of their own, and the smoke test does not use them. This needs
+`fetch-depth: 0` at the checkout, R, and
+[`changed_code.R`](ci-packages.md#skip-the-slow-tests-when-no-code-changed) in
+`ci/`:
 
 ```yaml
       - name: Does the smoke test need to run?
@@ -154,8 +159,8 @@ Start here. The next section is only for when even the small run takes too long.
 ### Slow pipeline: test only the parts that changed
 
 When a small run of everything still takes an hour, test only the parts that
-changed. It is much more work to maintain than one small run. The template below is for a repo with one folder per
-part (`studies/<part>/`).
+changed. It is much more work to maintain than one small run. The template below
+is for a repo with one folder per part (`studies/<part>/`).
 
 Two things make it safe:
 
@@ -267,6 +272,6 @@ Extensions, when needed:
 
 ## Not this
 
-- The full simulation as a test: a smoke test shows whether it works, not what the
-  results are.
+- The full simulation as a test: a smoke test shows whether it works, not what
+  the results are.
 - A smoke test on your own computer: it takes an hour or more. Run it on GitHub.

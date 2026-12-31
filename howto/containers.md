@@ -1,7 +1,8 @@
 # Containers: the same software on another machine
 
-An image holds a whole system: R, the packages, CmdStan and the system's own files. A container is
-an image that runs. With one, a cluster or a cloud machine uses exactly what the tests used.
+An image holds a whole system: R, the packages, CmdStan and the system's own
+files. A container is an image that runs. With one, a cluster or a cloud machine
+uses exactly what the tests used.
 
 ## Find what you need
 
@@ -28,7 +29,8 @@ An image costs time: the first build of one with CmdStan can take hours.
 
 ## Install
 
-Nothing: GitHub builds it. Docker is only needed to run or build one on your own computer.
+Nothing: GitHub builds it. Docker is only needed to run or build one on your own
+computer.
 
 ## Set up
 
@@ -39,15 +41,19 @@ Nothing: GitHub builds it. Docker is only needed to run or build one on your own
    cp -Rn path/to/dmk/howto/ci-files/image/. .
    ```
 
-3. In `image/Dockerfile`: the version of R that is in `renv.lock`, with its digest, and what the packages need
-   from the system (`renv::sysreqs()`).
-4. Push. GitHub builds the image and publishes it as `ghcr.io/<owner>/<repo>:env-<fingerprint>`.
-5. Look once whether the package is public (on GitHub: Packages > the package > Package settings). A
-   new one can start as private, and then a cluster cannot download it without logging in.
-6. Let the tests [wait for the image and run in it](ci-studies.md#test-with-the-versions-of-the-real-run).
+3. In `image/Dockerfile`: the version of R that is in `renv.lock`, with its
+   digest, and what the packages need from the system (`renv::sysreqs()`).
+4. Push. GitHub builds the image and publishes it as
+   `ghcr.io/<owner>/<repo>:env-<fingerprint>`.
+5. Look once whether the package is public (on GitHub: Packages > the package >
+   Package settings). A new one can start as private, and then a cluster cannot
+   download it without logging in.
+6. Let the tests
+   [wait for the image and run in it](ci-studies.md#test-with-the-versions-of-the-real-run).
 
-**One package per repo, with the name of the repo, made by the repo's own workflow.** Then it belongs to
-that repo, and the workflow may write to it without any setting. An image pushed by hand does not.
+**One package per repo, with the name of the repo, made by the repo's own
+workflow.** Then it belongs to that repo, and the workflow may write to it
+without any setting. An image pushed by hand does not.
 
 ## Use
 
@@ -59,17 +65,20 @@ that repo, and the workflow may write to it without any setting. An image pushed
 | all with a fixed version, never `latest` | data: mounted, and never private data |
 | | passwords and keys |
 
-- Code in the image is fine too, and usual for software that others only run. For a study that still changes,
-  mounting is quicker. Then the results have to say which commit ran.
-- **What changes least goes first** in the `Dockerfile`. A change builds everything after it again, so CmdStan
-  goes before `renv.lock`.
-- **Fix the base image with its digest too.** `rocker/r-ver:4.6.2` always has that R, but Rocker rebuilds it
-  now and then with other system files. Fixed also means no security updates: fine for a study, not for a website.
+- Code in the image is fine too, and usual for software that others only run.
+  For a study that still changes, mounting is quicker. Then the results have to
+  say which commit ran.
+- **What changes least goes first** in the `Dockerfile`. A change builds
+  everything after it again, so CmdStan goes before `renv.lock`.
+- **Fix the base image with its digest too.** `rocker/r-ver:4.6.2` always has
+  that R, but Rocker rebuilds it now and then with other system files. Fixed
+  also means no security updates: fine for a study, not for a website.
 
 ### Name and digest: which image made this result?
 
-**Problem.** A name can move. An image that is built again under the same name replaces the old one, also
-with the same `renv.lock`. The name in the notes then points to an image that never made the results.
+**Problem.** A name can move. An image that is built again under the same name
+replaces the old one, also with the same `renv.lock`. The name in the notes then
+points to an image that never made the results.
 
 **How it works.** An image has two names:
 
@@ -78,16 +87,20 @@ with the same `renv.lock`. The name in the notes then points to an image that ne
 | tag | `env-c4893495cf21` | yes |
 | digest | `sha256:8ba2984a...` | no |
 
-- The **tag** is a fingerprint of the files the image is built from (`image/image_tag.sh`). So every commit finds its
-  own image, and one without an image stops at the start and does not run in the wrong one.
-- The **digest** goes with the results, next to the commit. It is on the page of the run that built the image, and:
+- The **tag** is a fingerprint of the files the image is built from
+  (`image/image_tag.sh`). So every commit finds its own image, and one without
+  an image stops at the start and does not run in the wrong one.
+- The **digest** goes with the results, next to the commit. It is on the page of
+  the run that built the image, and:
 
   ```sh
   docker buildx imagetools inspect "$IMAGE" --format '{{.Manifest.Digest}}'
   ```
 
-- The workflow never builds over an image that is there. Never do it by hand either.
-- Keep the log of the real run: it has the digest that was used, whatever the notes say.
+- The workflow never builds over an image that is there. Never do it by hand
+  either.
+- Keep the log of the real run: it has the digest that was used, whatever the
+  notes say.
 
 ### Run it
 
@@ -109,14 +122,17 @@ For the real run, use the digest: `ghcr.io/<owner>/<repo>@sha256:...`.
 
 Keep the images that a result names. The others were for testing and may go.
 
-1. List every result that has to stay, also the older ones at a Git tag. Each has its image, also when its notes only say
-   `main` or `latest`.
-2. Find the digest in the log of the run: `docker pull` prints it (`Digest: sha256:...`). No log? Compare dates: an
-   image made **after** the results did not make them, so the tag moved.
-3. Save the list of all images with their dates, then delete. **GitHub can restore a package for 30 days, but not once its name is used again.**
+1. List every result that has to stay, also the older ones at a Git tag. Each
+   has its image, also when its notes only say `main` or `latest`.
+2. Find the digest in the log of the run: `docker pull` prints it
+   (`Digest: sha256:...`). No log? Compare dates: an image made **after** the
+   results did not make them, so the tag moved.
+3. Save the list of all images with their dates, then delete. **GitHub can
+   restore a package for 30 days, but not once its name is used again.**
 
-A package keeps its old name when the repo gets another one. Copy the images that results name to the new package,
-in a workflow of the repo (`packages: write`). skopeo is already on GitHub's Ubuntu machines:
+A package keeps its old name when the repo gets another one. Copy the images
+that results name to the new package, in a workflow of the repo
+(`packages: write`). skopeo is already on GitHub's Ubuntu machines:
 
 ```sh
 echo "$TOKEN" | skopeo login ghcr.io --username "$GITHUB_ACTOR" --password-stdin   # TOKEN: secrets.GITHUB_TOKEN
@@ -124,13 +140,15 @@ skopeo copy --all --preserve-digests "docker://$OLD@$DIGEST" "docker://$NEW:$TAG
 skopeo inspect --raw "docker://$NEW:$TAG" | sha256sum   # has to be $DIGEST
 ```
 
-Compare the digest, and start R in the copy once, before deleting the old package.
+Compare the digest, and start R in the copy once, before deleting the old
+package.
 
 ### Keep the image when you publish
 
-GitHub is for sharing, not for keeping: a package can be deleted. And a `Dockerfile` seldom gives exactly the same
-image again years later. So when the paper comes out, save the image as a file and put it in an archive with a DOI, such as
-Zenodo, together with the results:
+GitHub is for sharing, not for keeping: a package can be deleted. And a
+`Dockerfile` seldom gives exactly the same image again years later. So when the
+paper comes out, save the image as a file and put it in an archive with a DOI,
+such as Zenodo, together with the results:
 
 ```sh
 docker pull "$IMAGE"
@@ -139,16 +157,19 @@ docker save "$IMAGE" | gzip > image.tar.gz   # back with: docker load -i image.t
 
 ## Not this
 
-- `latest`, or the name of a branch, as the only name: both move with every build.
+- `latest`, or the name of a branch, as the only name: both move with every
+  build.
 - Building over an image that results name.
 - An image pushed from your own computer: nobody can see how it was made.
-- An image for a package or for work that only runs here: `renv.lock` or CI is enough.
+- An image for a package or for work that only runs here: `renv.lock` or CI is
+  enough.
 
-Fixed versions, building with CI, data outside the image and archiving are advice from the sources below. The
-fingerprint as name, one package per repo and what to clean up are choices made here.
+Fixed versions, building with CI, data outside the image and archiving are
+advice from the sources below. The fingerprint as name, one package per repo and
+what to clean up are choices made here.
 
-Sources: [Nüst and others (2020), Ten simple rules for writing Dockerfiles for reproducible data
-science](https://doi.org/10.1371/journal.pcbi.1008316);
+Sources:
+[Nüst and others (2020), Ten simple rules for writing Dockerfiles for reproducible data science](https://doi.org/10.1371/journal.pcbi.1008316);
 [Docker, best practices](https://docs.docker.com/build/building/best-practices/);
 [GitHub, container registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry);
 [GitHub, deleting and restoring a package](https://docs.github.com/en/packages/learn-github-packages/deleting-and-restoring-a-package);

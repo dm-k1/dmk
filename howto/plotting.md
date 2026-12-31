@@ -33,7 +33,8 @@ dmk::set_theme_dmk()   # theme_dmk() as the default for this session
 A project that should not depend on dmk copies the theme instead:
 `usethis::use_standalone("dm-k1/dmk", "dmk-theme")`. For the ready-made layers
 (see "Notebook style" below) also copy
-`usethis::use_standalone("dm-k1/dmk", "dmk-plot-layers")`, which needs the theme.
+`usethis::use_standalone("dm-k1/dmk", "dmk-plot-layers")`, which needs the
+theme.
 
 ## Use
 
@@ -79,9 +80,9 @@ ggsave("figures/fig-1.png", plot, width = 16.5, height = 10, units = "cm",
 
 Two things can change a figure without an error, also on CI.
 
-**The program that draws it.** `ggsave()` uses ragg for a png, jpeg or tiff when it is installed, and
-another one when it is not. renv records only the packages that it finds in the code, so ragg must be
-named there:
+**The program that draws it.** `ggsave()` uses ragg for a png, jpeg or tiff when
+it is installed, and another one when it is not. renv records only the packages
+that it finds in the code, so ragg must be named there:
 
 | ragg is named in | renv records it |
 |---|---|
@@ -90,8 +91,9 @@ named there:
 | only `_quarto.yml` | no: add `library(ragg)` to a chunk or script |
 | nowhere, `ggsave("figure.png")` | no |
 
-**The order of legends and panels.** Text is sorted when it becomes a factor, and the order depends on
-the language setting of the computer: `A B a b` in one, `a A b B` in another. Give the order yourself:
+**The order of legends and panels.** Text is sorted when it becomes a factor,
+and the order depends on the language setting of the computer: `A B a b` in one,
+`a A b B` in another. Give the order yourself:
 
 ```r
 data$group <- factor(data$group, levels = c("control", "treatment"))
@@ -162,8 +164,8 @@ ggplot2::ggplot(data.frame(stat = perm_stats), ggplot2::aes(stat)) +
   ggplot2::labs(x = "Test statistic", y = "Count")
 ```
 
-Use `after_stat(density)` on the y axis when a density curve is overlaid.
-In the notebook style this is `ggplot(..., aes(stat)) + dmk::perm_layers(observed, p)`.
+Use `after_stat(density)` on the y axis when a density curve is overlaid. In the
+notebook style this is `ggplot(..., aes(stat)) + dmk::perm_layers(observed, p)`.
 
 ### Power curve in greyscale
 

@@ -120,9 +120,10 @@ ggplot2::theme_set(apa_theme)
 ```
 
 `_setup.qmd` is included at the top of the paper. If it is also included in
-chapters (so a chapter can be rendered alone), a labelled chunk would appear twice and fail with "Duplicate
-chunk label". An unlabelled chunk is numbered by knitr, so including it many
-times is fine. Do not call `library()`; write `pkg::fn()`.
+chapters (so a chapter can be rendered alone), a labelled chunk would appear
+twice and fail with "Duplicate chunk label". An unlabelled chunk is numbered by
+knitr, so including it many times is fine. Do not call `library()`; write
+`pkg::fn()`.
 
 ### Options per chunk
 
@@ -144,12 +145,14 @@ times is fine. Do not call `library()`; write `pkg::fn()`.
 
 ### Space after tables and figures in Word
 
-Nothing to do: apaquarto puts an empty line's worth of space before whatever comes after a table or
-figure. Checked with version 7.3.3, for a paragraph, list, heading and equation.
+Nothing to do: apaquarto puts an empty line's worth of space before whatever
+comes after a table or figure. Checked with version 7.3.3, for a paragraph,
+list, heading and equation.
 
 **An older paper** can still have `&nbsp;` lines for this. Update the extension
-(`quarto update extension wjschne/apaquarto`), then take those lines out. Set no `reference-doc` for it:
-apaquarto has its own, and another one would replace all its styles.
+(`quarto update extension wjschne/apaquarto`), then take those lines out. Set no
+`reference-doc` for it: apaquarto has its own, and another one would replace all
+its styles.
 
 ### Statistics in the text
 

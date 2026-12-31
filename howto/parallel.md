@@ -75,8 +75,8 @@ task, so its results change with the core count.
 
 ### Draw first, then run in parallel
 
-When only the start of a task is random, such as the shuffled labels of a permutation, draw that for all tasks before
-the workers start:
+When only the start of a task is random, such as the shuffled labels of a
+permutation, draw that for all tasks before the workers start:
 
 ```r
 set.seed(1)
@@ -84,8 +84,9 @@ shuffles <- lapply(seq_len(n_perm), function(i) sample(labels))
 results <- parallel::mclapply(shuffles, one_run, mc.cores = cores)
 ```
 
-The numbers are then those of an ordinary loop, on any number of cores and with any generator. It needs
-memory for all draws at once. `permute_groups()` and `parallel_analysis()` in dmk work like this.
+The numbers are then those of an ordinary loop, on any number of cores and with
+any generator. It needs memory for all draws at once. `permute_groups()` and
+`parallel_analysis()` in dmk work like this.
 
 ### Same results with future.apply
 
@@ -109,13 +110,13 @@ mirai::daemons(0)
 
 ### Workers use the installed package, not `load_all()`
 
-**Problem.** `devtools::load_all()` loads the new code in your own session only. Workers
-are separate R processes and load the package that is installed. So they can run old code,
-without a message, and a test can pass on code that you have already replaced. This
-happened with `parallel`, `callr` and `future`.
+**Problem.** `devtools::load_all()` loads the new code in your own session only.
+Workers are separate R processes and load the package that is installed. So they
+can run old code, without a message, and a test can pass on code that you have
+already replaced. This happened with `parallel`, `callr` and `future`.
 
-**Solution.** While working on a package that uses workers, install it in a temporary
-library and give that to the workers before they start:
+**Solution.** While working on a package that uses workers, install it in a
+temporary library and give that to the workers before they start:
 
 ```r
 new_library <- tempfile("library-")
@@ -125,8 +126,8 @@ Sys.setenv(R_LIBS = new_library)
 .libPaths(c(new_library, .libPaths()))
 ```
 
-Restart R and do this again after every change. CI does not have this problem, because it
-installs the package before the tests.
+Restart R and do this again after every change. CI does not have this problem,
+because it installs the package before the tests.
 
 ### Long runs with crew
 
@@ -147,10 +148,11 @@ controller$terminate()
 ```
 
 Each worker is a separate R process that is started again when it stops. Batches
-come back in any order, so give each its own seed ([simulation.md](simulation.md)).
-Saving every batch lets a run that stopped go on where it was: skip the numbers
-that have a file. For a simulation study, [SimScheduler](https://github.com/dm-k1/SimScheduler) does all of this, and
-also runs lost batches again.
+come back in any order, so give each its own seed
+([simulation.md](simulation.md)). Saving every batch lets a run that stopped go
+on where it was: skip the numbers that have a file. For a simulation study,
+[SimScheduler](https://github.com/dm-k1/SimScheduler) does all of this, and also
+runs lost batches again.
 
 ### Quick: run iterations over mc.cores
 
@@ -177,7 +179,8 @@ if (any(failed)) stop(results[[which(failed)[1]]]) # or drop them with a warning
 results <- do.call(rbind, results)
 ```
 
-Runs `one_run(i)` `n_iter` times over the cores in `getOption("mc.cores")`, stops on the first failed run, and stacks the results.
+Runs `one_run(i)` `n_iter` times over the cores in `getOption("mc.cores")`,
+stops on the first failed run, and stacks the results.
 
 ### Split a fixed amount of work over the cores
 
@@ -187,14 +190,16 @@ shares <- tabulate(rep_len(seq_len(cores), n_total), cores)
 runs <- parallel::mclapply(shares[shares > 0], function(n) one_batch(n), mc.cores = cores)
 ```
 
-For functions that run their own loop (such as `NetworkComparisonTest::NCT(it = n)`): each core runs one batch, and the batches add up to `n_total`. Pool the batches afterwards. Source: own NCT wrapper
+For functions that run their own loop (such as
+`NetworkComparisonTest::NCT(it = n)`): each core runs one batch, and the batches
+add up to `n_total`. Pool the batches afterwards. Source: own NCT wrapper
 
 ## Not this
 
 - `purrr::in_parallel()` (purrr >= 1.1): its seed handling is not documented;
   test that results repeat before relying on it.
-- `mclapply` with Stan models on a Mac: R can crash (segfault). Use separate processes: `crew`, `mirai` or
-  `future::multisession`.
+- `mclapply` with Stan models on a Mac: R can crash (segfault). Use separate
+  processes: `crew`, `mirai` or `future::multisession`.
 - `foreach` + `doParallel`: older and wordier than future.apply or mirai.
 - `set.seed()` inside each task with `i` as the seed: streams can overlap; use
   per-task L'Ecuyer streams instead.

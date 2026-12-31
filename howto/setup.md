@@ -194,7 +194,8 @@ pak::pkg_install(c(
 | a study or a paper | GitHub, one fixed commit in `renv.lock` | the same code next year |
 | other people, a new computer | R-universe | already built, so no compiler is needed; an hour or so behind |
 
-**The newest `main`.** Only safe when the repo merges nothing before its checks pass:
+**The newest `main`.** Only safe when the repo merges nothing before its checks
+pass:
 
 ```r
 pak::pak("dm-k1/cached")
@@ -203,8 +204,9 @@ pak::pak("dm-k1/cached")
 A package that needs one of these asks for it with `Remotes`
 ([versioning.md](versioning.md#change-two-packages-when-one-needs-the-other)).
 
-**One fixed commit.** `main` changes, so results made with "the newest" cannot be repeated.
-renv writes the commit in `renv.lock`, and `renv::restore()` installs that one again:
+**One fixed commit.** `main` changes, so results made with "the newest" cannot
+be repeated. renv writes the commit in `renv.lock`, and `renv::restore()`
+installs that one again:
 
 ```r
 renv::install("dm-k1/cached")
@@ -222,8 +224,8 @@ dmk::install_my_packages(universe = "https://<owner>.r-universe.dev") # everythi
 
 ## Not this
 
-- A long script that installs everything and describes each package: it repeats what the page of the
-  package says, and goes out of date. Use the blocks above.
+- A long script that installs everything and describes each package: it repeats
+  what the page of the package says, and goes out of date. Use the blocks above.
 - Older packages, with what replaces them:
   - `styler`: Air formats the code ([packages.md](packages.md)).
   - `magrittr`: the native pipe `|>` does the same; dplyr and purrr load

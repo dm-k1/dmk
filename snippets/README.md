@@ -1,7 +1,7 @@
 # Snippets
 
-Code and notes that have no fixed place yet. Dump first, sort later. The package does not
-include this folder.
+Code and notes that have no fixed place yet. Dump first, sort later. The package
+does not include this folder.
 
 ## What goes here
 
@@ -10,8 +10,8 @@ include this folder.
 | a few lines, with a note on what they do | [inbox.md](inbox.md), under a heading with the month |
 | a longer script that runs by itself | a file of its own, and a short entry in the inbox that says what it is for and how to run it |
 
-Say where it came from and what was checked. Leave out data, results that are not published and
-anything about an account: this repo is public.
+Say where it came from and what was checked. Leave out data, results that are
+not published and anything about an account: this repo is public.
 
 ## When something moves up
 
@@ -23,4 +23,5 @@ anything about an account: this repo is public.
 | it is a tool to run, and a how-to says when | it can stay here, such as `replay_ci_choices.py` |
 | nobody used it and it no longer works | delete it: Git remembers it |
 
-After moving something, take it out of the inbox, so that it is in one place only.
+After moving something, take it out of the inbox, so that it is in one place
+only.

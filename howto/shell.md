@@ -15,7 +15,8 @@ No output means that it found nothing. Every warning has a code, such as
 `SC2086`, with a page that explains it: <https://www.shellcheck.net/wiki/SC2086>.
 
 - `-x` also reads a file that a script loads. When its name is in a variable,
-  say above that line which file to read, from the folder where you run the check:
+  say above that line which file to read, from the folder where you run the
+  check:
 
   ```sh
   # shellcheck source=cluster/settings.example
