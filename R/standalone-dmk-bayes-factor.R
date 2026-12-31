@@ -1,7 +1,7 @@
 # ---
 # repo: dm-k1/dmk
 # file: standalone-dmk-bayes-factor.R
-# version: 0.8.0
+# version: 0.8.0.9000
 # last-updated: 2026-12-29
 # license: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 # imports: [bridgesampling, bridgestan, brms, callr, cli, jsonlite, posterior, rlang, tools, utils]

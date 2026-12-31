@@ -6,6 +6,23 @@ package), [plotting.md](plotting.md), [parallel.md](parallel.md),
 [simulation.md](simulation.md), [power.md](power.md), [quarto.md](quarto.md)
 and [tables.md](tables.md).
 
+## Find what you need
+
+| I want to | Section |
+|---|---|
+| install R and the base tools | [Install](#install) |
+| make packages | [Development](#development) |
+| read and clean data | [Data](#data) |
+| make figures | [Plots](#plots) |
+| fit models | [Models](#models), [Bayesian](#bayesian) |
+| analyse scales and questionnaires | [Psychometrics](#psychometrics) |
+| use machine learning, or analyse text | [Machine learning](#machine-learning), [Text](#text) |
+| analyse networks or literature | [Networks and bibliometrics](#networks-and-bibliometrics) |
+| run simulations or use several cores | [Simulation and parallel](#simulation-and-parallel) |
+| write papers and reports | [Reporting](#reporting) |
+| work with other languages | [Interop](#interop) |
+| install a package that is not on CRAN | [GitHub or R-universe](#packages-that-are-not-on-cran-from-github-or-from-r-universe) |
+
 ## Install
 
 Base tools first:
@@ -177,7 +194,8 @@ pak::pkg_install(c(
 | a study or a paper | GitHub, one fixed commit in `renv.lock` | the same code next year |
 | other people, a new computer | R-universe | already built, so no compiler is needed; an hour or so behind |
 
-**The newest `main`.** Only safe when the repo merges nothing before its checks pass:
+**The newest `main`.** Only safe when the repo merges nothing before its checks
+pass:
 
 ```r
 pak::pak("dm-k1/cached")
@@ -186,8 +204,9 @@ pak::pak("dm-k1/cached")
 A package that needs one of these asks for it with `Remotes`
 ([versioning.md](versioning.md#change-two-packages-when-one-needs-the-other)).
 
-**One fixed commit.** `main` changes, so results made with "the newest" cannot be repeated.
-renv writes the commit in `renv.lock`, and `renv::restore()` installs that one again:
+**One fixed commit.** `main` changes, so results made with "the newest" cannot
+be repeated. renv writes the commit in `renv.lock`, and `renv::restore()`
+installs that one again:
 
 ```r
 renv::install("dm-k1/cached")
@@ -205,8 +224,8 @@ dmk::install_my_packages(universe = "https://<owner>.r-universe.dev") # everythi
 
 ## Not this
 
-- A long script that installs everything and describes each package: it repeats what the page of the
-  package says, and goes out of date. Use the blocks above.
+- A long script that installs everything and describes each package: it repeats
+  what the page of the package says, and goes out of date. Use the blocks above.
 - Older packages, with what replaces them:
   - `styler`: Air formats the code ([packages.md](packages.md)).
   - `magrittr`: the native pipe `|>` does the same; dplyr and purrr load

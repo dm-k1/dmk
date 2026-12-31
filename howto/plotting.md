@@ -1,5 +1,21 @@
 # Plotting
 
+## Find what you need
+
+| I want to | Section |
+|---|---|
+| set the theme once | [Set up](#set-up) |
+| choose colours | [Colours](#colours) |
+| save a figure | [Saving figures](#saving-figures) |
+| make a figure for a paper | [Figures for a paper](#figures-for-a-paper) |
+| get the same figure on another computer | [The same figure](#the-same-figure-on-another-computer) |
+| label panels A, B, C | [Panels labelled](#panels-labelled-a-b-c) |
+| compare panels | [The same y axis](#panels-that-are-compared-the-same-y-axis) |
+| show a permutation or bootstrap distribution | [Distribution](#distribution-with-the-observed-value-permutation-bootstrap) |
+| draw a power curve | [Power curve](#power-curve-in-greyscale) |
+| order a file with many plots | [A large plots.R](#a-large-plotsr-in-layers) |
+| plot in a notebook, or show a parallel analysis | [Notebook style](#notebook-style-jupyter-quarto) |
+
 ## Install
 
 ```r
@@ -17,7 +33,8 @@ dmk::set_theme_dmk()   # theme_dmk() as the default for this session
 A project that should not depend on dmk copies the theme instead:
 `usethis::use_standalone("dm-k1/dmk", "dmk-theme")`. For the ready-made layers
 (see "Notebook style" below) also copy
-`usethis::use_standalone("dm-k1/dmk", "dmk-plot-layers")`, which needs the theme.
+`usethis::use_standalone("dm-k1/dmk", "dmk-plot-layers")`, which needs the
+theme.
 
 ## Use
 
@@ -63,9 +80,9 @@ ggsave("figures/fig-1.png", plot, width = 16.5, height = 10, units = "cm",
 
 Two things can change a figure without an error, also on CI.
 
-**The program that draws it.** `ggsave()` uses ragg for a png, jpeg or tiff when it is installed, and
-another one when it is not. renv records only the packages that it finds in the code, so ragg must be
-named there:
+**The program that draws it.** `ggsave()` uses ragg for a png, jpeg or tiff when
+it is installed, and another one when it is not. renv records only the packages
+that it finds in the code, so ragg must be named there:
 
 | ragg is named in | renv records it |
 |---|---|
@@ -74,8 +91,9 @@ named there:
 | only `_quarto.yml` | no: add `library(ragg)` to a chunk or script |
 | nowhere, `ggsave("figure.png")` | no |
 
-**The order of legends and panels.** Text is sorted when it becomes a factor, and the order depends on
-the language setting of the computer: `A B a b` in one, `a A b B` in another. Give the order yourself:
+**The order of legends and panels.** Text is sorted when it becomes a factor,
+and the order depends on the language setting of the computer: `A B a b` in one,
+`a A b B` in another. Give the order yourself:
 
 ```r
 data$group <- factor(data$group, levels = c("control", "treatment"))
@@ -103,6 +121,39 @@ p <- patchwork::wrap_plots(p_a, p_b, p_c, ncol = 2) +
 `&` applies the theme to every panel; `+` would only change the last one.
 The white background stops tags and panels from turning transparent in PNG.
 
+### Panels that are compared: the same y axis
+
+Readers compare the height of points and bars between panels, not the numbers
+on each axis. With another axis per panel, a small effect looks as large as a
+big one. So panels that are compared get the same y axis.
+
+- **One plot with facets:** `facet_wrap()` does this by itself. Do not set
+  `scales = "free_y"` or `"free"`.
+- **Separate plots, combined afterwards:** each plot chooses its own axis. Give
+  all of them the same limits, from the data of all panels together:
+
+```r
+top <- max(results$estimate)
+plots <- lapply(split(results, results$prior), \(d) {
+  ggplot2::ggplot(d, ggplot2::aes(n, estimate)) +
+    ggplot2::geom_line() +
+    ggplot2::coord_cartesian(ylim = c(0, top))
+})
+patchwork::wrap_plots(plots, nrow = 1, axes = "collect")
+```
+
+`axes = "collect"` only leaves out axes that are repeated. It does not make them
+the same. For a parallel analysis per group, see
+[Notebook style](#notebook-style-jupyter-quarto).
+
+**One panel is much larger and flattens the others?** Keep this figure, and add
+a second one without that panel, or zoomed in with `coord_cartesian(ylim = )`.
+Say in the caption what is left out or cut off. `ylim()` is not a zoom: it
+removes the values outside it.
+
+Another axis per panel is fine when the panels have different units and are not
+compared.
+
 ### Distribution with the observed value (permutation, bootstrap)
 
 ```r
@@ -113,8 +164,8 @@ ggplot2::ggplot(data.frame(stat = perm_stats), ggplot2::aes(stat)) +
   ggplot2::labs(x = "Test statistic", y = "Count")
 ```
 
-Use `after_stat(density)` on the y axis when a density curve is overlaid.
-In the notebook style this is `ggplot(..., aes(stat)) + dmk::perm_layers(observed, p)`.
+Use `after_stat(density)` on the y axis when a density curve is overlaid. In the
+notebook style this is `ggplot(..., aes(stat)) + dmk::perm_layers(observed, p)`.
 
 ### Power curve in greyscale
 

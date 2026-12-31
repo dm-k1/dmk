@@ -1,3 +1,7 @@
+# dmk (development version)
+
+* The help pages and the README are checked as British English.
+
 # dmk 0.8.0
 
 * Breaking change: `count_share()` and `install_snippets()` are removed. In place of `count_share(data, x)`:

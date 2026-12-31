@@ -4,6 +4,20 @@ An analysis as notebooks: the notebooks tell the story and show the results,
 the code that does the work lives in `R/`, and slow steps are cached so a
 restarted kernel is back in seconds.
 
+## Find what you need
+
+| I want to | Section |
+|---|---|
+| install Jupyter with the R kernel | [Install](#install) |
+| know which file goes where | [Folder layout](#folder-layout) |
+| keep data out of Git | [.gitignore](#gitignore), [Outputs](#outputs-and-participant-data) |
+| start a new notebook | [The first cells](#the-first-cells) |
+| not run slow steps again | [Cache the slow steps](#cache-the-slow-steps) |
+| keep a notebook short | [Keep code out of the cells](#keep-code-out-of-the-cells) |
+| make plots of the right size | [Plots](#plots) |
+| check the code in notebooks | [Lint the notebooks](#lint-the-notebooks) |
+| run a notebook from the shell | [Run it without opening it](#run-a-notebook-without-opening-it) |
+
 ## Install
 
 JupyterLab is Python: install it in a virtual environment per project, so the

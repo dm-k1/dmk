@@ -45,16 +45,18 @@ withr::with_seed(seed_from(n = 200, effect = 0.3, rep = 12), one_rep(...))
 ```
 
 The seed depends only on the names and values of the settings, so adding or
-reordering cells does not change the numbers in the other cells. Change `root` for
-an independent replication of the whole study.
+reordering cells does not change the numbers in the other cells. Change `root`
+for an independent replication of the whole study.
 
-- **The settings become text first**, sorted by name. `rlang::hash()` on the values
-  themselves also looks at how R stores them: `200` and `200L` got different seeds, and
-  so did a design that was read back from a CSV. An earlier version of this page did that.
-- **Changing this recipe, or the name of a setting, changes every seed.** So do not change
-  it halfway a study, and keep the old recipe in a study that already has results.
-- Two datasets can get the same seed by chance. With 20,000 datasets there is about an
-  even chance of one such pair, which does no harm.
+- **The settings become text first**, sorted by name. `rlang::hash()` on the
+  values themselves also looks at how R stores them: `200` and `200L` got
+  different seeds, and so did a design that was read back from a CSV. An earlier
+  version of this page did that.
+- **Changing this recipe, or the name of a setting, changes every seed.** So do
+  not change it halfway a study, and keep the old recipe in a study that already
+  has results.
+- Two datasets can get the same seed by chance. With 20,000 datasets there is
+  about an even chance of one such pair, which does no harm.
 
 ### Monte Carlo standard error (MCSE)
 
@@ -151,12 +153,15 @@ saving and resuming. Use it for anything bigger than one script.
 
 ### Until every result is precise enough
 
-When the cells need very different numbers of datasets, or a run takes days, use the package
-[SimScheduler](https://github.com/dm-k1/SimScheduler). You say how precise each result must be. It gives batches to
-the workers until that is reached, saves them, goes on after a stop, and stops when your code changed
-halfway. SimDesign (tried with 2.29) goes on, and mixes old and new results without saying so.
+When the cells need very different numbers of datasets, or a run takes days, use
+the package [SimScheduler](https://github.com/dm-k1/SimScheduler). You say how
+precise each result must be. It gives batches to the workers until that is
+reached, saves them, goes on after a stop, and stops when your code changed
+halfway. SimDesign (tried with 2.29) goes on, and mixes old and new results
+without saying so.
 
-A dataset should take seconds or more: for quick ones, SimDesign or a loop is simpler.
+A dataset should take seconds or more: for quick ones, SimDesign or a loop is
+simpler.
 
 ## Not this
 
@@ -169,5 +174,6 @@ A dataset should take seconds or more: for quick ones, SimDesign or a loop is si
   - `InteractionPoweR` for interaction effects (not yet checked)
 - `simhelpers` (`calc_rejection()`, `calc_coverage()`, `calc_absolute()`) also
   computes MCSE; fine as a cross-check, not needed as a dependency.
-- A home-made loop that runs until the MCSE is small enough: SimScheduler does that. For a small study,
-  calculate the number of datasets with the formula above.
+- A home-made loop that runs until the MCSE is small enough: SimScheduler does
+  that. For a small study, calculate the number of datasets with the formula
+  above.

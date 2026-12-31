@@ -6,6 +6,20 @@ This is the tidyverse convention from
 form of [Semantic Versioning](https://semver.org) that fits how R compares
 versions.
 
+## Find what you need
+
+| I want to | Section |
+|---|---|
+| know which number comes next | [The number](#the-number) |
+| go on after a release | [Development version](#after-a-release-go-to-the-development-version) |
+| write down a change | [NEWS](#with-every-change-a-line-in-news) |
+| release a version | [Release](#release) |
+| remove or rename a function | [Remove or rename](#remove-or-rename-something) |
+| need or install a certain version | [Ask for a version](#ask-for-or-install-a-version) |
+| change two packages that need each other | [Two packages](#change-two-packages-when-one-needs-the-other) |
+| number a file that projects copy | [Standalone files](#standalone-files) |
+| know which version R-universe gives | [R-universe](#what-r-universe-serves) |
+
 ## Install
 
 ```r
@@ -80,15 +94,17 @@ time these bullets tell which number comes next.
    into the number. It offers to commit, but never pushes by default.
 
 2. Commit it as one commit, let CI pass and put it on `main`, from a
-   [`try/` branch](try-branches.md#from-work-to-main) or with a pull request. The website of the new
-   version is published then.
+   [`try/` branch](try-branches.md#from-work-to-main) or with a pull request.
+   The website of the new version is published then.
 
-   CI sees that this version has no tag yet, and runs every check of a release before it is on
-   `main`: also R-devel, so it can take 10 to 20 minutes. It also makes the list of package versions for step 4.
-   `main` does not repeat the checks: it only keeps that list.
+   CI sees that this version has no tag yet, and runs every check of a release
+   before it is on `main`: also R-devel, so it can take 10 to 20 minutes. It
+   also makes the list of package versions for step 4. `main` does not repeat
+   the checks: it only keeps that list.
 
 3. When `main` is green, in the main folder, on the updated `main`
-   ([git.md](git.md#update-your-local-folder-when-main-changed)), before anything else gets there, make the release:
+   ([git.md](git.md#update-your-local-folder-when-main-changed)), before
+   anything else gets there, make the release:
 
    ```r
    usethis::use_github_release()
@@ -107,8 +123,9 @@ time these bullets tell which number comes next.
    find versions -name '*.txt' -exec gh release upload vX.Y.Z {} + && rm -r versions
    ```
 
-   With [slow tests](testing.md#slow-tests-run-them-only-when-a-change-can-affect-them) apart, there is a second list
-   with their heavy packages: `versions-slow.txt`.
+   With
+   [slow tests](testing.md#slow-tests-run-them-only-when-a-change-can-affect-them)
+   apart, there is a second list with their heavy packages: `versions-slow.txt`.
 
    To go back to them, use the date in that file:
    `options(repos = "https://packagemanager.posit.co/cran/YYYY-MM-DD")` has CRAN
@@ -129,9 +146,9 @@ old_name <- function(x) {
 }
 ```
 
-The number is the release in which the warning starts. For something that nobody else uses,
-removing it at once is fine before 1.0.0, with a `Breaking change:` bullet that
-says what to use instead.
+The number is the release in which the warning starts. For something that nobody
+else uses, removing it at once is fine before 1.0.0, with a `Breaking change:`
+bullet that says what to use instead.
 
 ### Ask for or install a version
 
@@ -144,9 +161,9 @@ An analysis project records its versions with renv instead.
 
 ### Change two packages when one needs the other
 
-When a package needs something new from another package of yours, take that package from
-GitHub. Then CI has the new version as soon as it is on `main`, and nobody has to wait until
-R-universe has built it. In `DESCRIPTION`:
+When a package needs something new from another package of yours, take that
+package from GitHub. Then CI has the new version as soon as it is on `main`, and
+nobody has to wait until R-universe has built it. In `DESCRIPTION`:
 
 ```
 Imports:
@@ -155,15 +172,16 @@ Remotes:
     dm-k1/cached
 ```
 
-1. In the package that is needed: make the change, raise the version (such as `0.1.0.9001`
-   to `0.1.0.9002`) and put it on `main`.
+1. In the package that is needed: make the change, raise the version (such as
+   `0.1.0.9001` to `0.1.0.9002`) and put it on `main`.
 2. In the other package: ask for that version with `min_version`, and push.
 
 **Watch out:**
 
 - `Remotes` always takes the newest `main`, also when that has a mistake.
-- `install.packages()` ignores `Remotes`. Whoever installs that way gets the new version only
-  when [R-universe has built it](ci-packages.md#r-universe-see-if-the-new-build-is-there).
+- `install.packages()` ignores `Remotes`. Whoever installs that way gets the new
+  version only when
+  [R-universe has built it](ci-packages.md#r-universe-see-if-the-new-build-is-there).
 - CRAN does not accept `Remotes`. Remove it before submitting a package there.
 
 ### Standalone files
@@ -171,7 +189,8 @@ Remotes:
 A standalone file has the package in its name and the version in its header:
 `R/standalone-dmk-theme.R` with `# version: 0.5.0`. usethis saves it as
 `import-standalone-dmk-theme.R` and keeps the header, so a copy shows where it
-comes from and how old it is. The lint job fails when a name or version is wrong.
+comes from and how old it is. The lint job fails when a name or version is
+wrong.
 
 Copy from a release when there is one; the link at the top of the copy then has
 the version too:

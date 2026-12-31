@@ -127,8 +127,8 @@ test_that("bridgestan_density() works for a multilevel model", {
   y <- example_data$y
   same_group <- outer(example_data$group, example_data$group, "==")
   root <- chol(diag(length(y)) + 0.5^2 * same_group + 1)
-  standardized <- backsolve(root, y, transpose = TRUE)
-  log_density <- sum(dnorm(standardized, log = TRUE)) - sum(log(diag(root)))
+  standardised <- backsolve(root, y, transpose = TRUE)
+  log_density <- sum(dnorm(standardised, log = TRUE)) - sum(log(diag(root)))
   expect_marginal_likelihood(fit, log_density)
 
   not_kept <- suppressWarnings(sample_model(y ~ x1 + (1 | group)))

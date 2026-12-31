@@ -1,8 +1,9 @@
 # CI for an R package
 
-Which checks an R package needs on GitHub, and what is special about them. How the
-checks are chosen, `ci-ok`, merging and waiting for the result work the same in every
-repo: see [ci.md](ci.md). Making the package itself is in [packages.md](packages.md).
+Which checks an R package needs on GitHub, and what is special about them. How
+the checks are chosen, `ci-ok`, merging and waiting for the result work the same
+in every repo: see [ci.md](ci.md). Making the package itself is in
+[packages.md](packages.md).
 
 ## Find what you need
 
@@ -22,14 +23,15 @@ repo: see [ci.md](ci.md). Making the package itself is in [packages.md](packages
 
 ## Set up
 
-Copy the files, from the folder of the package. `-n` keeps files that are already there:
+Copy the files, from the folder of the package. `-n` keeps files that are
+already there:
 
 ```sh
 cp -Rn path/to/dmk/howto/ci-files/package/. .
 ```
 
-With several packages, keep one copy as the standard: change it there first, then in the packages.
-What differs in a package that has the files already:
+With several packages, keep one copy as the standard: change it there first,
+then in the packages. What differs in a package that has the files already:
 
 ```sh
 diff -ru path/to/dmk/howto/ci-files/package . | grep -v '^Only in \.'
@@ -38,29 +40,34 @@ diff -ru path/to/dmk/howto/ci-files/package . | grep -v '^Only in \.'
 What is in it, besides the settings for Air, lintr, Codecov and VS Code:
 
 - `ci.yaml`: the only workflow that starts on a push (pull requests, `main` and
-  [`try/` branches](try-branches.md)). It runs `changes` and `r-code`, then the checks that are needed,
-  then `ci-ok`.
+  [`try/` branches](try-branches.md)). It runs `changes` and `r-code`, then the
+  checks that are needed, then `ci-ok`.
 - `changed_code.R` (in `scripts/`): tells a changed comment from changed code.
-- `compare_with.sh` (in `scripts/`): says with which commit to compare the changed files.
+- `compare_with.sh` (in `scripts/`): says with which commit to compare the
+  changed files.
 - `passed_before_merge.sh` (in `scripts/`): says whether what is on `main` now
   already passed on the branch.
 - `is_release.sh` (in `scripts/`): says whether this version is a new release.
-- `versions_from_branch.sh` (in `scripts/`): keeps the list of package versions of a release on `main`.
+- `versions_from_branch.sh` (in `scripts/`): keeps the list of package versions
+  of a release on `main`.
 - `R-CMD-check.yaml`, `test-coverage.yaml`, `lint.yaml`, `format-check.yaml`,
   `pkgdown.yaml`: reusable workflows (`on: workflow_call`) that `ci.yaml`
   calls. `R-CMD-check.yaml` and `test-coverage.yaml` also run every week
   ([New versions of dependencies](#new-versions-of-dependencies)).
 
-A package can leave a check out or have its own. Take a check that is not there out of `ci.yaml`
-too: its filter, output and job, and its name in `ci-ok`. Often one of these:
+A package can leave a check out or have its own. Take a check that is not there
+out of `ci.yaml` too: its filter, output and job, and its name in `ci-ok`. Often
+one of these:
 
 - no website: no `pkgdown.yaml`;
-- tests that need Stan or another heavy program: a workflow of their own, on Linux only;
+- tests that need Stan or another heavy program: a workflow of their own, on
+  Linux only;
 - a README made from `README.Rmd`: a check that it is up to date.
 
-dmk's own `.github/` is not the one to copy. It also has [slow
-tests](testing.md#slow-tests-run-them-only-when-a-change-can-affect-them) apart, the list for
-[mise](mise.md), and `standalone_headers.R` for its [standalone files](versioning.md#standalone-files).
+dmk's own `.github/` is not the one to copy. It also has
+[slow tests](testing.md#slow-tests-run-them-only-when-a-change-can-affect-them)
+apart, the list for [mise](mise.md), and `standalone_headers.R` for its
+[standalone files](versioning.md#standalone-files).
 
 Then do the rest of [Set up in ci.md](ci.md#set-up).
 
@@ -68,8 +75,9 @@ Then do the rest of [Set up in ci.md](ci.md#set-up).
 
 ### Skip the slow tests when no code changed
 
-**Problem.** The filters in `ci.yaml` ([ci.md](ci.md#run-only-the-checks-a-change-needs)) see which files changed, not what changed inside
-them. One changed comment would run every test.
+**Problem.** The filters in `ci.yaml`
+([ci.md](ci.md#run-only-the-checks-a-change-needs)) see which files changed, not
+what changed inside them. One changed comment would run every test.
 
 **How it works.** The `r-code` job looks inside the `.R` files in `R/` and
 `tests/`, and inside `DESCRIPTION`, with `.github/scripts/changed_code.R`:
@@ -84,9 +92,9 @@ them. One changed comment would run every test.
 
 The script parses an R file before and after, and compares the code without
 comments, so a `#` inside a string still counts as code. When unsure (a new or
-deleted file, one that does not parse, an unknown earlier commit) it says `code`.
-It prints `code`, `docs` or `comments` for each changed file. Try it on the last
-commit:
+deleted file, one that does not parse, an unknown earlier commit) it says
+`code`. It prints `code`, `docs` or `comments` for each changed file. Try it on
+the last commit:
 
 ```sh
 Rscript .github/scripts/changed_code.R HEAD~1 R tests DESCRIPTION
@@ -116,20 +124,22 @@ says so:
 
 - **Files in `inst/` must start the tests**, except the word list. Apps, Stan
   models and examples there are often what the tests use.
-- **A file that is read as text must count by file**, because its comments matter
-  then, such as an example in `inst/` that the README shows, or a test that reads the source of an
-  app. Search the tests for `readLines`, `readChar` or `parse` on source files, and leave those files
-  out of the comment rule.
+- **A file that is read as text must count by file**, because its comments
+  matter then, such as an example in `inst/` that the README shows, or a test
+  that reads the source of an app. Search the tests for `readLines`, `readChar`
+  or `parse` on source files, and leave those files out of the comment rule.
 - **A test that reads the version** or another line of `DESCRIPTION` needs that
   line: take it out of `not_tested` in the script.
 
 ### R CMD check on Windows, Mac and other versions of R
 
-**Problem.** A package can pass on Linux with the current R, and fail on Windows, on a Mac or
-with another version of R. R-universe tests those too, but only after the merge, and its answer can take more than an hour.
+**Problem.** A package can pass on Linux with the current R, and fail on
+Windows, on a Mac or with another version of R. R-universe tests those too, but
+only after the merge, and its answer can take more than an hour.
 
-**How it works.** `R-CMD-check.yaml` runs these at the same time, so you wait for the slowest
-one. Together they are the machines of `usethis::use_github_action("check-standard")`.
+**How it works.** `R-CMD-check.yaml` runs these at the same time, so you wait
+for the slowest one. Together they are the machines of
+`usethis::use_github_action("check-standard")`.
 
 | Machine | R | When | Takes, for a small package |
 |---|---|---|---|
@@ -137,13 +147,16 @@ one. Together they are the machines of `usethis::use_github_action("check-standa
 | Linux | previous (`oldrel-1`) | the same | 4 minutes |
 | Linux | next (`devel`) | a new release, every Monday, or by hand | 8 minutes |
 
-It is one check in the list of files, and `ci-ok` needs every machine that ran. A repo
-without a `DESCRIPTION`, such as a simulation study, is not a package and does not need it.
+It is one check in the list of files, and `ci-ok` needs every machine that ran.
+A repo without a `DESCRIPTION`, such as a simulation study, is not a package and
+does not need it.
 
-**R-devel does not run for every change**, because there are no ready-made packages for it on Linux: it has to
-build them itself. With heavy ones such as brms that can take 20 minutes. It runs before a [release](versioning.md#release)
-gets on `main`: when the version in `DESCRIPTION` has three numbers and no tag yet. So go on with `.9000` after a
-release, or every push gets the long check. R-universe also tests on R-devel after every merge. By hand:
+**R-devel does not run for every change**, because there are no ready-made
+packages for it on Linux: it has to build them itself. With heavy ones such as
+brms that can take 20 minutes. It runs before a [release](versioning.md#release)
+gets on `main`: when the version in `DESCRIPTION` has three numbers and no tag
+yet. So go on with `.9000` after a release, or every push gets the long check.
+R-universe also tests on R-devel after every merge. By hand:
 
 ```sh
 gh workflow run R-CMD-check.yaml
@@ -158,15 +171,18 @@ gh workflow run R-CMD-check.yaml
 
 **Watch out:**
 
-- **Heavy packages that only slow tests need are not installed here** when the package has
-  [slow tests](testing.md#slow-tests-run-them-only-when-a-change-can-affect-them) apart.
-- **A suggested package that is not on CRAN**, such as cmdstanr, can stop the install on Windows and
-  Mac only, with `Can't find package called cmdstanr`. There the install step looks up every
-  suggested package to see whether pandoc is needed. When no vignette needs it, add
-  `install-pandoc: false` to `setup-r-dependencies`. Otherwise give `setup-r` the place it comes
-  from: `extra-repositories: https://stan-dev.r-universe.dev`.
-- **Slow fits do not belong in this check**, because it would run them on every machine. Put
-  `skip_on_cran()` in those tests and set `NOT_CRAN: false` at
+- **Heavy packages that only slow tests need are not installed here** when the
+  package has
+  [slow tests](testing.md#slow-tests-run-them-only-when-a-change-can-affect-them)
+  apart.
+- **A suggested package that is not on CRAN**, such as cmdstanr, can stop the
+  install on Windows and Mac only, with `Can't find package called cmdstanr`.
+  There the install step looks up every suggested package to see whether pandoc
+  is needed. When no vignette needs it, add `install-pandoc: false` to
+  `setup-r-dependencies`. Otherwise give `setup-r` the place it comes from:
+  `extra-repositories: https://stan-dev.r-universe.dev`.
+- **Slow fits do not belong in this check**, because it would run them on every
+  machine. Put `skip_on_cran()` in those tests and set `NOT_CRAN: false` at
   `check-r-package`. The test coverage check then runs them once.
 
 ### New versions of dependencies
@@ -196,13 +212,15 @@ Source: <https://docs.github.com/en/actions/reference/workflows-and-actions/even
 
 ### Coverage: with or without a Codecov token
 
-The tests always run and must pass. The token is only for sending the result to Codecov, which
-shows the number and the lines that no test runs.
+The tests always run and must pass. The token is only for sending the result to
+Codecov, which shows the number and the lines that no test runs.
 
 **Add a token:**
 
-1. Get it at [codecov.io](https://about.codecov.io): log in with GitHub and add the repo.
-2. Give it to the repo. This works from any folder and asks for the token; paste it there:
+1. Get it at [codecov.io](https://about.codecov.io): log in with GitHub and add
+   the repo.
+2. Give it to the repo. This works from any folder and asks for the token; paste
+   it there:
 
    ```sh
    gh secret set CODECOV_TOKEN --repo <owner>/<name>
@@ -214,24 +232,27 @@ shows the number and the lines that no test runs.
    gh secret list --repo <owner>/<name>
    ```
 
-4. Send a first report: `gh workflow run test-coverage.yaml --repo <owner>/<name>`.
+4. Send a first report:
+   `gh workflow run test-coverage.yaml --repo <owner>/<name>`.
 
 | | Public repo | Private repo |
 |---|---|---|
 | **with a token** | reports arrive; a failed upload makes the check red | the same |
 | **without** | depends on "Global Upload Token" in the settings on Codecov: "Not required" lets reports in, "Required" refuses them ("Token required") | no reports |
 
-Without a token a failed upload does not make the check red, so a missing report can go unnoticed.
+Without a token a failed upload does not make the check red, so a missing report
+can go unnoticed.
 
-**Put the upload last.** When it fails, the steps after it do not run. So a check of your own,
-such as running the README's examples, goes before it.
+**Put the upload last.** When it fails, the steps after it do not run. So a
+check of your own, such as running the README's examples, goes before it.
 
 ### R-universe: see if the new build is there
 
-R-universe builds and checks a package after every merge. Nothing has to wait for that: CI
-tests the same systems before the merge, and packages that need each other can take each other
-[from GitHub](versioning.md#change-two-packages-when-one-needs-the-other). Look there before telling others to install the new
-version, or when a build failed:
+R-universe builds and checks a package after every merge. Nothing has to wait
+for that: CI tests the same systems before the merge, and packages that need
+each other can take each other
+[from GitHub](versioning.md#change-two-packages-when-one-needs-the-other). Look
+there before telling others to install the new version, or when a build failed:
 
 ```sh
 owner=<owner>
@@ -241,8 +262,8 @@ curl -s "https://$owner.r-universe.dev/api/packages/$package" |
 git ls-remote "https://github.com/$owner/$package" refs/heads/main | cut -c1-7
 ```
 
-**Compare the first and the last line.** If the commits differ, the new build is not there
-yet and you see the old result.
+**Compare the first and the last line.** If the commits differ, the new build is
+not there yet and you see the old result.
 
 ### When the website build cannot download a file
 
@@ -277,9 +298,10 @@ it in `pkgdown.yaml`, just before "Build site" (dmk's own file has it):
         shell: Rscript {0}
 ```
 
-**The same for R itself.** `setup-r` asks an outside server (`api.r-hub.io`) for the newest version, and that
-server can be down for some minutes. `pkgdown.yaml` then waits 10 minutes and tries once more. Only
-this job does that, because it also runs on `main`, where a red result cannot be avoided by testing first.
+**The same for R itself.** `setup-r` asks an outside server (`api.r-hub.io`) for
+the newest version, and that server can be down for some minutes. `pkgdown.yaml`
+then waits 10 minutes and tries once more. Only this job does that, because it
+also runs on `main`, where a red result cannot be avoided by testing first.
 
 - A real mistake in the website still fails, at once in "Build site". Only a
   `_pkgdown.yml` that cannot be read fails a minute later, after the 3 tries.
@@ -292,4 +314,5 @@ this job does that, because it also runs on `main`, where a red result cannot be
 - Dependabot or Renovate for new versions of R packages: neither supports R.
 - Finding changed comments with `grep '^#'` on the diff: a line that starts
   with `#` inside a string is code. Let R parse the file.
-- Running the full check locally before every push: CI on the branch is the check.
+- Running the full check locally before every push: CI on the branch is the
+  check.

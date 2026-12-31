@@ -6,7 +6,8 @@
 gsub("\\s+", " ", trimws(x))
 ```
 
-Trims a string and squashes runs of whitespace into single spaces. Source: base R
+Trims a string and squashes runs of whitespace into single spaces. Source: base
+R
 
 ### Count NAs per column
 
@@ -14,7 +15,8 @@ Trims a string and squashes runs of whitespace into single spaces. Source: base 
 colSums(is.na(df))
 ```
 
-Returns the number of missing values in each column of a data frame. Source: base R
+Returns the number of missing values in each column of a data frame. Source:
+base R
 
 ### Read all CSVs in a folder
 

@@ -1,7 +1,7 @@
 # ---
 # repo: dm-k1/dmk
 # file: standalone-dmk-theme.R
-# version: 0.8.0
+# version: 0.8.0.9000
 # last-updated: 2026-12-14
 # license: https://opensource.org/license/mit
 # imports: [ggplot2, rlang]
