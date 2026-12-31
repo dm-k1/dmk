@@ -1,6 +1,6 @@
 Package: dmk
 Title: Personal Toolbox of Reusable R Functions
-Version: 0.8.0
+Version: 0.8.0.9000
 Date: 2026-12-30
 Authors@R: 
     person("D.M.", "Kloppenburg", , "dm.kloppenburg@outlook.com", role = c("aut", "cre"))
@@ -39,4 +39,4 @@ Depends:
     R (>= 4.1.0)
 Additional_repositories: https://r-multiverse.r-universe.dev,
     https://stan-dev.r-universe.dev
-Language: en-US
+Language: en-GB

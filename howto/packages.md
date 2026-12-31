@@ -13,6 +13,7 @@ so a file that is mentioned below can be copied from it.
 | name and order the files in `R/` | [Order the files](#order-the-files) |
 | know what to run while I work | [Daily loop](#daily-loop) |
 | accept a word that the spelling check does not know | [Spelling](#spelling) |
+| write the README, and in which order | [README](#readme) |
 | add badges to the README | [Badges](#badges) |
 | let others cite it | [Citation](#citation) |
 | say what AI did | [AI statement](#ai-statement) |
@@ -29,7 +30,7 @@ The links say how and why.
 | --- | --- | --- |
 | `DESCRIPTION` with Title, Description, `URL` (repo and site), `BugReports`, your public contact address | below | [R Packages: DESCRIPTION](https://r-pkgs.org/description.html) |
 | Licence | `usethis::use_mit_license()` | [R Packages: licensing](https://r-pkgs.org/license.html) |
-| `README.Rmd` with install, example and the sections below | `usethis::use_readme_rmd()` | [R Packages: README](https://r-pkgs.org/other-markdown.html#sec-readme) |
+| `README.Rmd` with the same parts in every package | `usethis::use_readme_rmd()` | [README](#readme) |
 | Badges at the top of the README: CI, coverage, R-universe, lifecycle | [Badges](#badges) | [usethis badges](https://usethis.r-lib.org/reference/badges.html) |
 | Citation: `CITATION.cff`, `Date` in `DESCRIPTION`, a Citation section in the README | [Citation](#citation) | [cffr](https://docs.ropensci.org/cffr/), [GitHub citation files](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-citation-files) |
 | AI statement in the README | [AI statement](#ai-statement) | |
@@ -76,8 +77,7 @@ usethis::use_pkgdown_github_pages()   # needs the GitHub repo
 cffr::cff_write(dependencies = FALSE) # after the URL is in DESCRIPTION
 ```
 
-Then add the other [badges](#badges), the [citation](#citation) and
-[AI statement](#ai-statement) sections to `README.Rmd`, and copy the files in
+Then write the [README](#readme), and copy the files in
 [`ci-files/package`](ci-packages.md#set-up):
 
 - `.lintr`: keeps the linters that catch bugs (unused objects, `T`/`F`,
@@ -109,7 +109,8 @@ In `DESCRIPTION`:
   `Suggests`, and that function starts with `rlang::check_installed("pkg")`.
   When only slow tests need a heavy one, see
   [slow tests](testing.md#slow-tests-run-them-only-when-a-change-can-affect-them).
-- `Language: en-US`: the language of the [spelling check](#spelling).
+- `Language: en-GB`: the language of the [spelling check](#spelling). Without
+  this line it checks American English.
 - Minimum versions: only with a reason, such as a function that is new in that
   version (see its NEWS) or an old version that gave an error:
   `usethis::use_package("brms", min_version = "2.21.0")`. Old versions are not
@@ -198,11 +199,57 @@ spelling::update_wordlist()       # after fixing the real mistakes: accept the r
 
 `usethis::use_spell_check()` is not needed: it puts the check in the tests.
 
+Choose one English for all your packages. Here it is British: colour,
+behaviour, analyse, normalise. With `en-GB` the check rejects "color", but it
+accepts both "normalise" and "normalize", so look for the last kind yourself.
+
+Not everything can follow it. Names of functions, arguments and fields stay as
+they are, such as `palette.colors()` or `License:` in `DESCRIPTION`, and so do
+titles of publications.
+
 ## Git
 
 Branches, pull requests and commit identity:
 see [git.md](git.md#workflow). Protect `main` with the ruleset in
 [ci.md](ci.md#protect-main) once the repo is on GitHub.
+
+## README
+
+A reader wants to know what the package does, whether it helps them, and how to
+get it. Use the same parts, names and order in every package:
+
+| Part | What goes in it |
+|---|---|
+| name and [badges](#badges) | |
+| the opening, without a heading | one or two sentences: what it does, for whom, and why use it. No terms that only an expert knows |
+| Installation | code to copy: R-universe or CRAN if it is there, then `pak::pak("<owner>/<name>")` |
+| Example | the smallest useful one, that runs, with its output |
+| What it does not do | limits that a user would otherwise find out too late |
+| Related work | similar packages, and when to use those instead |
+| [Citation](#citation) | the output of `citation()` |
+| [AI statement](#ai-statement) | what AI did, and who checked it |
+
+- Leave out a part that has nothing to say. Extra parts, such as a main feature
+  that needs explaining, go after Example.
+- A warning, such as "experimental", comes after the opening: first say what it
+  is.
+- No part on the licence: it is in `DESCRIPTION` and GitHub shows it. Add
+  "Licence" only when it needs explaining, such as files with different ones.
+- What is only for people who work on the package, such as running the tests,
+  does not go here.
+- No output that differs per computer or per run, such as the path of a
+  temporary folder.
+- Details go in the help pages or an article. The README links to them.
+
+A repo that is not a package, such as a study or a paper, has the same opening,
+Citation and AI statement. In place of Installation and Example it says how to
+run it, and what is where. It needs a `CITATION.cff` too, written by hand.
+
+Sources: [R Packages](https://r-pkgs.org/other-markdown.html#sec-readme), the
+template of `usethis::use_readme_rmd()`, and the
+[rOpenSci guide](https://devguide.ropensci.org/pkg_building.html#readme). They
+differ on whether the example or the installation comes first. This follows
+usethis and rOpenSci. The AI statement is an addition, in none of the three.
 
 ## Badges
 
@@ -317,4 +364,5 @@ links to it from its README.
 - Editing `README.md` or `man/*.Rd` by hand: both are generated.
 - `library()` or `require()` inside package code: use `pkg::fun()`.
 - AI ignore patterns in `.gitignore`.
-- A hand-written `CITATION.cff`: `cffr` writes it from `DESCRIPTION`.
+- A hand-written `CITATION.cff` in a package: `cffr` writes it from
+  `DESCRIPTION`.
