@@ -36,6 +36,8 @@ yes, or run `mise trust` in that repo.
 
 ## Set up
 
+For a repo without CI, see [checks-without-ci.md](checks-without-ci.md).
+
 Set up the CI first ([ci.md](ci.md#set-up)). Then copy from dmk:
 
 - `mise.toml`: the list of checks. Adapt the files, and leave out the comment

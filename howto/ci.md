@@ -17,6 +17,7 @@ This page is for every repo. What to check depends on the kind of repo:
 | I want to | Section |
 |---|---|
 | know if a repo needs CI at all | [Does it need CI?](#does-a-repo-need-ci) |
+| run the checks without CI, as in a private repo | [checks-without-ci.md](checks-without-ci.md) |
 | set this up in a repo | [Set up](#set-up) |
 | get my work on `main` without a pull request | [try-branches.md](try-branches.md) |
 | see before a push which checks will run | [mise.md](mise.md) |

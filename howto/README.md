@@ -46,6 +46,8 @@ git clone https://github.com/dm-k1/dmk
 - [ci.md](ci.md): checks on GitHub, for any repo. **Start here for CI**
 - [ci-packages.md](ci-packages.md): the checks of an R package
 - [ci-studies.md](ci-studies.md): the checks of a simulation study or a paper
+- [checks-without-ci.md](checks-without-ci.md): checks before a push, for a
+  private repo
 - [try-branches.md](try-branches.md): work on `main` without a pull request
 - [mise.md](mise.md): see before a push which checks will run
 - [`ci-files/`](ci-files): the workflow files to copy
