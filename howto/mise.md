@@ -12,6 +12,8 @@ same script with the same list, so you can see the choice before a push.
 | see what GitHub will run | [Preview](#preview) |
 | use this in another repo | [Set up](#set-up) |
 | add or change a check | [Add, change or remove a check](#add-change-or-remove-a-check) |
+| know what to do with "No check knows" | [A file on no list](#a-file-on-no-list) |
+| use it for a simulation study | [Simulation study](#a-simulation-study) |
 | not run slow tests for a comment | [Tags](#tags-what-counts-as-a-change) |
 | know why a pattern matches too much | [Patterns](#patterns) |
 | run one check here | [Run a check here](#run-a-check-here) |
@@ -60,8 +62,11 @@ lint           runs  R/apa.R
 pkgdown        -     only comments or details changed in R/apa.R
 test-coverage  -     only comments or details changed in R/apa.R
 
-No check looks at:
+On no list in mise.toml:
   new.txt
+
+ERROR: No check knows new.txt. Add it in mise.toml to the checks that use it, or
+to no-check when it needs none.
 ```
 
 It compares the last commit with `main` on GitHub, as CI does for a
@@ -72,8 +77,6 @@ summary page of the run on GitHub.
 
 - **Changes that are not committed do not count**, because GitHub does not see
   them.
-- **"No check looks at" is a warning, not an error.** Add the file to a check,
-  or to the task `no-check` when it needs none.
 - On `main` GitHub skips even more:
   [ci.md](ci.md#on-main-skip-checks-that-already-passed).
 
@@ -81,12 +84,77 @@ summary page of the run on GitHub.
 
 1. mise compares the changed files with the `sources` of every task.
 2. `choose_checks.py` leaves out the R files in which only comments changed,
-   with `changed_code.R`. mise cannot see that. It also lists the files that no
-   check looks at.
+   with `changed_code.R`. mise cannot see that. It also stops with an error when
+   a changed file is on no list.
 3. On GitHub the job `changes` passes the names on, and only those jobs start.
 
 R is only installed on GitHub when an R file or `DESCRIPTION` changed. The other
 jobs wait for that, about half a minute.
+
+### A file on no list
+
+Every file is in a check, or in the task `no-check`. A changed file that is in
+neither stops the CI, and the preview shows the same error.
+
+**Why:** a list of what starts a check can miss a new folder. Without the error
+its files would never be tested, and everything would stay green. The other way
+round, a list of what does *not* start a check, is safe too, but then every
+new text file starts the slow checks.
+
+**What to do:** can the file make a check fail? Add it to the `sources` of that
+check. Otherwise add it to `no-check`. A deleted file gives no error.
+
+Look once at all files, also those that did not change for a long time. In a
+copy, because it changes every file:
+
+```sh
+git clone . /tmp/all-files
+cd /tmp/all-files
+git ls-files | grep -v '^mise.toml$' | while read -r f; do echo >> "$f"; done
+git commit -qam "Change everything"
+mise trust
+python3 .github/scripts/choose_checks.py HEAD~1
+```
+
+### A simulation study
+
+The quick checks run every time, so they need no list of files: give them the
+tag `always` in place of `check`. Only the slow small run has a list:
+
+```toml
+[tasks.code]
+tags = ["always"]
+description = "Layout and likely mistakes"
+run = "air format . --check"
+
+[tasks.tests]
+tags = ["always"]
+description = "The tests without fits"
+run = "Rscript -e 'testthat::test_dir(\"tests/testthat\")'"
+
+[tasks.small-run]
+tags = ["check", "not-comments"]
+description = "The whole study, small, with real fits"
+run = "Rscript ci/small_run.R"
+sources = [
+  "R/**",
+  "studies/**",
+  "!**/*.md",
+  "./run.R",
+  "./renv.lock",
+  "ci/small_run.R",
+  ".github/workflows/ci.yaml",
+]
+
+[tasks.no-check]
+hide = true
+run = "true"
+sources = ["**/*.md", "tests/**", "ci/static_check.R", ".github/scripts/**"]
+```
+
+`no-check` here means: no check of its own. `code` and `tests` still look at
+those files. In a repo without `DESCRIPTION`, changed comments are left out in
+every R file, not only in `R/` and `tests/`.
 
 ### Add, change or remove a check
 
@@ -121,6 +189,7 @@ If one of the two is missing, the script stops with an error. A change to
 | none | every change counts |
 | `not-comments` | changed comments and layout in R files |
 | `only-code` | also changed roxygen comments, and in `DESCRIPTION` the version, authors, title and links |
+| `always` | nothing: the check runs every time, also when no file changed. In place of `check` |
 | `only-used` | also R files that no [slow test](testing.md#slow-tests-run-them-only-when-a-change-can-affect-them) uses. Leave out the task `slow-tests` when a repo has none |
 
 Which R files need care with this:

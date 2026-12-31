@@ -3,9 +3,10 @@
     python3 .github/scripts/choose_checks.py            against main on GitHub (preview)
     python3 .github/scripts/choose_checks.py <commit>   against another commit
 
-GitHub runs this same file, to choose the checks or to compare with paths-filter. The list of checks is in mise.toml, and mise matches the files. This script adds what
-mise cannot do: it leaves out R files in which only comments changed, and it names the
-files that no check looks at. Only committed changes count, as on GitHub.
+GitHub runs this same file, to choose the checks or to compare with paths-filter. The list
+of checks is in mise.toml, and mise matches the files. This script adds what mise cannot do:
+it leaves out R files in which only comments changed, and it stops with an error when a
+changed file is on no list. Only committed changes count, as on GitHub.
 
     --needs-r   only print whether R is needed to choose (true or false)
 
@@ -45,20 +46,21 @@ def ignored_kinds(check):
 
 
 def list_checks():
-    """The tasks with the tag `check`. Each must be a job that ci-ok waits for in ci.yaml,
-    and each of those jobs a task."""
+    """The tasks with the tag `check`, and the names of those with the tag `always`. Each must
+    be a job that ci-ok waits for in ci.yaml, and each of those jobs a task."""
     tasks = json.loads(run("mise", "tasks", "ls", "--json"))
     checks = {task["name"]: task for task in tasks if "check" in task["tags"]}
+    always = [task["name"] for task in tasks if "always" in task["tags"]]
     with open(".github/workflows/ci.yaml", encoding="utf-8") as file:
         needs = re.search(r"^  ci-ok:\n    needs: \[(.*)\]", file.read(), re.MULTILINE)
     jobs = set(needs[1].split(", ")) - NO_CHECKS if needs else set()
-    if jobs != set(checks):
-        differ = ", ".join(sorted(jobs ^ set(checks)))
+    if jobs != {*checks, *always}:
+        differ = ", ".join(sorted(jobs ^ {*checks, *always}))
         sys.exit(
             f"Not in both mise.toml and ci.yaml: {differ}\n"
             "Every check is a task in mise.toml and a job that ci-ok needs in ci.yaml."
         )
-    return checks
+    return checks, always
 
 
 def files_per_check(base, checks):
@@ -75,7 +77,10 @@ def files_per_check(base, checks):
 
 
 def is_r(file):
-    """Can only a part of this file matter? Other R files, such as the CI scripts, always count."""
+    """Can only a part of this file matter? In a package other R files, such as the CI
+    scripts, always count. Elsewhere, as in a simulation study, it holds for every R file."""
+    if not os.path.exists("DESCRIPTION"):
+        return file.endswith(".R")
     return file == "DESCRIPTION" or (file.startswith(("R/", "tests/")) and file.endswith(".R"))
 
 
@@ -119,9 +124,9 @@ def shorten(files):
     return ", ".join(files[:3]) + (f" and {more} more" if more > 0 else "")
 
 
-def report(checks, files, counted, changed, unused):
-    width = max(len(name) for name in checks)
-    lines = []
+def report(checks, always, files, counted, unknown, unused):
+    width = max(len(name) for name in [*checks, *always])
+    lines = [f"{name:<{width}}  runs  every time" for name in always]
     for name in checks:
         if counted[name]:
             why = shorten(counted[name])
@@ -132,9 +137,8 @@ def report(checks, files, counted, changed, unused):
         else:
             why = "none of its files changed"
         lines.append(f"{name:<{width}}  {'runs' if counted[name] else '-':<4}  {why}")
-    unseen = sorted(changed - set().union(*files.values()))
-    if unseen:
-        lines += ["", "No check looks at:"] + [f"  {file}" for file in unseen]
+    if unknown:
+        lines += ["", "On no list in mise.toml:"] + [f"  {file}" for file in unknown]
     return "\n".join(lines)
 
 
@@ -142,7 +146,7 @@ def main():
     arguments = [argument for argument in sys.argv[1:] if argument != "--needs-r"]
     on_github = "GITHUB_OUTPUT" in os.environ
     os.chdir(run("git", "rev-parse", "--show-toplevel").strip())
-    checks = list_checks()
+    checks, always = list_checks()
 
     if not arguments and not on_github:
         run("git", "fetch", "--quiet", "origin")
@@ -171,12 +175,21 @@ def main():
         ]
         for name, check in checks.items()
     }
-    changed = run("git", "diff", "--name-only", "--no-renames", "-z", base, "HEAD")
-    text = report(checks, files, counted, set(filter(None, changed.split("\0"))), unused)
+    # not the deleted files: their line in mise.toml may be gone too
+    options = ["--name-only", "--no-renames", "--diff-filter=d", "-z"]
+    changed = set(filter(None, run("git", "diff", *options, base, "HEAD").split("\0")))
+    unknown = sorted(changed - set().union(*files.values()))
+    text = report(checks, always, files, counted, unknown, unused)
     print(text)
     if not on_github and run("git", "status", "--porcelain"):
         print("\nNot counted: changes that are not committed yet.")
     write_github([name for name in checks if counted[name]], text)
+    if unknown:
+        start = "::error::" if on_github else "ERROR: "
+        sys.exit(
+            f"\n{start}No check knows {shorten(unknown)}. Add it in mise.toml to the checks that "
+            "use it, or to no-check when it needs none."
+        )
 
 
 def write_github(chosen, text, skip=False):
