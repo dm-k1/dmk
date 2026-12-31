@@ -132,8 +132,10 @@ really ran.** Pretending to have more cores with
 `parallelly::availableCores()` also asks the system itself (`nproc`), and takes
 the smallest answer. Then one worker runs, and nothing says so.
 
-It is slow, so skip it when only text, comments or tests differ from `main`: the
-tests have a step of their own, and the smoke test does not use them. This needs
+It is slow, so run it only when a file that it uses changed, and not only in its
+comments. Name the files that **do** start it, not those that do not: otherwise
+every new text file, such as `CITATION.cff`, costs a whole run. The tests are not
+in the list: they have a step of their own. This needs
 `fetch-depth: 0` at the checkout, R, and
 [`changed_code.R`](ci-packages.md#skip-the-slow-tests-when-no-code-changed) in
 `ci/`:
@@ -143,16 +145,20 @@ tests have a step of their own, and the smoke test does not use them. This needs
         id: smoke
         run: |
           base=$(git merge-base origin/main HEAD)
-          files=$(git diff --name-only "$base" HEAD -- . \
-            ':!*.R' ':!*.md' ':!.lintr' ':!air.toml' ':!.vscode' ':!.gitignore')
-          code=$(Rscript ci/changed_code.R "$base")
-          # not the tests
-          code=$(printf '%s\n' "$code" | sed -n '\,[/[:space:]]tests/,d; /^code/p')
+          # the files that the smoke test uses
+          uses=(run.R R studies ci/smoke_test.R)
+          files=$(git diff --name-only "$base" HEAD -- \
+            "${uses[@]}" renv.lock .github/workflows/ci.yaml ':!*.R' ':!*.md')
+          code=$(Rscript ci/changed_code.R "$base" "${uses[@]}" | sed -n '/^code/p')
           if [ -n "$files$code" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; fi
       - name: Smoke test
         if: steps.smoke.outputs.run == 'true'
         run: Rscript ci/smoke_test.R
 ```
+
+**Watch out:** a new folder that is not in the list is never tested, and nothing
+says so. With mise in place of this step, a file on no list is an error, and you
+see the choice before a push: [mise.md](mise.md#a-simulation-study).
 
 Start here. The next section is only for when even the small run takes too long.
 

@@ -56,7 +56,9 @@ run from start to end.
 | the same once a month | old package versions that no longer install | all |
 
 The first two jobs always run, because they are quick. The small run only when
-one of its files changed.
+one of its files changed. That list names what does start it: add a new folder
+there, or it is never tested. With [mise](mise.md#a-simulation-study) a file on
+no list is an error.
 
 **Not needed:** Windows, Mac and other versions of R, or the newest packages. A
 study runs on one system with fixed versions. Code that several studies use does
