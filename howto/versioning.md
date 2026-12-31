@@ -137,18 +137,20 @@ moving the tag.
 
 ### Remove or rename something
 
-Give a warning for at least one release before removing it:
+While a package changes fast, delete or rename at once, with a
+`Breaking change:` bullet in `NEWS.md` that says what to use instead.
+
+Once it is stable and others use it, consider a warning for at least one release
+before removing it:
 
 ```r
 old_name <- function(x) {
-  lifecycle::deprecate_warn("0.5.0", "old_name()", "new_name()")
+  lifecycle::deprecate_warn("1.1.0", "old_name()", "new_name()")
   new_name(x)
 }
 ```
 
-The number is the release in which the warning starts. For something that nobody
-else uses, removing it at once is fine before 1.0.0, with a `Breaking change:`
-bullet that says what to use instead.
+The number is the release in which the warning starts.
 
 ### Ask for or install a version
 

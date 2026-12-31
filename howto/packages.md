@@ -126,7 +126,9 @@ package and a script: [code.md](code.md). Only for a package:
   package is called `<pkg>_ext.R` (for example `dplyr_ext.R`).
 - Every exported function has roxygen docs with `@family`, `@examples` and at
   least one test in `tests/testthat/test-<file>.R`.
-- Deprecate with `lifecycle`, never by deleting or renaming a function outright.
+- Remove or rename a function at once, or deprecate it first: that depends on
+  how settled the package is. See
+  [versioning.md](versioning.md#remove-or-rename-something).
 
 ## Order the files
 
