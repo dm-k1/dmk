@@ -174,13 +174,35 @@ results <- parallel::mclapply(
   },
   mc.cores = cores
 )
-failed <- vapply(results, inherits, NA, "error")
-if (any(failed)) stop(results[[which(failed)[1]]]) # or drop them with a warning
+failed <- which(vapply(results, inherits, NA, "error"))
+if (length(failed) > 0) stop(results[[failed[1]]]) # or drop them with a warning
+lost <- vapply(results, is.null, NA) # the worker was killed
+if (any(lost)) stop(sum(lost), " of ", n_iter, " results are missing")
 results <- do.call(rbind, results)
 ```
 
 Runs `one_run(i)` `n_iter` times over the cores in `getOption("mc.cores")`,
-stops on the first failed run, and stacks the results.
+stops on the first failed run or when a result is missing, and stacks the
+results.
+
+### A killed worker gives no error
+
+**Problem.** The system can stop a worker, mostly because the memory is full.
+`mclapply()` then gives `NULL` for its results, with at most a warning.
+`tryCatch()` in the worker does not see it, and `do.call(rbind, results)` leaves
+`NULL` out: the table has fewer rows, and nothing says so.
+
+**Solution.** After every `mclapply()`, before the results are combined:
+
+```r
+lost <- vapply(results, is.null, NA)
+if (any(lost)) stop(sum(lost), " results are missing: was a worker killed?")
+```
+
+This holds for every snippet on this page with `mclapply()`. A function that can
+give `NULL` itself needs another value for that, such as an empty data frame.
+To try it, let one task stop its own worker:
+`tools::pskill(Sys.getpid(), tools::SIGKILL)`.
 
 ### Split a fixed amount of work over the cores
 
