@@ -139,7 +139,7 @@ fi
 
 # ---- 3. the run on main ----
 
-"$here/wait-for-ci.sh" "https://github.com/$repo/tree/main" 60m "$commit"
+"$here/wait-for-ci.sh" "https://github.com/$repo/tree/main" 30m "$commit"
 case $? in
   0) ;;
   1) stop "the run on main failed. $short is on main; $branch and its runs are still there" ;;

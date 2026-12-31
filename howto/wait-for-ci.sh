@@ -2,7 +2,7 @@
 # Sleep until CI has finished on a pull request or a branch, then print the
 # result.
 #
-#   wait-for-ci.sh <pull request url> [longest wait, default 60m]
+#   wait-for-ci.sh <pull request url> [longest wait, default 30m]
 #   wait-for-ci.sh <branch> [longest wait] [commit, default the newest one]
 #
 # A branch is a name such as try/slow-tests, in the repo of the current folder,
@@ -11,8 +11,7 @@
 # Pull request: GitHub sends an event when a CI run completes, so nothing is
 # asked over and over. The checks are read when the listener connects and after
 # each event.
-# Branch: GitHub has no such event. It sleeps as long as the last runs that
-# passed took, and then looks once every 2 minutes.
+# Branch: GitHub has no such event, so it looks once every 2 minutes.
 #
 # Exit code: 0 all passed, 1 a check failed, 2 not finished (the wait was too
 # long, or the listener could not start). With 2 it prints the checks that have
@@ -23,7 +22,7 @@ if [[ $# == 0 || $1 == -h || $1 == --help ]]; then
   exit 2
 fi
 url=$1
-longest=${2:-60m}
+longest=${2:-30m}
 
 # ---- a branch ----
 
@@ -39,21 +38,6 @@ to_seconds() {
     rest=${BASH_REMATCH[3]}
   done
   [[ -z $rest && $total -gt 0 ]] && echo "$total"
-}
-
-# How many seconds do the runs normally take? The middle one of the last 5 that
-# passed, of the slowest workflow. Main has its own, because it skips what
-# already passed on a branch. 0 when there are none
-normal_time() {
-  gh run list --repo "$repo" --status success --limit 100 \
-    --json event,headBranch,workflowName,startedAt,updatedAt 2> /dev/null |
-    jq --arg main "$([[ $branch == main ]] && echo yes)" '
-      [.[] | select(.event == "push" or .event == "pull_request")
-           | select((.headBranch == "main") == ($main == "yes"))
-           | {name: .workflowName,
-              took: ((.updatedAt | fromdateiso8601) - (.startedAt | fromdateiso8601))}]
-      | group_by(.name) | map(.[:5] | map(.took) | sort | .[length / 2 | floor])
-      | max // 0' 2> /dev/null || echo 0
 }
 
 # The newest run of every workflow that a push of this commit started. Not those
@@ -100,7 +84,7 @@ read_checks() {
 }
 
 wait_for_branch() {
-  local limit every=${LOOK_EVERY:-120} normal busy pause checks="" runs=""
+  local limit every=${LOOK_EVERY:-120} pause checks="" runs=""
   set -o pipefail # when GitHub does not answer, that must not look like no checks
   if ! limit=$(to_seconds "$longest"); then
     echo "Not a time: $longest. Write it as 90m or 1h30m" >&2
@@ -110,16 +94,7 @@ wait_for_branch() {
     echo "NOT FINISHED: GitHub does not show $branch ${commit:+with commit $commit }in $repo" >&2
     exit 2
   fi
-  normal=$(normal_time)
-  # how long the run is already busy
-  runs=$(read_runs) || runs="[]"
-  busy=$(jq '[.[].startedAt | now - fromdateiso8601] | max // 0 | floor' <<< "$runs")
-  pause=$((normal - busy))
-  if ((normal > 0)); then
-    echo "$(date +%T) $branch in $repo: a run normally takes $(((normal + 59) / 60)) minutes"
-  else
-    echo "$(date +%T) $branch in $repo: no earlier runs to go by, so it looks every $every seconds"
-  fi
+  echo "$(date +%T) $branch in $repo: looking every $every seconds"
   while true; do
     if runs=$(read_runs) && jq -e 'length > 0 and all(.status == "completed")' \
       <<< "$runs" > /dev/null; then
@@ -134,10 +109,9 @@ wait_for_branch() {
       fi
     fi
     ((SECONDS < limit)) || break
-    ((pause >= every)) || pause=$every
+    pause=$every
     ((SECONDS + pause <= limit)) || pause=$((limit - SECONDS))
     sleep "$pause"
-    pause=$every
   done
   [[ -n $runs ]] && read_checks | grep -vE '^(pass|skipping)' | sort
   echo "NOT FINISHED $branch: a CI run or a check above is still busy, there is no run, or GitHub did not answer"

@@ -365,12 +365,12 @@ path/to/dmk/howto/wait-for-ci.sh try/slow-tests
 path/to/dmk/howto/wait-for-ci.sh https://github.com/<owner>/<repo>/tree/main
 ```
 
-GitHub sends no events for a branch. The script then sleeps as long as the last 5 runs that passed
-normally took, and after that looks once every 2 minutes.
+GitHub sends no events for a branch. The script then looks once every 2 minutes. That is a few questions for a
+run of 10 minutes, and a run that skips most checks is reported soon after it is done.
 
 The exit code is 0 when all passed, 1 when a check failed and 2 when CI was not
-finished after 60 minutes (a second argument, such as `90m`, changes that). On
-a run of 13 minutes it read the checks 3 times.
+finished after 30 minutes: then look whether a job hangs or is only slow. Does CI in your repo normally
+take longer? Give a longer time as second argument, such as `90m`.
 
 - Needs `jq` and a `gh` that has `gh event` (it is in 2.107.0). It is a preview,
   so it can change, and an account needs access to it.
@@ -379,8 +379,6 @@ a run of 13 minutes it read the checks 3 times.
 - It finishes only when every CI run of the pull request has. So it can also be started right
   after `gh run rerun --failed`, when the list of checks is not complete yet.
 - Runs started by hand do not count.
-- The runs of a `try/` branch are deleted afterwards. Without earlier runs to go by, it looks every
-  2 minutes from the start: a few questions for a run of 10 minutes.
 - For a pull request, an event is lost when the connection drops at that moment. The longest wait
   is there for that: the checks are read one last time when it ends.
 
