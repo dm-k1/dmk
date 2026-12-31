@@ -35,6 +35,7 @@ git clone https://github.com/dm-k1/dmk
 | [testing.md](testing.md) | Testing packages, scripts and simulations: what to test in a package and how, errors and snapshots, functions that do not exist, trying a script before a long run, small numbers in tests, tests that fail only on R-devel, slow tests only when a change can affect them, testing the tests with planted mistakes, a smoke test, testing only the parts of a pipeline that changed |
 | [restructuring.md](restructuring.md) | Restructuring a project that got big: when, the same results before and after, which file uses which, where code belongs, what not to save |
 | [git.md](git.md) | Git workflow (branches, pull requests, identity), updating local folders, private notes and a plan with their own history, and commands |
+| [project-layout.md](project-layout.md) | One repo or several: what to use when, why submodules are for fixed code and not for grouping projects, turning a submodule into a normal repo without losing work |
 | [shell.md](shell.md) | Shell commands, checking shell scripts with ShellCheck |
 | [r-oneliners.md](r-oneliners.md) | Small R one-liners |
 
