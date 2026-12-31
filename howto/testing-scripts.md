@@ -168,16 +168,19 @@ When a small run of everything still takes an hour, test only the parts that
 changed. It is much more work to maintain than one small run. The template below
 is for a repo with one folder per part (`studies/<part>/`).
 
-Two things make it safe:
+Three things make it safe:
 
 - **Compare with the last passed run, not the last push.** If run 2 fails and
   run 3 fixes something else, comparing run 3 with run 2 would skip what run
   2 changed. Comparing with the last commit on the branch that passed the
   workflow tests everything changed since the branch last passed.
 - **When unsure, test everything:** no passed run yet, that commit no longer
-  in the history (after a rebase), a part folder that is gone, or a changed
-  file outside the part folders (shared code, the lockfile, the CI itself).
-  A new branch has no passed run yet, so its first run tests everything.
+  in the history (after a rebase), or a part folder that is gone. A new branch
+  has no passed run yet, so its first run tests everything.
+- **Name every file.** A file belongs to one part, to all parts (shared code,
+  the lockfile, the CI itself), or to none (text, settings of the editor). A
+  file that is on no list stops the test, with its name. Otherwise a new text
+  file would test everything, or a new folder nothing at all.
 
 A changed comment is not a changed part. One comment in shared code would set
 off the test of every part, so the script asks `changed_code.R` (copy it
@@ -192,6 +195,7 @@ still count by file.
 # a test reads changed.
 #   ci/changed_parts.sh           compare with the last passed run of check.yml
 #   ci/changed_parts.sh <commit>  compare with that commit (to try it out)
+# Stops with an error when no list in part_of() knows a changed file.
 # Needs GH_TOKEN, GITHUB_REPOSITORY and GITHUB_REF_NAME (set in Actions),
 # unless a commit is given.
 set -e
@@ -209,21 +213,26 @@ if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
 fi
 echo "Compared with $base, the last commit that passed" >&2
 
-# what a changed file sets off: one part, or "all"
+# What a changed file sets off: one part, "all", or nothing. The first line that
+# fits counts, and * also matches a /. Change the lists to the files of the repo
 part_of() {
   case "$1" in
+    # none: no test reads these
+    *.md | docs/* | .vscode/* | .gitignore | .lintr | air.toml | CITATION.cff) ;;
+    # one part
     studies/*/*)
       part=${1#studies/}
       part=${part%%/*}
       if [ -d "studies/$part" ]; then echo "$part"; else echo all; fi
       ;;
-    *) echo all ;;
+    # all parts
+    R/* | ci/* | run_tests.R | renv.lock | .github/workflows/check.yml) echo all ;;
+    # on no list: an error, or everything when the file is gone
+    *) if [ -e "$1" ]; then echo "unknown $1"; else echo all; fi ;;
   esac
 }
 
-# files no test reads never count
-files=$(git diff --name-only --no-renames "$base" HEAD -- . \
-  ':!*.R' ':!*.md' ':!docs' ':!.github' ':!.lintr')
+files=$(git diff --name-only --no-renames "$base" HEAD -- . ':!*.R')
 # of the .R files, only those with changed code
 r_files=$(Rscript ci/changed_code.R "$base" .)
 r_files=$(printf '%s\n' "$r_files" | sed -n "s/^code$(printf '\t')//p")
@@ -231,6 +240,11 @@ parts=$(
   printf '%s\n' "$files" "$r_files" | sed '/^$/d' |
     while read -r file; do part_of "$file"; done | sort -u
 )
+unknown=$(echo "$parts" | sed -n 's/^unknown //p')
+if [ -n "$unknown" ]; then
+  echo "::error::On no list in ci/changed_parts.sh: $(echo "$unknown" | tr '\n' ' ')" >&2
+  exit 1
+fi
 if echo "$parts" | grep -qx all; then echo all; elif [ -n "$parts" ]; then echo "$parts"; fi
 ```
 
@@ -264,11 +278,6 @@ jobs:
 
 Try the script locally against a commit before relying on it:
 `ci/changed_parts.sh main~3`.
-
-To leave out a folder in a pattern with a wildcard, end it with `/*`:
-`':!project_*/docs'` misses the files inside those folders, while
-`':!project_*/docs/*'` leaves them out. A plain name such as `':!docs'` works
-as it is.
 
 Extensions, when needed:
 
