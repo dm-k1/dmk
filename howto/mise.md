@@ -1,5 +1,7 @@
 # See which checks will run, with mise
 
+Tried in December 2026 with mise 2026.12.21, on a Mac (R 4.6.2) and on GitHub.
+
 [mise](https://mise.jdx.dev) is an open source program that runs a project's
 named tasks from one file, `mise.toml`. It can choose the tasks whose files
 changed. That can also choose the CI checks: your computer and GitHub run the

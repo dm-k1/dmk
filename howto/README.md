@@ -77,6 +77,22 @@ link to the section. A section that needs explaining says, in this order: the
 problem, how it works, the code, and what to watch out for. Its heading has the
 words you would search for. A page over about 500 lines is a sign to split it.
 
+Where a version matters, such as with Stan, plots or a program, the page says
+under its title what the code was tried with:
+
+    Tried in December 2026 with R 4.6.2 and ggplot2 4.0.5.
+
+- Name only what the code on the page needs. A full `sessionInfo()` lists dozens
+  of other packages.
+- Name only what really ran. Was it only a part of the page? Say which part.
+- **Change it only when the code no longer works** with a newer version: repair
+  the page, and put the new month and versions in the line. An older version in
+  the line is fine as long as the code works.
+- What holds for one snippet stays next to that snippet.
+- No line means that nobody wrote down what it was tried with.
+
+This is for how-tos. An analysis needs all its versions, in `renv.lock`.
+
 Lines are at most 80 wide, as in code. Exceptions are rows of tables, long web
 addresses, code that is clearer on one line, and files made by a program.
 

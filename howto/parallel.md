@@ -1,5 +1,9 @@
 # Parallel running
 
+Tried in December 2026 with R 4.6.2 on a Mac: only
+[the quick route](#quick-run-iterations-over-mccores) and
+[a killed worker](#a-killed-worker-gives-no-error).
+
 ## Install
 
 ```r
