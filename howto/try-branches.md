@@ -94,12 +94,16 @@ commit.
 | a typo, or formatting | things made one after the other |
 | a repair of CI or of a test | a change of mind: first one way, later another |
 | the same thing said better | a small decision of its own, such as removing Dependabot |
-| two in a row that are one thing | |
+| two that are one thing, also with others in between | |
 
 - **Not one polished commit per topic.** That looks as if everything was planned
   from the start.
 - Only the last commit is tested, not the ones before it: those may be broken on
   their own.
+- **Is it a step of its own?** Ask what someone would miss if the commit was
+  gone. Keep it apart when it tells something: a choice with a reason, a first
+  version that was really used, or something that turned out not to work. Fold
+  it in when it was only on the way to the real thing. In doubt, keep it apart.
 - Tidy **before** the push that has to pass. Every rewrite makes a new commit,
   which needs its own green CI.
 - **A mistake on `main` gets a new commit.** Lock files such as `renv.lock` and
