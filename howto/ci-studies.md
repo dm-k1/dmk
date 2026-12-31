@@ -9,6 +9,12 @@ A package is tested on many systems, because others use it. A study or a paper
 has to give **the same results again**: one system, fixed versions, and a small
 run from start to end.
 
+**Is the repo private**, such as a paper that is not published yet? Then CI is
+not recommended, because every run costs Actions minutes, also the monthly one.
+Run the quick checks on your own computer
+([checks-without-ci.md](checks-without-ci.md)), and set this up when the repo
+becomes public.
+
 ## Find what you need
 
 | I want to | Section |

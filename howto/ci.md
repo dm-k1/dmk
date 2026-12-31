@@ -40,10 +40,16 @@ This page is for every repo. What to check depends on the kind of repo:
 | What is in the repo | CI |
 |---|---|
 | code that others use, or that results depend on | yes, the full checks |
-| a paper or a study | yes, see [ci-studies.md](ci-studies.md) |
+| a paper or a study | yes, if it is public: see [ci-studies.md](ci-studies.md) |
+| anything in a private repo | not recommended: check on your own computer, see [checks-without-ci.md](checks-without-ci.md) |
 | only text with links, such as a profile or an overview | at most a link check once a week, nothing before `main` |
 | a list or settings that something else checks, such as an R-universe registry | no |
 | finished and quiet | no, until work on it starts again |
+
+**Why not in a private repo?** Every run costs Actions minutes there, and each
+job is rounded up to a whole minute. An account gets a limited amount for free
+each month; a public repo is always free. Private code that others depend on can
+be worth it.
 
 ## Install
 
