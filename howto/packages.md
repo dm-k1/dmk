@@ -10,7 +10,8 @@ so a file that is mentioned below can be copied from it.
 | check what a good package has | [Checklist](#checklist) |
 | start a new package | [Set up](#set-up-a-new-package) |
 | write functions and errors | [code.md](code.md) |
-| name and order the files in `R/` | [Order the files](#order-the-files) |
+| divide the code into files in `R/` | [Order the files](#order-the-files) |
+| name an internal function | [Names of internal functions](#names-of-internal-functions) |
 | know what to run while I work | [Daily loop](#daily-loop) |
 | accept a word that the spelling check does not know | [Spelling](#spelling) |
 | write the README, and in which order | [README](#readme) |
@@ -121,9 +122,9 @@ In `DESCRIPTION`:
 How to write the functions themselves, and their errors, is the same in a
 package and a script: [code.md](code.md). Only for a package:
 
-- One file in `R/` per topic, in a fixed order: see
-  [Order the files](#order-the-files). A file that fills a gap in another
-  package is called `<pkg>_ext.R` (for example `dplyr_ext.R`).
+- Files in `R/` by part, and internal functions that show their part in their
+  name: see [Order the files](#order-the-files). A file that fills a gap in
+  another package is called `<pkg>_ext.R` (for example `dplyr_ext.R`).
 - Every exported function has roxygen docs with `@family`, `@examples` and at
   least one test in `tests/testthat/test-<file>.R`.
 - Remove or rename a function at once, or deprecate it first: that depends on
@@ -132,41 +133,108 @@ package and a script: [code.md](code.md). Only for a package:
 
 ## Order the files
 
-R does not read subfolders of `R/`, so the file names do that work: each name
-starts with the part it belongs to. The files of one part are then next to each
-other.
+**Problem.** In a big package you cannot guess which file a function is in, or
+whether another file uses it.
+
+**How it works.** R does not read subfolders of `R/`, so the names do that work.
+There are three kinds of files, each one or a few:
+
+1. **What users call**: the exported functions.
+2. **The inside**: one or a few files per part, such as the part that makes the
+   work, or the part that follows it.
+3. **General tools**: small functions that every part can use.
+
+Each name starts with the word of its part, its *family word*, so the files of
+one part are next to each other:
 
 ```text
 R/
-  study_create_plan.R     what people call: about a study
-  study_read_results.R
-  create_batches.R        inside: making the work
-  create_workers.R
-  track_tasks.R           inside: following the work
-  save_batches.R          inside: saving it
-  tool_write_file.R       small helpers for every part
+  study_plan.R          what users call: make and read a plan
+  study_results.R       what users call: read the results
+  batch_make.R          inside: dividing the work
+  batch_save.R          inside: saving it
+  worker_run.R          inside: doing it
+  tool_files.R          general tools: reading and writing files
   <name>-package.R
 ```
 
-- Use a few short words for the parts, such as the steps of a run. The word
-  after it says what the file does.
+### Names of internal functions
+
+The name of an internal function shows where it is and who uses it:
+
+| Internal function | Name | Example |
+|---|---|---|
+| Other files use it | starts with the family word of its file | `batch_split()` in `batch_make.R` |
+| Only its own file uses it | no family word | `check_size()`, below `batch_split()` |
+
+- This also holds for general tools: `tool_write()` in `tool_files.R`.
+- When another file starts to use a helper, it gets the family word. If it does
+  not belong to that family, it moves to the file where it does.
+- **Exported functions are free**: choose their names for who calls them, such
+  as `create_plan()` and `read_results()`. A shared first word is possible, not
+  needed.
+- No dot before internal names: `NAMESPACE` already says what is internal.
+
+A script can list all internal functions and show which names do not fit:
+[restructuring.md](restructuring.md#which-functions-does-each-file-have).
+
+### Inside a file
+
+Exported and internal functions may share a file. A line with dashes up to 80
+wide divides it into sections, one for each main function and its helpers:
+
+```r
+# Split the work ---------------------------------------------------------------
+
+batch_split <- function(n, size) {
+  check_size(size)
+  split(seq_len(n), ceiling(seq_len(n) / size))
+}
+
+check_size <- function(size) {
+  stopifnot(size >= 1)
+}
+
+# Count the batches ------------------------------------------------------------
+
+batch_count <- function(n, size) {
+  length(batch_split(n, size))
+}
+```
+
+- Exported functions come first, internal ones below. In a section, the main
+  function comes first and its helpers stand below it.
+- RStudio and VS Code show these lines in the outline of the file.
+
+### How many files?
+
+- **Do not aim for a number.** A file is one part, or one topic of a big part:
+  not one function per file, and not everything in one. It is wrong when you
+  cannot guess which file a function is in.
+- A file over about 500 lines is a sign to split it, along a section.
+- Do not join functions, or make a second package, only to have fewer files.
+- Only worth it from about five files. A package with three needs no parts and
+  no family words.
+
+### Watch out
+
 - No numbers or letters for the order (`1a_`, `2b_`): a new file in between
   means renaming all the ones after it.
-- Exported and internal functions are never in the same file. A small helper
-  that only one exported function uses may stay below it.
-- The most general function of a file comes first, its helpers below it.
-- Tests have the same names: `tests/testthat/test-create_batches.R`.
+- Tests have the same names: `tests/testthat/test-batch_make.R`.
 - Fixed names stay as they are: `<name>-package.R` and
   `standalone-<name>-<topic>.R`.
-- Rename a file with `git mv`, its test too, and run `devtools::document()`: the
-  help pages name their source file.
-- Only worth it from about five files. A package with three needs no parts.
+- Names that no longer fit: see
+  [Rename once](restructuring.md#rename-once).
 - The names are for whoever reads the code. Users see the order of the reference
   page, from `_pkgdown.yml`.
+- R loads the files in alphabetical order, which only matters for code that runs
+  while the package is built.
 
-For an example, see [SimScheduler](https://github.com/dm-k1/SimScheduler). R
-loads the files in alphabetical order, which only matters for code that runs
-while the package is built.
+For a big example, see [targets](https://github.com/ropensci/targets/tree/main/R):
+almost 300 files, nearly all starting with `tar_`, `class_` or `utils_`.
+
+Sources: [R Packages](https://r-pkgs.org/code.html) and the tidyverse style
+guide on [files in a package](https://style.tidyverse.org/package-files.html).
 
 ## Daily loop
 

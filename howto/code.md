@@ -78,6 +78,8 @@ different, keep the names in the result, and let a test compare the two.
   noun for what makes a thing that you pass on, such as `ggplot2::expansion()`.
 - A family shares its start: `str_detect()`, `str_replace()`. That goes before
   the verb, because you find the family by typing the start.
+- In a package, the first word of an internal function can also show its file:
+  see [Names of internal functions](packages.md#names-of-internal-functions).
 - Say exactly what it is: `log_p_total`, not `s`. `helpers`, `process()` and
   `data2` say nothing.
 - One word for one thing. If `study` is a file in one function, it is not a name
